@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#182c35"><meta name="description" content="在真实陆家嘴路网上步行、驾驶，靠城市地标练习认路。">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"><title>陆家嘴漫游 · 城市认路</title>
+</head>
+<body data-view="title">
+<canvas id="scene" aria-label="陆家嘴三维城市场景" tabindex="0"></canvas>
+<div class="shade"></div>
+<header>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>城市漫游</strong><span class="edition">上海 · 浦东</span></div>
+  <nav><button id="mapBtn" class="glass">城区地图 <kbd>M</kbd></button><button id="helpBtn" class="glass" aria-label="操作帮助">操作帮助 <kbd>F1</kbd></button><button id="pauseBtn" class="glass playing">暂停 <kbd>Esc</kbd></button></nav>
+</header>
+<div id="tags" aria-hidden="true"></div>
+<main class="intro titleOnly">
+  <div class="coordinates"><span class="mark-line"></span>31.24° N &nbsp; / &nbsp; 121.50° E</div>
+  <h1>陆家嘴<span>漫游</span></h1>
+  <p>从东方明珠出发，步行或开车穿过街区。<br>记住路口和天际线，试着自己找到下一栋楼。</p>
+  <div class="actions"><button id="startBtn" class="primary" disabled>正在载入城区…</button><button id="practiceBtn" class="outline" disabled>地标认路练习</button></div>
+</main>
+<section id="gallery" class="gallery titleOnly" aria-label="地标图鉴"><div class="gallery-label">地标图鉴<span>选一栋查看</span></div><div id="landmarkList"></div></section>
+<aside id="hud" class="playing hud">
+  <div id="roadName">街区探索</div><span id="mode"></span><span id="speed"></span>
+  <div class="hud-controls"><button id="carBtn">上车 <kbd>F</kbd></button><button id="nearBtn">附近地点 <kbd>E</kbd></button><button id="panoBtn" hidden>街景 <kbd>V</kbd></button><button id="photoBtn" hidden>照片 <kbd>Q</kbd></button></div>
+</aside>
+<button id="miniBtn" class="playing mini" aria-label="打开放大地图"><canvas id="minimap"></canvas><span>城区地图 <kbd>M</kbd></span></button>
+<div class="playing tally" id="tally" hidden></div>
+<div class="playing objective" id="objective" hidden></div>
+<div id="touch" class="playing" aria-label="移动按钮"><button data-key="KeyW" aria-label="前进">▲</button><div><button data-key="KeyA" aria-label="向左">◀</button><button data-key="KeyS" aria-label="后退">▼</button><button data-key="KeyD" aria-label="向右">▶</button></div></div>
+<aside id="aerialBar"><span>街区俯瞰 · 拖动环视，滚轮拉近，W A S D 移动，Q / E 升降</span><button id="backToStreet">回到街面 <kbd>P</kbd></button></aside>
+<div id="toast" role="status"></div>
+<footer><span>地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></span><span id="filterStatus" class="playing"></span></footer>
+<dialog id="dialog"><div class="modal-head"><div><div id="modalKicker" class="kicker"></div><h2 id="modalTitle"></h2></div><button id="closeBtn" class="close" aria-label="关闭">×</button></div><div id="modalBody"></div></dialog>
+<script type="module" src="./src/main.js"></script>
+</body></html>

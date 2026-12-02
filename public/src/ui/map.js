@@ -1,0 +1,65 @@
+import {profiles} from './atlas.js';
+
+const streetCache=new WeakMap();
+function streetCandidates(world){
+  if(streetCache.has(world))return streetCache.get(world);
+  const priority=['世纪大道','陆家嘴环路','花园石桥路','东泰路','丰和路','银城中路','浦东南路','陆家嘴西路','滨江大道','陆家嘴东路','银城路','富城路'];
+  const ranked=priority.map(name=>{
+    const segments=[];
+    for(const r of world.roads.filter(r=>r.name===name))for(let i=1;i<r.points.length;i++){
+      const a=r.points[i-1],b=r.points[i];
+      segments.push({p:[(a[0]+b[0])/2,(a[1]+b[1])/2],length:Math.hypot(b[0]-a[0],b[1]-a[1]),angle:Math.atan2(b[1]-a[1],b[0]-a[0])});
+    }
+    return {name,segments:segments.sort((a,b)=>b.length-a.length)};
+  });
+  streetCache.set(world,ranked);return ranked;
+}
+export function drawMap(canvas, world, state, {full=false, target=null, route=null}={}) {
+  const r=canvas.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const w=r.width,h=r.height,d=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#223b40';ctx.fillRect(0,0,w,h);
+  const b=world.meta.bounds, scale=full?Math.min((w-38)/(b.maxX-b.minX),(h-30)/(b.maxZ-b.minZ)):w/570;
+  const cx=full?(b.maxX+b.minX)/2:state.x,cz=full?(b.maxZ+b.minZ)/2:state.z;
+  function xy([x,z]){return [w/2+(x-cx)*scale,h/2+(z-cz)*scale];}
+  function path(points,fill,stroke,width=1){
+    if(!points?.length)return;
+    ctx.beginPath();points.forEach((p,i)=>{const [x,y]=xy(p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+    if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+  }
+  for(const a of world.water)for(const ring of a.polygons)path(ring,'#466c7b');
+  for(const a of world.parks||[])path(a.footprint,'#3f6150');
+  for(const a of world.buildings)path(a.footprint,'#324b50');
+  for(const r of world.roads){
+    if(r.width<4&&!full)continue;
+    path(r.points,null,r.width>=9?'#98a59f':'#657b7b',Math.max(.55,r.width*scale*.78));
+  }
+  if(route){path(route,null,'#263729',full?5:4);path(route,null,'#d9f78a',full?2.8:2.2);}
+  ctx.font='600 '+(full?13:10)+'px Microsoft YaHei, sans-serif';ctx.textBaseline='middle';
+  for(const lm of world.landmarks){
+    const [x,y]=xy(lm.position);ctx.beginPath();ctx.arc(x,y,full?4:2.6,0,Math.PI*2);ctx.fillStyle='#ffca8a';ctx.fill();
+    if(full){const left=lm.type==='shanghai'||lm.type==='pearl';ctx.textAlign=left?'right':'left';const tx=x+(left?-7:7),ty=y+(lm.type==='jinmao'?-6:4);ctx.strokeStyle='#203539';ctx.lineWidth=3;ctx.strokeText(profiles[lm.type]?.short||lm.name,tx,ty);ctx.fillStyle='#faf3d9';ctx.fillText(profiles[lm.type]?.short||lm.name,tx,ty);}
+  }
+  if(full){
+    const occupied=world.landmarks.map(l=>{const [x,y]=xy(l.position);return {x,y,margin:55};});
+    ctx.textAlign='center';ctx.font='12px Microsoft YaHei, sans-serif';ctx.lineWidth=3.2;
+    for(const {name,segments} of streetCandidates(world)){
+      for(const seg of segments){
+        const [x,y]=xy(seg.p);
+        if(x<36||x>w-36||y<14||y>h-14||occupied.some(r=>Math.abs(x-r.x)<r.margin&&Math.abs(y-r.y)<24))continue;
+        let rot=seg.angle;if(rot>Math.PI/2)rot-=Math.PI;else if(rot<-Math.PI/2)rot+=Math.PI;
+        ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.strokeStyle='#263d40';ctx.fillStyle='#d8e4da';
+        ctx.strokeText(name,0,0);ctx.fillText(name,0,0);ctx.restore();occupied.push({x,y,margin:65});break;
+      }
+    }
+    const [rx,ry]=xy([-560,-540]);ctx.fillStyle='#adcbd4';ctx.fillText('黄 浦 江',rx,ry);
+  }
+  if(target){const [x,y]=xy(target);ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.strokeStyle='#e6ff73';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#e6ff73';ctx.fillRect(x-2,y-2,4,4);}
+  if(Number.isFinite(state.carX)){const [x,y]=xy([state.carX,state.carZ]);ctx.fillStyle='#ffb588';ctx.fillRect(x-2,y-2,4,4);}
+  const [x,y]=xy([state.x,state.z]);ctx.save();ctx.translate(x,y);ctx.rotate(state.heading||0);ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3.5);ctx.lineTo(-6,6);ctx.closePath();ctx.fillStyle='#e6ff73';ctx.fill();ctx.strokeStyle='#142226';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+  ctx.fillStyle='#eef6db';ctx.textAlign='left';ctx.font='bold 12px Consolas';ctx.fillText('N',9,12);
+  ctx.beginPath();ctx.moveTo(12,20);ctx.lineTo(9,28);ctx.lineTo(15,28);ctx.closePath();ctx.fill();
+  const meters=full?200:100,width=meters*scale,rx=w-10;ctx.strokeStyle='#def0df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rx-width,h-12);ctx.lineTo(rx-width,h-8);ctx.lineTo(rx,h-8);ctx.lineTo(rx,h-12);ctx.stroke();ctx.textAlign='right';ctx.font='10px Microsoft YaHei';ctx.fillText(meters+' 米',rx,h-17);
+}
