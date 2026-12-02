@@ -1,0 +1,50 @@
+[
+  {
+    "type": "pearl",
+    "url": "/data/landmark-photos/pearl.webp",
+    "author": "Gary Todd",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2015_Oriental_Pearl_Tower,_Pudong,_Shanghai.jpg",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "title": "2015 Oriental Pearl Tower, Pudong, Shanghai.jpg",
+    "captured": "2015-10-22",
+    "changes": "保持原画幅，缩小并转换为 WebP 格式。",
+    "caption": "从街面仰望，辨认两颗玫红色大球和底部斜撑。"
+  },
+  {
+    "type": "jinmao",
+    "url": "/data/landmark-photos/jinmao.webp",
+    "author": "Another Believer",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Jin_Mao_Tower_2015.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": "Jin Mao Tower 2015.jpg",
+    "captured": "2015-12-02",
+    "changes": "保持原画幅，缩小并转换为 WebP 格式。",
+    "caption": "画面中央带尖顶、逐级收窄的塔楼是金茂大厦。"
+  },
+  {
+    "type": "swfc",
+    "url": "/data/landmark-photos/swfc.webp",
+    "author": "Jakub Hałun",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:20090426_5223_Shanghai_SWFC_(edited).jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "title": "20090426 5223 Shanghai SWFC (edited).jpg",
+    "captured": "2009-04-26",
+    "changes": "保持原画幅，缩小并转换为 WebP 格式。",
+    "caption": "左后方顶部有梯形开口的是环球金融中心，右前方尖顶是金茂大厦。"
+  },
+  {
+    "type": "shanghai",
+    "url": "/data/landmark-photos/shanghai.webp",
+    "author": "Ermell（Reinhold Möller）",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Shanghai_Shanghai_Tower_5166304.jpg",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "title": "Shanghai Shanghai Tower 5166304.jpg",
+    "captured": "2015-05-16",
+    "changes": "保持原画幅，缩小并转换为 WebP 格式。",
+    "caption": "从楼下抬头看，玻璃幕墙的边缘沿塔身向上旋转。"
+  }
+]
