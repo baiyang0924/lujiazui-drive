@@ -1,0 +1,14 @@
+文件或内容,内容类型,作者或提供方,来源,许可,本地处理
+public/data/world.json,地图与地点,OpenStreetMap contributors,https://www.openstreetmap.org/copyright,ODbL 1.0,提取并裁剪到陆家嘴核心区
+public/data/pearl-shanghai-route.json,练习路线,根据 OpenStreetMap contributors 的路网生成,https://www.openstreetmap.org/copyright,ODbL 1.0,保留走通的拐点及街名
+public/vendor/three.module.js 和 three.core.js,三维引擎,three.js authors,https://github.com/mrdoob/three.js,MIT,0.187.0 本地模块
+public/vendor/gcoord-1.0.8.js,坐标换算,gcoord authors,https://github.com/hujiulong/gcoord,MIT,1.0.8 本地副本
+public/vendor/textures/ground-surfaces.jpg 红色通道,沥青材质,Poly Haven,https://polyhaven.com/a/asphalt_04,CC0 1.0,提取灰度细节并合并通道
+public/vendor/textures/ground-surfaces.jpg 绿色通道,铺地材质,Poly Haven,https://polyhaven.com/a/concrete_pavement,CC0 1.0,提取灰度细节并合并通道
+public/vendor/textures/ground-surfaces.jpg 蓝色通道,地表材质,Poly Haven,https://polyhaven.com/a/aerial_grass_rock,CC0 1.0,提取灰度细节并合并通道
+public/data/landmark-photos/pearl.webp,东方明珠实拍,Gary Todd,"https://commons.wikimedia.org/wiki/File:2015_Oriental_Pearl_Tower,_Pudong,_Shanghai.jpg",CC0 1.0,等比缩小并转码
+public/data/landmark-photos/jinmao.webp,金茂实拍,Another Believer,https://commons.wikimedia.org/wiki/File:Jin_Mao_Tower_2015.jpg,CC BY-SA 4.0,等比缩小并转码
+public/data/landmark-photos/shanghai.webp,上海中心实拍,Ermell (Reinhold Möller),https://commons.wikimedia.org/wiki/File:Shanghai_Shanghai_Tower_5166304.jpg,CC0 1.0,等比缩小并转码
+public/data/landmark-photos/swfc.webp,环球金融中心实拍,Jakub Hałun,https://commons.wikimedia.org/wiki/File:20090426_5223_Shanghai_SWFC_(edited).jpg,CC BY 4.0,等比缩小并转码
+public/src/world,四座地标与街区场景,本项目,本地程序化几何体与纹理,本项目制作,使用地图轮廓与高度
+public/src/player/models.js,角色与车辆,本项目,本地程序化建模,本项目制作,绘制低多边形角色与车辆
