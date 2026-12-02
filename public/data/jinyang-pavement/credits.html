@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>金杨街面铺装</title>
+<style>body{max-width:700px;margin:2rem auto;padding:0 1rem;background:#f5f4eb;color:#243d38;font:16px/1.7 system-ui,sans-serif}a{color:#156454}article{padding:1rem 0;border-top:1px solid #cbd3cc}img{width:140px;height:140px;float:left;margin-right:18px}article:after{content:"";clear:both;display:block}h2{font-size:19px;margin:0}</style>
+<main><a href="../sources.html">所有资料来源</a><h1>金杨街面铺装</h1><p>从原片中框出地面，透视校正并均衡曝光，保留砖缝、纹理和沥青骨料。纹理在相应路面反复铺设，砖缝与磨损位置为近似。</p><div id="samples"></div></main>
+<script type="module">for(const s of await fetch('./sources.json').then(r=>r.json())){
+ const row=document.createElement('article'),img=document.createElement('img'),h=document.createElement('h2'),p=document.createElement('p');img.src=s.id+'.webp';img.alt=s.label;h.textContent=s.label;p.textContent=s.author+' · '+s.date+' · ';
+ const a=document.createElement('a'),b=document.createElement('a');a.href=s.source;a.textContent='现场原片';b.href=s.licenseUrl;b.textContent=s.license;p.append(a,' · ',b);row.append(img,h,p);document.getElementById('samples').append(row);
+}</script></html>

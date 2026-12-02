@@ -4,6 +4,8 @@ import {mapStyle} from './map-style.js'
 import {installPhotoWalls} from './walls.js'
 import {footprintReference} from './photo-geo.js'
 import {installNearbyPhotos} from './nearby-photos.js'
+import {containsTravelPoint,installAtlasTravel} from '../src/ui/travel-map.js'
+import {installDetailAreas} from './detail-areas.js'
 
 const $ = id => document.getElementById(id)
 const status = $('status'), select = $('district')
@@ -17,17 +19,6 @@ async function json(path) {
   if (!response.ok) throw new Error('未能读取 ' + path)
   return response.json()
 }
-function contains(point, polygons) {
-  function inside(ring) {
-    let hit=false
-    for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
-      const [a,b]=ring[i], [c,d]=ring[j]
-      if ((b>point.lat)!==(d>point.lat) && point.lng<(c-a)*(point.lat-b)/(d-b)+a) hit=!hit
-    }
-    return hit
-  }
-  return polygons.some(rings => inside(rings[0]) && !rings.slice(1).some(inside))
-}
 function label(text, cls) {
   const el=document.createElement('span')
   el.className=cls;el.textContent=text
@@ -40,7 +31,6 @@ function row(parent, title, detail) {
 async function start() {
   const [index,boundary,mask,districts]=await Promise.all([
     json('./data/index.json'),json('./data/boundary.geojson'),json('./data/mask.geojson'),json('./data/districts.json')])
-  const polygons=boundary.geometry.type==='MultiPolygon'?boundary.geometry.coordinates:[boundary.geometry.coordinates]
   installLocalTiles(maplibregl,index)
   maplibregl.setWorkerUrl(new URL('./vendor/maplibre-worker.js',import.meta.url).href)
   const map=new maplibregl.Map({container:'map',style:mapStyle(boundary,mask),center:core,zoom:14.8,
@@ -59,6 +49,10 @@ async function start() {
     if(current)map.removeFeatureState(current,'selected')
     current=null;pickedPoint=null;$('picked').hidden=true
   }
+  const travel=installAtlasTravel({map,maplibregl,before:$('picked'),transition,
+    accepts:point=>containsTravelPoint(point,boundary.geometry),
+    onFocusPoint:()=>{clearPick();select.value='';viewInfo='我的标记'}})
+  map.once('remove',()=>travel.dispose())
   function viewStatus() {
     status.textContent=map.getZoom()<11.3?'全市路网与水系 · 放大到街区查看楼栋':
       viewInfo+' · 点选建筑查看高度与来源'
@@ -70,6 +64,9 @@ async function start() {
     clearPick();viewInfo=name
     map.easeTo({center,zoom:14.9,pitch:54,bearing:-18,duration:transition})
   }
+  installDetailAreas(map,maplibregl,{before:document.querySelector('a.core'),transition,onOverview:name=>{
+    clearPick();select.value='';viewInfo=name;status.textContent=name;
+  }})
   select.addEventListener('change',()=>{
     const d=districtsById.get(select.value)
     if(d)setView(d.center,d.name)
@@ -84,6 +81,7 @@ async function start() {
   $('near').onclick=()=>map.easeTo({center:pickedPoint||map.getCenter(),zoom:17.6,pitch:64,duration:transition})
   $('unpick').onclick=clearPick
   map.on('click',e=>{
+    if(travel.handleClick(e.lngLat))return
     const landmark=landmarkAt(e.point)
     if(landmark){
       clearPick();pickedPoint=landmark.center
@@ -100,7 +98,7 @@ async function start() {
     const f=map.queryRenderedFeatures(e.point,{layers:['parts-3d','buildings-3d']})[0]
     if(!f){clearPick();return}
     const sitePoint=footprintReference(f.geometry)
-    if(!contains({lng:sitePoint[0],lat:sitePoint[1]},polygons)){clearPick();return}
+    if(!containsTravelPoint({lon:sitePoint[0],lat:sitePoint[1]},boundary.geometry)){clearPick();return}
     clearPick()
     const p=f.properties
     pickedPoint=sitePoint

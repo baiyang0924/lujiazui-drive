@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金杨街区的地图、楼高与树冠</title>
+<style>body{max-width:760px;margin:2.5rem auto;padding:0 1.2rem;font:16px/1.75 system-ui,sans-serif;color:#253d37;background:#f6f5ee}a{color:#176656}h2{font-size:1.2rem;margin:1.6rem 0 .45rem}p{margin:.45rem 0}</style>
+<main><a href="../sources.html">资料来源</a><h1>金桥路站至金杨第一商城</h1>
+<p>本区取 WGS84 东经 121.5680 至 121.5872、北纬 31.2465 至 31.2650，面积约 3.74 平方公里。从地铁口可以走到金杨路与枣庄路。街区和陆家嘴共用同一米制坐标。</p>
+<h2>路网、河道、出入口与建筑外轮廓</h2>
+<p>© OpenStreetMap contributors，使用 <a href="https://www.openstreetmap.org/copyright">ODbL 1.0</a>。2026 年 12 月 2 日下载
+<a href="https://api.openstreetmap.org/api/0.6/map?bbox=121.5680,31.2465,121.5872,31.2650">本区原始 OSM 数据</a>。保留实录道路的线形、单行方向、跨河桥与高架分层。车道缺宽处按道路等级估宽，人行道边缘为估计。人行横道与信号灯取自 32 个地图节点。没有公开逐点测高的桥面按上下层连接及照片推算。站前中环快速路跨过张杨路的桥面取约 10 米，东南侧多层立交最高约 24 米。站前段外侧隔音屏参考了 <a href="https://commons.wikimedia.org/wiki/File:Exit_No._4_of_Jinqiao_Rd._Station_of_Shanghai_Metro_Line_6_20250727.jpg">2025 年地铁 4 号口照片</a>。</p>
+<p>© OpenStreetMap contributors，Overture Maps Foundation。使用 Overture 2026-11-18.0 版本的第 14 级矢量瓦片补入 1,453 个与原 OSM 楼栋去重的外轮廓。其中 1,452 栋的原始几何来自 Qian Shi、Jiajun Zhu、Zhengyu Liu、Haonan Guo、Mengxi Liu、Zihong Liu 和 Xiaoping Liu 的 2023 年东亚建筑轮廓数据，遵循 CC BY 4.0 许可，另 1 栋来源为 OpenStreetMap。四处 Overture 检出的站口雨棚分别交给独立出入口模型。<a href="https://docs.overturemaps.org/attribution/">Overture 来源与许可</a> · <a href="https://doi.org/10.5281/zenodo.8174931">东亚建筑轮廓数据原件</a> · <a href="https://creativecommons.org/licenses/by/4.0/">上游建筑数据 CC BY 4.0</a> · <a href="./world.json">下载本区 ODbL 派生地图数据库</a></p>
+<h2>楼高</h2>
+<p>1,847 栋建筑中，40 栋来自 OSM 楼层，934 栋使用 Wu 等人的 2020 年 CNBH-10m 遥感高度，金杨路金口路首末站候车廊按 <a href="https://kartaview.org/details/3389277/114">2019 年现场照片</a> 中的栏杆和廊柱估高约 3.7 米。其余 872 栋缺少通过筛选的观测值，采用明确标记的建筑类型估计值。原生栅格采样取轮廓内有效像元的高度中位数，至少三个像元且覆盖该轮廓内 65% 以上的栅格中心。极小或紧邻的屋顶可能混入相邻物体。单栋外墙参考材质按用途和小区分配。<a href="https://doi.org/10.5281/zenodo.7064268">Wu 等，CNBH-10m 数据集</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../facades/credits.html">外墙图集</a></p>
+<h2>树冠与地表覆盖</h2>
+<p>2026 年 12 月 2 日读取 Meta 和 World Resources Institute（WRI）发布的 2026 版全球树冠高度图 CHMv2。底图影像 © 2016 Vantor。读取原生像素尺寸约 1.19 米的高度窗口，筛选出 4,340 个较高树冠的局部高点，以冠幅和高度绘制对应体量。彼此交叠的树冠可能在图中合并。树种、树干及叶片属于代表性模型。<a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/">Meta 与 WRI 高分辨率树冠高度图 v2</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="./canopy.json">树冠坐标与高度</a></p>
+<p>张杨北路、张杨路、金杨路、枣庄路重点街段的铺地和沥青使用当地实拍裁正图。其余道路采用已有通用地表图集，水面取浦东实拍材质。<a href="../jinyang-pavement/credits.html">本地铺装原片与署名</a> · <a href="../road-surfaces/credits.html">通用道路材质</a> · <a href="../jinyang-places/credits.html">金杨街边单体与原片</a> · <a href="../river-water/views.html">水面来源</a></p>
+</main></html>

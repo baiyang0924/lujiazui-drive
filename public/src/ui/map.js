@@ -1,17 +1,27 @@
 import {profiles} from './atlas.js';
+import {drawTravelPin,mapProjection} from './travel-map.js';
 
 const streetCache=new WeakMap();
 function streetCandidates(world){
   if(streetCache.has(world))return streetCache.get(world);
   const priority=['世纪大道','陆家嘴环路','花园石桥路','东泰路','丰和路','银城中路','浦东南路','陆家嘴西路','滨江大道','陆家嘴东路','银城路','富城路'];
-  const ranked=priority.map(name=>{
-    const segments=[];
-    for(const r of world.roads.filter(r=>r.name===name))for(let i=1;i<r.points.length;i++){
+  const byName=new Map();
+  for(const r of world.roads){
+    if(!r.name||r.name.length>18)continue;
+    let street=byName.get(r.name);
+    if(!street){street={name:r.name,length:0,segments:[]};byName.set(r.name,street);}
+    for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1],b=r.points[i];
-      segments.push({p:[(a[0]+b[0])/2,(a[1]+b[1])/2],length:Math.hypot(b[0]-a[0],b[1]-a[1]),angle:Math.atan2(b[1]-a[1],b[0]-a[0])});
+      const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      street.length+=length;
+      street.segments.push({p:[(a[0]+b[0])/2,(a[1]+b[1])/2],length,angle:Math.atan2(b[1]-a[1],b[0]-a[0])});
     }
-    return {name,segments:segments.sort((a,b)=>b.length-a.length)};
-  });
+  }
+  const ranked=priority.map(name=>byName.get(name)).filter(Boolean);
+  const remaining=[...byName.values()].filter(street=>!priority.includes(street.name));
+  remaining.sort((a,b)=>b.length-a.length);
+  ranked.push(...remaining.slice(0,12));
+  for(const street of ranked)street.segments.sort((a,b)=>b.length-a.length);
   streetCache.set(world,ranked);return ranked;
 }
 export function drawMap(canvas, world, state, {full=false, target=null, route=null, photoPoints=[],coverage=null}={}) {
@@ -20,11 +30,7 @@ export function drawMap(canvas, world, state, {full=false, target=null, route=nu
   const w=r.width,h=r.height,d=Math.min(devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
   const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#223b40';ctx.fillRect(0,0,w,h);
-  const b={...world.meta.bounds};
-  if(full)for(const p of photoPoints){b.minX=Math.min(b.minX,p.x);b.maxX=Math.max(b.maxX,p.x);b.minZ=Math.min(b.minZ,p.z);b.maxZ=Math.max(b.maxZ,p.z);}
-  const scale=full?Math.min((w-38)/(b.maxX-b.minX),(h-30)/(b.maxZ-b.minZ)):w/570;
-  const cx=full?(b.maxX+b.minX)/2:state.x,cz=full?(b.maxZ+b.minZ)/2:state.z;
-  function xy([x,z]){return [w/2+(x-cx)*scale,h/2+(z-cz)*scale];}
+  const {scale,xy}=mapProjection(w,h,world,state,{full,photoPoints});
   function path(points,fill,stroke,width=1){
     if(!points?.length)return;
     ctx.beginPath();points.forEach((p,i)=>{const [x,y]=xy(p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
@@ -35,7 +41,7 @@ export function drawMap(canvas, world, state, {full=false, target=null, route=nu
   for(const a of world.parks||[])path(a.footprint,'#3f6150');
   const polygons=[];
   for(const a of world.buildings){
-    const color=coverage?(coverage.photographed.has(a.id)?'#edad59':a.gers?'#65a49e':'#6b7774'):'#324b50';
+    const color=coverage?(coverage.photographed.has(a.id)?'#edad59':(a.gers||a.geometrySource?.includes('8174931'))?'#65a49e':'#6b7774'):'#324b50';
     path(a.footprint,color);
     if(coverage)polygons.push({building:a,screenRing:a.footprint.map(xy)});
   }
@@ -82,6 +88,7 @@ export function drawMap(canvas, world, state, {full=false, target=null, route=nu
   if(target){const [x,y]=xy(target);ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.strokeStyle='#e6ff73';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#e6ff73';ctx.fillRect(x-2,y-2,4,4);}
   if(Number.isFinite(state.carX)){const [x,y]=xy([state.carX,state.carZ]);ctx.fillStyle='#ffb588';ctx.fillRect(x-2,y-2,4,4);}
   const [x,y]=xy([state.x,state.z]);ctx.save();ctx.translate(x,y);ctx.rotate(state.heading||0);ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3.5);ctx.lineTo(-6,6);ctx.closePath();ctx.fillStyle='#e6ff73';ctx.fill();ctx.strokeStyle='#142226';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+  drawTravelPin(ctx,xy,w,h,full);
   ctx.fillStyle='#eef6db';ctx.textAlign='left';ctx.font='bold 12px Consolas';ctx.fillText('N',9,12);
   ctx.beginPath();ctx.moveTo(12,20);ctx.lineTo(9,28);ctx.lineTo(15,28);ctx.closePath();ctx.fill();
   const meters=full?200:100,width=meters*scale,rx=w-10;ctx.strokeStyle='#def0df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rx-width,h-12);ctx.lineTo(rx-width,h-8);ctx.lineTo(rx,h-8);ctx.lineTo(rx,h-12);ctx.stroke();ctx.textAlign='right';ctx.font='10px Microsoft YaHei';ctx.fillText(meters+' 米',rx,h-17);

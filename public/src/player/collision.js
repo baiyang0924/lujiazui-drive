@@ -24,11 +24,17 @@ function nearEdge(x, z, ring, radius) {
   return false
 }
 
-export function createCollisionMap(world) {
+export function createCollisionMap(world, {openEdges=false}={}) {
   const bounds = world.meta?.bounds ?? DEFAULT_BOUNDS
   const cells = new Map()
+  const cityBridges=world.meta?.cityTile?(world.roads||[]).filter(r=>r.bridge):[];
+  function overWaterCrossing(x,z,floor,radius){
+    if(world.travelFloors?.onBridge(x,z,floor,radius))return true;
+    if(Math.abs(floor)>.35)return false;
+    return cityBridges.some(r=>r.points.some((p,i)=>i>0&&distanceToSegmentSquared(x,z,r.points[i-1],p)<(r.width*.5)**2));
+  }
   const key = (ix, iz) => ix + ',' + iz
-  function insert(outer, holes = [], height = Infinity, id) {
+  function insert(outer, holes = [], height = Infinity, id, water=false) {
     if (!outer || outer.length < 3) return
     const box = { x1: Infinity, x2: -Infinity, z1: Infinity, z2: -Infinity }
     for (const [x, z] of outer) {
@@ -37,7 +43,7 @@ export function createCollisionMap(world) {
       box.z1 = Math.min(box.z1, z)
       box.z2 = Math.max(box.z2, z)
     }
-    const obstacle = { outer, holes, height, box, id }
+    const obstacle = { outer, holes, height, box, id, water }
     // 把边界向外扩两米，人物或车轮贴近相邻网格的墙面时仍能查到它。
     const x1 = Math.floor((Math.max(box.x1, bounds.minX) - 2) / CELL)
     const x2 = Math.floor((Math.min(box.x2, bounds.maxX) + 2) / CELL)
@@ -52,16 +58,18 @@ export function createCollisionMap(world) {
     }
   }
   for (const building of [...(world.buildings ?? []), ...(world.landmarks ?? []), ...(world.landmarkObstacles ?? [])]) {
+    if(world.openRoofs?.has(building.id))continue;
     insert(building.footprint, building.holes ?? [], building.height,building.id)
   }
   for (const water of world.water ?? []) {
-    for (const outer of water.polygons ?? []) insert(outer, [], 0.25)
+    for (const outer of water.polygons ?? []) insert(outer, water.holes??[], 0.25, water.id, true)
   }
   function blocked(x, z, radius = 0.35, elevation = 0, travelFloor = 0) {
-    if (x < bounds.minX + radius || x > bounds.maxX - radius || z < bounds.minZ + radius || z > bounds.maxZ - radius) return true
+    if (!openEdges && (x < bounds.minX + radius || x > bounds.maxX - radius || z < bounds.minZ + radius || z > bounds.maxZ - radius)) return true
     if (world.gradeRoads?.isInterior(x,z,travelFloor)) return false
     const obstacles = cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []
-    for (const { outer, holes, height, box,id } of obstacles) {
+    for (const { outer, holes, height, box,id,water } of obstacles) {
+      if(water&&overWaterCrossing(x,z,travelFloor,radius))continue;
       if (elevation > height || x < box.x1 - radius || x > box.x2 + radius || z < box.z1 - radius || z > box.z2 + radius) continue
       if(world.gradeRoads?.stationDoor(id,x,z,elevation,radius))continue
       if (nearEdge(x, z, outer, radius)) return true
@@ -80,7 +88,7 @@ export function createCollisionMap(world) {
     })
   }
 
-  function findParking(x, z, heading) {
+  function findParking(x, z, heading, {maxDistance=Infinity,roadOnly=false}={}) {
     const candidates = []
     for (const road of world.roads ?? []) {
       if(world.gradeRoads?.ids.has(String(road.id).split(':')[0]))continue
@@ -92,7 +100,8 @@ export function createCollisionMap(world) {
         if (size < 0.01) continue
         const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / size))
         const px = a[0] + t * dx, pz = a[1] + t * dz
-        candidates.push({ x: px, z: pz, heading: Math.atan2(dx, -dz), distance: (x - px) ** 2 + (z - pz) ** 2 })
+        const distance=(x-px)**2+(z-pz)**2;
+        if(distance<=maxDistance**2)candidates.push({x:px,z:pz,heading:Math.atan2(dx,-dz),distance,oneway:road.oneway});
       }
     }
     candidates.sort((a, b) => a.distance - b.distance)
@@ -107,11 +116,12 @@ export function createCollisionMap(world) {
     }
     for (const candidate of candidates) {
       let yaw = candidate.heading
-      if (heading !== undefined && Math.cos(yaw - heading) < 0) yaw += Math.PI
+      if (!candidate.oneway && heading !== undefined && Math.cos(yaw - heading) < 0) yaw += Math.PI
       const result = spot(candidate.x, candidate.z, yaw)
       if (result) return result
     }
-    for (let radius = 0; radius < 2500; radius += 4) {
+    if(roadOnly)return null;
+    for (let radius = 0; radius < Math.min(2500,maxDistance); radius += 4) {
       for (let i = 0; i < 24; i++) {
         const angle = i * Math.PI / 12
         const result = spot(x + Math.cos(angle) * radius, z + Math.sin(angle) * radius, heading ?? 0)

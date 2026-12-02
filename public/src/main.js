@@ -7,13 +7,20 @@ import {createAerial} from './ui/aerial.js';
 import {coverageIndex,describeBuilding} from './ui/coverage.js';
 import {insideRing} from './player/collision.js';
 import {drawMap} from './ui/map.js';
+import {loadStreetCatalog} from './ui/streetview.js';
+import {installLocalTravel,readTravelRequest,rememberTravelRequest} from './ui/travel-map.js';
+import {wgsToWorld,worldToWgs} from './ui/coordinates.js';
+import {jinyangViewpoints} from './ui/jinyang-views.js';
+import {connectDistricts} from './world/travel-world.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene'), modal=$('dialog'), body=$('modalBody');
 let world, renderer, scene, camera, controller, namedRoads, targets;
 let settings={photos:[],panoKey:''}, view='title', panel='', objective=null, filter='all', nearby=[], currentBuilding=null;
 let lastFrame=0, lastHud=0, elapsed=0, toastTimer, cleanupPanel=()=>{}, goals={};
-let guide, aerial, river, streetCatalog, landmarkPhotos=[];
+let guide, aerial, river, travelWorld, streetCatalog, landmarkPhotos=[],travelOrder=0;
+const stateNow=()=>view==='air'?aerial.getState():controller.getState();
+const mapAt=s=>travelWorld.districtAt(s.x,s.z).world;
 const activeTags=new Map();
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const order=['pearl','jinmao','swfc','shanghai'];
@@ -38,15 +45,17 @@ function play(){
   if(!controller)return;
   close();view='play';document.body.dataset.view=view;controller.setActive(true);canvas.focus();lastHud=-1000;
 }
-function explore(){play();toast(controller.getState().canInteract?'按 W A S D 移动，拖动画面看四周。在车旁按 F 上车。':'按 W A S D 移动。按 R 可回到安全街道并找到你的车。');}
+function explore(){aerial?.stop();play();toast(controller.getState().canInteract?'按 W A S D 移动，拖动画面看四周。在车旁按 F 上车。':'按 W A S D 移动。按 R 可回到安全街道并找到你的车。');}
 function toggleAerial(){
   if(view==='air'){aerial.stop();play();return;}
   if(view!=='play')return;
   close();if(objective)objective.usedHint=true;controller.setActive(false);view='air';document.body.dataset.view='air';aerial.start(controller.getState());canvas.focus();lastHud=-1000;
 }
-$('backToStreet').onclick=toggleAerial;
-function title(){close();objective=null;controller.setActive(false);view='title';document.body.dataset.view=view;lastHud=-1000;resize();}
+$('backToStreet').onclick=toggleAerial;$('droneBtn').onclick=toggleAerial;$('landDrone').onclick=landDrone;
+function title(){close();aerial?.stop();objective=null;controller.setActive(false);view='title';document.body.dataset.view=view;lastHud=-1000;resize();}
 const viewpoints=[
+  {id:'jinyang',name:'金桥路地铁站 2 号口',hint:'从张杨北路地铁口出发，往金杨第一商城走',...place(121.577569,31.258811),heading:.77,tilt:-.065,fov:67,cleanView:true},
+
   {id:'dongchang',name:'东昌路住宅底商',hint:'沿东昌新村的临街店面走，找米线店和便利店',x:846.1,z:674,heading:-.42,level:0,tilt:-.052,fov:58,cleanView:true},
   {id:'roads',name:'世纪大道西行车道',hint:'从陆家嘴环路路口沿林荫大道向环岛走',x:265.17,z:185.15,heading:-1.14,level:0,tilt:-.05,fov:73,cleanView:true},
   {id:'tunnel',name:'银城中路下穿车道',hint:'在南行入口开车，经地道返回街面',x:231.15,z:-76.11,heading:Math.atan2(-4.34,-5.08),level:0,drive:true,cleanView:true},
@@ -65,6 +74,38 @@ const viewpoints=[
   {id:'museum',name:'浦东美术馆东侧',hint:'看浅色石墙、长窗和标志塔',cleanView:true,x:-510.9,z:-2.9,heading:-2.105,level:0,tilt:-.30,fov:69},
   {id:'towers',name:'花园石桥路',hint:'在东泰路口抬头辨认三件套',x:399.4,z:467,heading:-.81,level:0,tilt:-.52},
 ];
+function place(lon,lat){const [x,z]=wgsToWorld(lon,lat);return {x,z};}
+function flyAt(x,z,heading,altitude){
+  close();controller.setActive(false);view='air';document.body.dataset.view=view;
+  aerial.start({x,z,heading,altitude});canvas.focus();lastHud=-1000;
+}
+async function travelTo({lon,lat,mode},heading=stateNow().heading){
+  const task=++travelOrder,[x,z]=wgsToWorld(lon,lat);
+  if(objective)objective.usedHint=true;
+  try{await travelWorld.ready(x,z);}catch{if(task===travelOrder)toast('该位置的本地地图未能读取，请再试一次。');return false;}
+  if(task!==travelOrder)return false;
+  if(mode==='drone'){flyAt(x,z,heading,travelWorld.flightHeight(x,z));return true;}
+  const angles=16;
+  for(const radius of [0,1,3,6,12,24]){
+    for(let i=0;i<(radius?angles:1);i++){
+      const a=i*2*Math.PI/angles;
+      if(controller.locate(x+Math.sin(a)*radius,z+Math.cos(a)*radius,heading,0,0,70)){
+        aerial.stop();play();hud();
+        if(radius)toast('已落在标点旁 '+radius+' 米的可通行地面。');
+        return true;
+      }
+    }
+  }
+  const spot=world.travelCollision.findParking(x,z,heading,{maxDistance:90,roadOnly:true});
+  if(spot&&controller.locate(spot.x,spot.z,heading)){
+    aerial.stop();play();hud();toast('已落在距标点 '+Math.round(Math.hypot(x-spot.x,z-spot.z))+' 米的街道。');return true;
+  }
+  flyAt(x,z,heading,travelWorld.flightHeight(x,z));toast('标点附近没有可落脚的地面，已到达标点正上方。');return true;
+}
+function landDrone(){
+  const s=aerial.getState(),[lon,lat]=worldToWgs(s.x,s.z);
+  return travelTo({lon,lat,mode:'walk'},s.heading);
+}
 function visitSpot(spot){
   if(!controller){toast('三维城区仍在载入，请稍候。');return false;}
   if(objective)objective.usedHint=true;
@@ -111,7 +152,7 @@ function renderComparison(output,pose){
   comparisonCamera.position.set(pose.x,pose.eyeY,pose.z);
   comparisonCamera.rotation.set(pose.pitch,-pose.heading,0,'YXZ');
   comparisonCamera.updateProjectionMatrix();
-  river?.update(0,comparisonCamera);renderer.render(scene,comparisonCamera);
+  travelWorld?.update(pose.x,pose.z,renderer);river?.update(0,comparisonCamera);renderer.render(scene,comparisonCamera);
   // 三维投影的宽高比与最终的面板一致。将整张绘图缓冲区缩放到右侧，保持两边视场相同。
   output.getContext('2d').drawImage(canvas,0,0,width,height);
   return true;
@@ -121,23 +162,29 @@ async function realStreets(initialId,startComparing=false){
   open('实景认路','streets');modal.className='streets';const box=el('div');body.append(box);
   try{
     const mod=await import('./ui/streetview.js');if(!box.isConnected)return;
-    const dispose=await mod.showStreetView(box,{world,state:view==='title'?null:controller?.getState(),initialId,renderComparison,startComparing,
+    const dispose=await mod.showStreetView(box,{world,state:view==='title'?null:controller?.getState(),initialId,renderComparison,startComparing,cityTravel:true,
+      getPhotoPose:p=>{const spot=viewpoints.find(s=>s.id===p.id)||(p.id==='jinyang-exit-2'&&viewpoints[0]);
+        return spot?{x:spot.x,z:spot.z,eyeY:1.68,heading:spot.heading,pitch:-(spot.tilt??0),hfov:(spot.hfovDegrees??70)*Math.PI/180}:null;},
       onLocate:p=>{
-        const section=streetCatalog?.points?.find(i=>Math.hypot(p.x-i.x,p.z-i.z)<.2);
+        const section=streetCatalog?.points?.find(i=>i.id===p.id);
+        if(section?.walkable===false){const [lon,lat]=worldToWgs(p.x,p.z);return travelTo({lon,lat,mode:'walk'},p.heading??0);}
         const fov=p.hfov?THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(p.hfov/2)/(innerWidth/innerHeight))):undefined;
-        return visitSpot({...p,level:p.level==='bridge'||section?.level==='bridge'?7.2:0,tilt:-(p.pitch||0),fov});
+        const facing=viewpoints.find(spot=>spot.id===p.id)||(p.id==='jinyang-exit-2'&&viewpoints[0]);
+        return visitSpot({...p,x:facing?.x??p.x,z:facing?.z??p.z,heading:facing?.heading??p.heading,level:p.level==='bridge'||section?.level==='bridge'?7.2:0,tilt:facing?.tilt??-(p.pitch||0),fov:facing?.fov??fov});
       }});
     if(!box.isConnected){dispose?.();return;}cleanupPanel=dispose||(()=>{});
   }catch(error){if(box.isConnected)box.append(el('p','dialog-text','未能加载本地实拍资料。'),el('p','muted',error.message));}
 }
 $('realBtn').onclick=()=>realStreets('kv-1188115489');$('realNearbyBtn').onclick=()=>realStreets();$('viewpointsBtn').onclick=viewpointsMenu;
+$('jinyangBtn').onclick=()=>visitSpot(viewpoints[0]);
+$('summonBtn').onclick=()=>{controller.summonCar();hud();};
 $('dongchangBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='dongchang'));
 $('facadesBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='facades'));
 $('eyeBtn').onclick=()=>controller.toggleEye();
 function help(){
   open('操作帮助','help','城市漫游');
   const dl=el('dl','keytable');
-  const rows=[['W A S D / 方向键','步行移动，驾驶时前进、倒车或转向'],['拖动画面','转动视角，抬头看地标'],['Shift / 空格','步行时奔跑或跳跃，车内按空格手刹'],['F','在车旁上车，或从车内下车'],['M / E','查看城区地图，或查看附近地点'],['Tab','切换地点标签类别，可隐藏标签'],['R','回到最近的安全道路，车停在身旁'],['P','从上空观察整片街区，再按一次回到原位'],['Esc / F1','暂停、关闭面板或查看操作帮助']];
+  const rows=[['W A S D / 方向键','步行移动，驾驶时前进、倒车或转向'],['拖动画面','转动视角，抬头看地标'],['Shift / 空格','步行时奔跑或跳跃，车内按空格手刹'],['F','在车旁上车，或从车内下车'],['M / E','查看城区地图，或查看附近地点'],['Tab','切换地点标签类别，可隐藏标签'],['R','回到最近的安全道路，车停在身旁'],['P','无人机起飞，再按回到人物。WASD 飞行，E / Q 升降，Shift 加速，滚轮调速，L 在当前位置落地'],['G','在附近可行车道路召车并坐进驾驶座'],['Esc / F1','暂停、关闭面板或查看操作帮助']];
   rows.push(['C','步行时切换平视与第三人称视角'],['街面机位','直接站上明珠环，或到黄浦江边看外滩']);
   rows.push(['V','打开附近已收录的路口实拍']);
   if(settings.photos.length||world?.pois.some(p=>p.photo))rows.push(['Q','查看附近地点有来源的照片']);
@@ -150,26 +197,28 @@ function pause(){
 function mapPanel(initialCoverage=false){
   if(!controller)return;
   if(panel==='map'){close();return;}
-  open('城区地图','map','上海 · 陆家嘴');const map=el('canvas','map-full');
+  const mapState=stateNow(),mapWorld=mapAt(mapState),mapPhotos=mapWorld.streetPhotos||[];
+  open('城区地图','map',travelWorld.detailAt(mapState.x,mapState.z)?.name||'上海市域');const map=el('canvas','map-full');
   map.setAttribute('aria-label','真实城区道路、当前位置及地标示意图');
   const legend=el('div','map-legend');legend.append(el('span','legend-dot','▲ 你的位置'),el('span','legend-place','● 地标'),el('span','legend-car','■ 车辆'));
   if(objective?.hint)legend.append(el('span','legend-dot','◎ 目标路段'));
   legend.append(el('span','photo-legend','● 点击蓝点看实景'));body.append(map,legend);
   let markers=[],showCoverage=initialCoverage===true;
-  const coverage=coverageIndex(world),summary=el('div','coverage-detail'),key=el('div','coverage-key');
+  const coverage=coverageIndex(mapWorld),summary=el('div','coverage-detail'),key=el('div','coverage-key');
   key.append(el('span','cv-photo','■ 含本楼实拍'),el('span','cv-standard','■ 轮廓与参考材质'),el('span','cv-survey','■ 遥感补录'),el('span','cv-review','┄ 待核轮廓'),el('span','cv-street','━ 本街路面取样'),el('span','cv-walk','━ 人行桥'),el('span','cv-tunnel','┄ 地下通道'));
-  const notes=()=>{summary.replaceChildren(el('strong','','核心区 '+world.buildings.length+' 个建筑轮廓'),el('span','',world.streetPhotos.length+' 个实拍机位，其中 '+world.streetPhotos.filter(p=>p.kind==='sphere').length+' 个支持 360°。点楼查看高度和外墙依据。'));};
+  const notes=()=>{summary.replaceChildren(el('strong','','当前街区 '+mapWorld.buildings.length+' 个建筑轮廓'),el('span','',mapPhotos.length+' 个实拍机位，其中 '+mapPhotos.filter(p=>p.kind==='sphere').length+' 个支持 360°。点楼查看高度和外墙依据。'));};
   const toggle=button('查看资料覆盖',()=>{showCoverage=!showCoverage;refresh();});body.insertBefore(toggle,map);body.append(key,summary);
   const refresh=()=>{key.hidden=summary.hidden=!showCoverage;toggle.textContent=showCoverage?'返回认路地图':'查看资料覆盖';toggle.setAttribute('aria-pressed',String(showCoverage));notes();draw();};
-  const draw=()=>{markers=drawMap(map,world,controller.getState(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null,photoPoints:world.streetPhotos,coverage:showCoverage?coverage:null})||[];};
+  const draw=()=>{markers=drawMap(map,mapWorld,stateNow(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null,photoPoints:mapPhotos,coverage:showCoverage?coverage:null})||[];};
   map.onclick=e=>{const r=map.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];let best=null,min=14;
     for(const m of markers){if(!m.screen)continue;const d=dist(m.screen,p);if(d<min){min=d;best=m;}}
     const hit=showCoverage&&markers.find(m=>m.screenRing&&insideRing(...p,m.screenRing));
-    if(hit&&min>5){const [name,origin,material]=describeBuilding(world,hit.building,coverage);summary.replaceChildren(el('strong','',name),el('span','',origin),el('span','',material));}
+    if(hit&&min>5){const [name,origin,material]=describeBuilding(mapWorld,hit.building,coverage);summary.replaceChildren(el('strong','',name),el('span','',origin),el('span','',material));}
     else if(best)realStreets(best.id);
   };
   if(objective){objective.usedHint=true;if(objective.guide)body.append(el('p','muted','示范路线 · '+guide.streets.join(' → ')+' · 约 1 公里'));}
-  const observer=new ResizeObserver(draw);observer.observe(map);cleanupPanel=()=>observer.disconnect();refresh();
+  const travel=installLocalTravel({canvas:map,world:mapWorld,getState:stateNow,photoPoints:mapPhotos,onTravel:travelTo,redraw:draw});
+  const observer=new ResizeObserver(draw);observer.observe(map);cleanupPanel=()=>{observer.disconnect();travel.dispose();};refresh();
 }
 function chooser(){
   if(!world)return;open('选择要找的地标','practice','认路练习');body.append(el('p','dialog-text','先观察建筑的外形，再从街面找到它。独立练习默认收起地图和标签。想先熟悉路线，可以选上海中心并跟随示范。'));
@@ -217,7 +266,7 @@ function info(){
   const building=currentBuilding?.b;
   open(building?.name||world.facadeInfo?.get(building?.id)?.estate||'附近地点','near', building?'楼内与周边':'街区探索');
   if(building){
-    const shots=world.photoFronts?.filter(m=>m.userData.building===building.id)||[];
+    const shots=mapAt(stateNow()).photoFronts?.filter(m=>m.userData.building===building.id)||[];
     if(shots.length){
       const sources=el('div','facade-references');sources.append(el('p','muted','这栋楼的实拍立面'));
       for(const shot of shots){
@@ -228,7 +277,7 @@ function info(){
     }else if(world.facadeInfo?.has(building.id)){
       const record=world.facadeInfo.get(building.id);body.append(el('p','muted',record.source));
     }
-    body.append(el('p','muted','地图中标在这栋建筑内的地点')); const entries=world.pois.filter(p=>p.buildingId===building.id&&p.name!==building.name);
+    body.append(el('p','muted','地图中标在这栋建筑内的地点')); const entries=mapAt(stateNow()).pois.filter(p=>p.buildingId===building.id&&p.name!==building.name);
     if(entries.length)body.append(placeList(entries.map(p=>({p}))));
     else body.append(el('p','dialog-text','地图暂未收录楼内商户。'));
   }
@@ -263,17 +312,18 @@ function filterNext(){
 }
 function filterLabel(){return filter==='all'?'全部':filter==='none'?'关闭':categories[filter];}
 function hud(){
-  const s=controller.getState(), p=[s.x,s.z], road=nearestRoad(p,namedRoads);
+  const s=controller.getState(),here=mapAt(s),p=[s.x,s.z],road=nearestRoad(p,here===world?namedRoads:here.roads.filter(r=>r.name));
   const underground=s.elevation<-.28?world.gradeRoads.candidates(s.x,s.z).filter(c=>c.segment.way.mode===s.mode&&Math.abs(c.y-s.elevation)<.65).sort((a,b)=>a.lateral-b.lateral)[0]?.segment.way:null;
-  $('roadName').textContent=underground?.name||(road.distance>road.road.width*.6+5?road.road.name+'附近':road.road.name);
+  $('roadName').textContent=underground?.name||(road&&road.distance<270?(road.distance>road.road.width*.6+5?road.road.name+'附近':road.road.name):travelWorld.detailAt(s.x,s.z)?.name||'上海市域');
   const level=underground?' · 地下层':s.elevation>6&&s.mode==='walk'?' · 天桥上层':'';
   $('mode').textContent=(s.mode==='drive'?'驾驶':'步行')+level;
   $('speed').textContent=s.mode==='drive'?' · '+Math.round(s.speed*3.6)+' 公里/小时':'';
   $('eyeBtn').hidden=s.mode==='drive';$('eyeBtn').textContent=s.eyeView?'第三人称 C':'平视 C';
+  $('summonBtn').hidden=s.mode==='drive';
   $('carBtn').textContent=s.mode==='drive'?'下车 F':'上车 F';$('carBtn').hidden=!s.canInteract;
   const radius=180;
-  nearby=world.pois.map(poi=>({p:poi,d:dist(p,poi.position)})).filter(e=>e.d<radius).sort((a,b)=>a.d-b.d);
-  currentBuilding=world.buildings.filter(b=>(b.name||world.facadeInfo?.get(b.id)?.estate)&&dist(p,b.position)<230).map(b=>({b,d:boundaryDistance(p,b.footprint)})).filter(item=>item.d<30).sort((a,b)=>a.d-b.d)[0];
+  nearby=here.pois.map(poi=>({p:poi,d:dist(p,poi.position)})).filter(e=>e.d<radius).sort((a,b)=>a.d-b.d);
+  currentBuilding=here.buildings.filter(b=>(b.name||world.facadeInfo?.get(b.id)?.estate)&&dist(p,b.position)<230).map(b=>({b,d:boundaryDistance(p,b.footprint)})).filter(item=>item.d<30).sort((a,b)=>a.d-b.d)[0];
   $('nearBtn').textContent=currentBuilding?'楼内地点 E':'附近地点 E';
   $('photoBtn').hidden=!nearestPhoto();$('panoBtn').hidden=!settings.panoKey;$('filterStatus').textContent='地点标签 · '+(objective&&!objective.hint?'练习中隐藏':filterLabel());
   $('objective').hidden=!objective;$('miniBtn').hidden=!!objective&&!objective.hint;
@@ -289,13 +339,13 @@ function hud(){
     card.querySelector('.cue').textContent=o.hint?o.target.road.name+' · '+dir+'方向 · 直线 '+meters+' 米':'目的地在'+o.target.road.name+'，试着自己找到它。';
     card.querySelector('.hint-btn').textContent=o.hint?'收起提示':'查看方向';
   }
-  if(!$('miniBtn').hidden)drawMap($('minimap'),world,s,{target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null});
+  if(!$('miniBtn').hidden)drawMap($('minimap'),here,s,{target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null});
 }
 function tags(){
   const items=[];
-  if(view==='title'||view==='air'){
-    for(const l of world.landmarks)items.push({id:l.id,name:profiles[l.type].short,p:l.position,y:l.height+6,land:true});
-  }else if(!objective||objective.hint){
+  if(view==='title'){
+    for(const l of world.landmarks.filter(l=>dist(l.position,[camera.position.x,camera.position.z])<2000))items.push({id:l.id,name:profiles[l.type].short,p:l.position,y:l.height+6,land:true});
+  }else if(view==='play'&&(!objective||objective.hint)){
     const s=controller.getState(),range=s.mode==='drive'?250:120;
     if(filter==='all')for(const l of world.landmarks)if(dist([s.x,s.z],l.position)<1300)items.push({id:l.id,name:profiles[l.type].short,p:l.position,y:l.height*.88,land:true});
     for(const {p,d} of nearby)if(d<=range&&(filter==='all'||p.category===filter)&&!world.landmarks.some(l=>p.name===l.name))items.push({id:p.id,name:p.name,p:p.position,y:5.5});
@@ -324,27 +374,33 @@ function tick(now){
   if(view==='title'){
     if(!modal.open&&!reducedMotion)elapsed+=dt;
     const narrow=innerWidth/innerHeight<1.1;
-    const fov=narrow?83:60;
+    const fov=narrow?78:59;
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
-    camera.position.set(-930,52,365+Math.sin(elapsed*.029)*9);
-    camera.lookAt(narrow?5:55,narrow?155:195,narrow?220:30);
+    const station=viewpoints[0],offset=Math.sin(elapsed*.04)*1.8;
+    camera.position.set(station.x-15+offset,4.7,station.z+12);
+    camera.lookAt(station.x+9,3.8,station.z-9);
     camera.updateMatrixWorld();
   }else if(view==='air')aerial.tick(dt);
   else controller.update(dt);
-  if(!modal.open&&now-lastHud>170){lastHud=now;if(view==='play')hud();tags();}
+  travelWorld.update(camera.position.x,camera.position.z,renderer);
+  if(!modal.open&&now-lastHud>170){
+    lastHud=now;if(view==='play')hud();
+    if(view==='air'){const s=aerial.getState();$('flightReadout').textContent='高度 '+Math.round(s.elevation)+' 米 · 巡航 '+Math.round(s.baseSpeed)+' 米/秒';}
+    tags();
+  }
   river?.update(dt,camera);renderer.render(scene,camera);
 }
 $('startBtn').onclick=explore;$('practiceBtn').onclick=chooser;$('mapBtn').onclick=mapPanel;$('miniBtn').onclick=mapPanel;$('helpBtn').onclick=help;$('pauseBtn').onclick=pause;$('carBtn').onclick=()=>controller.interact();$('nearBtn').onclick=info;$('panoBtn').onclick=panorama;$('photoBtn').onclick=photo;
 document.addEventListener('keydown',e=>{
   const k=e.code;if(e.repeat)return;
   if(modal.open){if(k==='Escape'||(k==='KeyM'&&panel==='map')||(k==='F1'&&panel==='help')||(k==='KeyE'&&panel==='near')||(k==='KeyV'&&(panel==='streets'||panel==='pano'))||(k==='KeyQ'&&panel==='photo')){e.preventDefault();close();}return;}
-  if(k==='F1'){e.preventDefault();help();return;}if(k==='KeyM'){e.preventDefault();mapPanel();return;}if(view==='air'){if(k==='KeyP'||k==='Escape'){e.preventDefault();toggleAerial();}else aerial.key(e,true);return;}if(view!=='play')return;
-  const actions={KeyC:()=>controller.toggleEye(),KeyP:toggleAerial,KeyF:()=>controller.interact(), KeyR:()=>controller.reset(), Escape:pause, KeyE:info, KeyV:()=>realStreets(), KeyQ:photo, Tab:filterNext};
+  if(k==='F1'){e.preventDefault();help();return;}if(k==='KeyM'){e.preventDefault();mapPanel();return;}if(view==='air'){if(k==='KeyL'){e.preventDefault();landDrone();}else if(k==='KeyP'||k==='Escape'){e.preventDefault();toggleAerial();}else aerial.key(e,true);return;}if(view!=='play')return;
+  const actions={KeyC:()=>controller.toggleEye(),KeyP:toggleAerial,KeyG:()=>$('summonBtn').click(),KeyF:()=>controller.interact(), KeyR:()=>controller.reset(), Escape:pause, KeyE:info, KeyV:()=>realStreets(), KeyQ:photo, Tab:filterNext};
   if(actions[k]){e.preventDefault();actions[k]();}
 });
 for(const b of document.querySelectorAll('[data-key]')){
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);controller?.setKey(b.dataset.key,true);});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>controller?.setKey(b.dataset.key,false));
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);(view==='air'?aerial:controller)?.setKey(b.dataset.key,true);});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>(view==='air'?aerial:controller)?.setKey(b.dataset.key,false));
 }
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='play'&&!modal.open)pause();});
@@ -357,21 +413,39 @@ async function init(){
   if(Array.isArray(extra))for(const p of extra){const old=world.pois.find(o=>o.id===p.osmId||(o.name===p.name&&dist(o.position,p.position)<30));if(old){if(p.photo)old.photo=p.photo;}else world.pois.push(p);}
   world.landmarks.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));namedRoads=world.roads.filter(r=>r.name);
   const streets=namedRoads.filter(r=>r.width>=7&&!r.bridge);targets=new Map(world.landmarks.map(l=>[l.id,targetFor(l,streets)]));
-  streetCatalog=await fetch('./data/streetview/index.json').then(r=>r.json());
-  world.streetPhotos=streetCatalog.points;
+  streetCatalog=await loadStreetCatalog();
+  world.streetPhotos=streetCatalog.points.filter(p=>p.track!=='jinyang-streets');
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(44,1,.18,9000);resize();
-  [river]=await Promise.all([buildCity(scene,world),preloadWalker().catch(()=>null)]);renderer.shadowMap.needsUpdate=true;controller=createController({scene,camera,world,canvas,onMessage:toast});controller.setActive(false);aerial=createAerial(canvas,camera,world.meta.bounds);
+  [river]=await Promise.all([buildCity(scene,world),preloadWalker().catch(()=>null)]);travelWorld=await connectDistricts(scene,world,toast);
+  travelWorld.jinyang.streetPhotos=streetCatalog.points.filter(p=>p.track==='jinyang-streets');
+  const localFurniture=travelWorld.furniture;
+  travelWorld.jinyang.photoFronts=travelWorld.jinyang.streetPhotos.filter(p=>['jinyang-mall','jinyang-mall-door','jinyang-mall-arc','jinyang-post'].includes(p.id)).map(p=>({name:p.name,userData:{building:localFurniture.mall.osm,source:{url:p.source}}}));
+  for(const stop of localFurniture.stops){
+    const district=travelWorld.jinyang;
+    if(!district.pois.some(p=>p.id===stop.osm))district.pois.push({id:stop.osm,name:stop.name+'公交站',position:stop.p,category:'other'});
+  }
+  const bus=localFurniture.stops.find(s=>s.name==='金杨路枣庄路');
+  if(bus){const front=bus.frontBearing*Math.PI/180;
+    viewpoints.splice(1,0,{id:'jinyang-bus',name:'金杨路枣庄路公交站',hint:'读候车站名与线路方向',cleanView:true,
+      x:bus.p[0]+Math.sin(front)*3.8,z:bus.p[1]-Math.cos(front)*3.8,heading:front+Math.PI,tilt:.01,fov:55});}
+  const streetSpots=jinyangViewpoints(travelWorld.jinyang.streetPhotos,localFurniture);
+  const stationTwo=streetSpots.find(s=>s.id==='jinyang-exit-2');
+  if(stationTwo)Object.assign(viewpoints[0],stationTwo,{id:'jinyang'});
+  viewpoints.splice(1,0,...streetSpots.filter(s=>!s.id.startsWith('jinyang-exit')), ...streetSpots.filter(s=>s.id.startsWith('jinyang-exit')&&s.id!=='jinyang-exit-2'));
+  renderer.shadowMap.needsUpdate=true;controller=createController({scene,camera,world,canvas,onMessage:toast});controller.setActive(false);aerial=createAerial(canvas,camera,world.meta.bounds);
   namedRoads=namedRoads.filter(r=>!r.bridge&&!world.gradeRoads.ids.has(r.id.replace(/[:-]\d+$/,'')));
   for(const l of world.landmarks){
     const b=button('',()=>detail(l),'landmark');b.append(glyph(l.type));const t=el('span');t.append(el('strong','',profiles[l.type].short),el('small','',l.height+' m'));b.append(t);$('landmarkList').append(b);
   }
-  $('dongchangBtn').disabled=$('facadesBtn').disabled=$('viewpointsBtn').disabled=false;$('startBtn').textContent='自由步行与驾驶';$('startBtn').disabled=$('practiceBtn').disabled=false;
+  $('jinyangBtn').disabled=$('dongchangBtn').disabled=$('facadesBtn').disabled=$('viewpointsBtn').disabled=false;$('startBtn').textContent='自由步行与驾驶';$('startBtn').disabled=$('practiceBtn').disabled=false;
   requestAnimationFrame(tick);
   const entry=new URLSearchParams(location.search).get('view');
   const spot=viewpoints.find(p=>p.id===entry);
-  if(spot)visitSpot(spot);
+  const requested=readTravelRequest(location.search);
+  if(requested){rememberTravelRequest(requested);await travelTo(requested);}
+  else if(spot||entry==='jinyang-exit-2')visitSpot(spot||viewpoints[0]);
   else if(entry==='coverage'){explore();mapPanel(true);}
 }
 const entryMode=new URLSearchParams(location.search).get('view');

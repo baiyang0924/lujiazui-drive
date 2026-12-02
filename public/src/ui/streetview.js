@@ -55,9 +55,16 @@ function loadPlayer() {
 
 export function loadStreetCatalog() {
   if (!catalogRequest) {
-    catalogRequest = fetch(assets + 'index.json').then(response => {
-      if (!response.ok) throw new Error('街景资料未能载入。');
+    catalogRequest = Promise.all(['streetview/index.json','jinyang-places/views.json'].map(async path=>{
+      const response=await fetch('/data/'+path);
+      if(!response.ok)throw Error('街景资料未能载入 · '+path);
       return response.json();
+    })).then(([base,local])=>{
+      const track='jinyang-streets';
+      const points=local.points.map(p=>({...p,track,original:p.original||p.source,
+        travelHeading:Number.isFinite(p.travelHeading)?p.travelHeading*Math.PI/180:null,
+        heading:Number.isFinite(p.headingDegrees??p.heading)?(p.headingDegrees??p.heading)*Math.PI/180:null}));
+      return {...base,tracks:[...base.tracks,{id:track,name:'金桥路地铁站与金杨街面'}],points:[...base.points,...points]};
     }).catch(error => {
       catalogRequest = null;
       throw error;
@@ -123,7 +130,7 @@ function flatPhoto(stage, point, captions, onError) {
   };
 }
 
-export async function showStreetView(container, {state, onLocate, initialId, renderComparison, startComparing=false} = {}) {
+export async function showStreetView(container, {state, onLocate, initialId, renderComparison, getPhotoPose, cityTravel=false, startComparing=false} = {}) {
   css('/src/ui/streetview.css');
   const {points, tracks} = await loadStreetCatalog();
   if (!container.isConnected) return () => {};
@@ -143,8 +150,8 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
   compare.setAttribute('aria-pressed','false');
   line.append(compare);
   const locate = control('到三维街面', () => {
-    if (!onLocate || current.walkable===false) return;
-    const pose = {x:current.x, z:current.z, level:current.level, bridgeWayId:current.bridgeWayId};
+    if (!onLocate || (!cityTravel&&current.walkable===false)) return;
+    const pose = {id:current.id,x:current.x, z:current.z, level:current.level, bridgeWayId:current.bridgeWayId};
     if (viewer && Number.isFinite(current.northOffset)) Object.assign(pose, cameraPose());
     else if (Number.isFinite(current.heading)) pose.heading = current.heading;
     else if (Number.isFinite(current.travelHeading)) pose.heading = current.travelHeading;
@@ -186,20 +193,23 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     viewer?.resize();
   }
   function startComparison() {
-    if(!viewer||!renderComparison||!(current.calibration||current.comparisonPose))return;
+    const fixed=current.kind==='photo'&&current.track==='jinyang-streets'&&getPhotoPose;
+    if(!renderComparison||(!fixed&&(!viewer||!(current.calibration||current.comparisonPose))))return;
     comparison=element('div','sv-rebuild');
+    if(fixed){comparison.classList.add('sv-static-rebuild');comparison.style.setProperty('--photo-aspect',current.width/current.height);}
     const canvas=element('canvas','sv-rebuild-canvas');
     canvas.setAttribute('aria-label','与左侧实拍相同朝向的三维重建');
     const status=element('span','sv-rebuild-status');
     const retry=control('重新载入三维',()=>refresh(true));retry.hidden=true;
-    comparison.append(canvas,element('div','sv-rebuild-title','同向三维重建'),status,retry);
+    comparison.append(canvas,element('div','sv-rebuild-title',fixed?'近机位三维 · 视角估配':'同向三维重建'),status,retry);
     stage.append(comparison);stage.classList.add('sv-split');
     compare.textContent='关闭三维对照';compare.setAttribute('aria-pressed','true');
-    viewer.resize();
+    viewer?.resize();
     let lastKey='', retryAfter=0;
     function refresh(force=false){
-      if(!comparison||!viewer)return;
-      const pose=cameraPose();
+      if(!comparison||(!fixed&&!viewer))return;
+      const pose=fixed?getPhotoPose(current):cameraPose();
+      if(!pose){status.hidden=false;status.textContent='正在载入对应的街面…';return;}
       const key=[canvas.clientWidth,canvas.clientHeight,pose.heading.toFixed(5),pose.pitch.toFixed(5),pose.hfov.toFixed(5)].join('/');
       if(!force&&(key===lastKey||performance.now()<retryAfter))return;
       let ready=false;
@@ -232,7 +242,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     const run = ++epoch;
     // 相邻球图的图像零度各不相同。转站先保存地理航向，再换成目标球图的本地角度。
     const sight=viewer&&current?.calibration&&p.calibration&&p.track===current.track?cameraPose():null;
-    const keepComparison=Boolean(comparison&&sight);
+    const keepComparison=Boolean(comparison&&(sight||(p.track==='jinyang-streets'&&p.track===current?.track)));
     stopComparison();compare.hidden=true;
     release();release=()=>{};
     if (viewer) {viewer.destroy();viewer = null;}
@@ -248,7 +258,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
       cues.hidden=marked.length===0;
     }
     cues.value=p.cue?p.id:'';
-    locate.disabled=p.walkable===false;
+    locate.disabled=!cityTravel&&p.walkable===false;
     locate.textContent=locate.disabled?'浦西对岸观察点':'到三维街面';
     locate.title=locate.disabled?'位于步行边界之外，可打开同向三维对照。':'';
     const i=group.indexOf(p);
@@ -261,6 +271,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     previous.textContent=directionLabel('上一机位',group[i-1]);next.textContent=directionLabel('下一机位',group[i+1]);
     const milestone=element('strong','',p.cue || p.name);
     const details=['机位 '+(i+1)+' / '+group.length];
+    if(state&&Number.isFinite(state.x)&&distance(state,p)>1000)details.push('距当前位置 '+(distance(state,p)/1000).toFixed(1)+' 公里');
     const track=routes.get(p.track);
     if(track?.meters)details.push((track.meters/1000).toFixed(2)+' 公里');
     if(Number.isFinite(p.travelHeading))details.push('行进向'+compassPoint(p.travelHeading));
@@ -273,7 +284,10 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     const warn=()=>{if(run===epoch)stage.replaceChildren(element('p','sv-error','图像暂时无法载入，可切换其他机位。'));};
     if(p.kind!=='sphere'||!supportedTexture){
       if(p.kind==='sphere')badge.textContent='全景展开图 · '+p.date;
-      release=flatPhoto(stage,p.kind==='sphere'?{...p,url:p.smallUrl||p.url}:p,badge,warn);return;
+      const slot=element('div','sv-photo-slot');stage.append(slot);
+      release=flatPhoto(slot,p.kind==='sphere'?{...p,url:p.smallUrl||p.url}:p,badge,warn);
+      compare.hidden=!(renderComparison&&getPhotoPose&&p.track==='jinyang-streets');
+      if(!compare.hidden&&(keepComparison||(startComparing&&run===1)))startComparison();return;
     }
     const pano=element('div','sv-sphere');stage.append(pano,badge);
     try{

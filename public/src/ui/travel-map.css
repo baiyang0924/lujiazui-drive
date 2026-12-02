@@ -1,0 +1,20 @@
+.travel-controls{--travel-ink:#eef2e6;--travel-muted:#c5d7ce;--travel-bg:#294449;--travel-edge:#6e8883;--travel-accent:#ffd2bb;color:var(--travel-ink);font:14px/1.4 system-ui,"Microsoft YaHei",sans-serif;margin:8px 0}
+.travel-atlas{--travel-ink:#234438;--travel-muted:#436453;--travel-bg:#f2f5ec;--travel-edge:#98ac9c;--travel-accent:#78502c;font-size:13px;padding-top:7px;border-top:1px solid #c7d0c2}
+.travel-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px}
+.travel-controls [hidden]{display:none!important}
+.travel-controls button,.travel-entry summary,.travel-atlas-link{font:inherit;line-height:1.35;color:var(--travel-ink);background:var(--travel-bg);border:1px solid var(--travel-edge);border-radius:5px;padding:6px 10px;cursor:pointer;touch-action:manipulation}
+.travel-controls button:hover,.travel-entry summary:hover,.travel-atlas-link:hover{filter:brightness(1.12)}
+.travel-controls button:focus-visible,.travel-controls input:focus-visible,.travel-controls a:focus-visible,.travel-controls summary:focus-visible{outline:2px solid var(--travel-accent);outline-offset:2px}
+.travel-controls button[aria-pressed=true]{border-color:var(--travel-accent);color:var(--travel-accent)}
+.travel-atlas-link{display:inline-flex;margin-left:auto;text-decoration:none}
+.travel-entry[open]{width:100%}.travel-entry[open] summary{display:inline-block}
+.travel-entry form{margin-top:5px;display:flex;gap:4px;align-items:stretch}
+.travel-entry input{width:13em;min-width:0;max-width:100%;padding:5px;border:1px solid var(--travel-edge);border-radius:4px;font:inherit;color:#1d3a33;background:white}
+.travel-status{display:block;color:var(--travel-muted);font-size:12px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.travel-status:empty{display:none}
+.travel-picking{cursor:crosshair!important;outline:2px dashed #e89371;outline-offset:-3px}
+.travel-map-marker,.travel-map-marker *{pointer-events:none!important}
+.travel-atlas .travel-row{gap:4px}
+.travel-atlas button,.travel-atlas summary{padding:5px 7px}
+@media(pointer:coarse){.travel-controls button,.travel-entry summary,.travel-atlas-link{min-height:36px;padding-top:7px;padding-bottom:7px}}
+@media(max-width:650px){.travel-atlas{font-size:12px}.travel-atlas .travel-entry form{flex-wrap:wrap}.travel-atlas-link{margin-left:0}}

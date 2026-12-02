@@ -1,0 +1,62 @@
+[
+  {
+    "id": "station-pavers",
+    "label": "金桥路站四号口 · 错缝灰砖",
+    "photo": "jinyang-exit-4",
+    "quadAtWidth920": [
+      [
+        695,
+        534
+      ],
+      [
+        855,
+        566
+      ],
+      [
+        803,
+        677
+      ],
+      [
+        584,
+        618
+      ]
+    ],
+    "repeatMeters": 3.4,
+    "author": "Kmchang28",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Exit_4_of_Jinqiao_Road_Station_in_Shanghai_2026.jpg",
+    "date": "2026-08-25",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Exit_4_of_Jinqiao_Road_Station_in_Shanghai_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+  },
+  {
+    "id": "zaozhuang-asphalt",
+    "label": "枣庄路与金杨路 · 斑马线旁沥青",
+    "photo": "jinyang-crossing",
+    "quadAtWidth920": [
+      [
+        502,
+        572
+      ],
+      [
+        754,
+        582
+      ],
+      [
+        875,
+        677
+      ],
+      [
+        406,
+        662
+      ]
+    ],
+    "repeatMeters": 3.4,
+    "author": "© Grab and KartaView Contributors",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://kartaview.org/details/3389277/75",
+    "date": "2019-07-18",
+    "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI0L3Byb2MvMzM4OTI3N183OWU5MF82MDBkZWUyZDEyYmYxLmpwZw"
+  }
+]

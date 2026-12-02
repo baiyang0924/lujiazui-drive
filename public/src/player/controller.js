@@ -10,7 +10,7 @@ const deltaAngle = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - f
 const normalAngle = angle => (angle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)
 
 export function createController({ scene, camera, world, canvas, onMessage = () => {} }) {
-  const collision = createCollisionMap(world)
+  const collision = world.travelCollision ?? createCollisionMap(world)
   const surfaces=walkSegments(world.walkways)
   let deckHeight=0, carFloor=0, carPitch=0, eyeView=false, eyeFov=69
   let carWay=null,walkWay=null
@@ -90,6 +90,8 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
   canvas.addEventListener('lostpointercapture', pointerEnd)
 
   function floorAt(nx,nz,previous){
+    const local=world.floorsAt?.(nx,nz);
+    if(local)return local.floorAt(nx,nz,previous,'walk',.32);
     const bridge=walkSurface(surfaces,nx,nz,previous);
     if(bridge>0)return bridge;
     const plaza=world.plazaFloor?.(nx,nz)??0;
@@ -108,7 +110,7 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     const oldX = x, oldZ = z
     function moveTo(nx,nz){
       let y=floorAt(nx,nz,deckHeight),nextWay=null;
-      if(y!==null&&y<=0&&world.gradeRoads){
+      if(y!==null&&y<=0&&world.gradeRoads&&!world.floorsAt?.(nx,nz)){
         const level=world.gradeRoads.advance(nx,nz,deckHeight,'walk',.32,walkWay);
         y=level?.y??null;nextWay=level?.id??null;
       }
@@ -132,6 +134,11 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     }
     jumpSpeed = jump === 0 ? 0 : jumpSpeed - 9.8 * dt
   }
+  function driveLevel(nx,nz,previous){
+    const local=world.floorsAt?.(nx,nz);
+    if(local){const y=local.floorAt(nx,nz,previous,'drive',1.02);return y===null?null:{y,id:null};}
+    return world.gradeRoads?world.gradeRoads.advance(nx,nz,previous,'drive',1.02,carWay):{y:0,id:null};
+  }
   function stepDrive(dt) {
     const forward = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'))
     const steer = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'))
@@ -147,7 +154,7 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     const turnAngle = THREE.MathUtils.degToRad(35 - 27 * Math.abs(velocity) / 25)
     const nextHeading = carHeading + steer * velocity * Math.tan(turnAngle) / 2.78 * dt
     const dx = Math.sin(nextHeading) * velocity * dt, dz = -Math.cos(nextHeading) * velocity * dt
-    const level=world.gradeRoads?world.gradeRoads.advance(carX+dx,carZ+dz,carFloor,'drive',1.02,carWay):{y:0,id:null}
+    const level=driveLevel(carX+dx,carZ+dz,carFloor)
     const nextLevel=level?.y??null
     if (nextLevel===null || collision.carBlocked(carX + dx, carZ + dz, nextHeading,nextLevel)) {
       velocity = 0
@@ -157,7 +164,7 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
       carZ += dz
       carFloor=nextLevel
       carWay=level.id
-      const nose=world.gradeRoads?.sample(carX+Math.sin(carHeading),carZ-Math.cos(carHeading),carFloor,'drive',.75)
+      const nose=driveLevel(carX+Math.sin(carHeading),carZ-Math.cos(carHeading),carFloor)?.y
       if(nose!=null)carPitch+=((Math.atan(nose-carFloor))-carPitch)*(1-Math.exp(-8*dt))
     }
     deckHeight=carFloor
@@ -257,13 +264,23 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
   }
   function startRoadDrive(nx,nz,heading,level=0){
     if(![nx,nz,heading,level].every(Number.isFinite))return null
-    const actual=world.gradeRoads?world.gradeRoads.sample(nx,nz,level,'drive',1.02):0
+    const actual=driveLevel(nx,nz,level)?.y??null
     if(actual===null||collision.carBlocked(nx,nz,heading,actual))return null
     clearInput();mode='drive';eyeView=false;carFloor=deckHeight=actual;carPitch=0
     carWay=world.gradeRoads?.advance(nx,nz,actual,'drive',1.02)?.id??null;walkWay=null
     x=carX=nx;z=carZ=nz;yaw=carHeading=heading;pitch=.065
     velocity=walkingSpeed=jump=jumpSpeed=stride=orbitDelay=0;cameraReady=false
     pose();if(active)updateCamera(0,true);return getState()
+  }
+  function summonCar(){
+    if(mode==='drive')return getState();
+    const spot=collision.findParking(x,z,yaw,{maxDistance:450,roadOnly:true});
+    if(!spot){onMessage('附近 450 米内没有可停靠的已知道路，可用地图选一条路召车。');return null;}
+    const distance=Math.round(Math.hypot(x-spot.carX,z-spot.carZ));
+    const state=startRoadDrive(spot.carX,spot.carZ,spot.carHeading);
+    if(state)onMessage('已上车 · 停靠点距原位 '+distance+' 米，W 加速，F 下车。');
+    else onMessage('这里没有足够的停车空间，请在旁边的路段召车。');
+    return state;
   }
   function interact() {
     if (!active) return false
@@ -342,5 +359,5 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     scene.remove(car)
   }
   teleport(baseX, baseZ + 60, Math.atan2(skyX - baseX, -(skyZ - baseZ - 60)))
-  return { update, reset, interact, setActive, getState, teleport, locate, startRoadDrive, toggleEye, look, setKey, dispose }
+  return { update, reset, interact, summonCar, setActive, getState, teleport, locate, startRoadDrive, toggleEye, look, setKey, dispose }
 }

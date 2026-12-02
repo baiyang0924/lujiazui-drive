@@ -40,3 +40,7 @@ public/data/skywalks.json 与 public/data/shanghai-bridges/network.json,桥梁�
 public/data/bridge-structures 与 public/data/grade-signs,桥柱和路牌实拍,多位摄影作者,public/data/bridge-structures/credits.html,逐图署名许可,照片裁正及工程尺寸校准
 public/data/median-gardens,沿街植被,OpenStreetMap 与 KartaView 摄影贡献者,public/data/median-gardens/credits.html,ODbL 1.0 与 CC BY-SA 4.0,依地块树列与现场照片重建种植岛
 public/shanghai,上海市域地图,Overture Maps Foundation 等,public/shanghai/sources.html,逐项列示,选择市界内瓦片并按区域离线分包
+public/data/jinyang,金杨楼栋道路与树冠,OpenStreetMap / Overture / Shi 等 / Wu 等 / Meta 与 WRI,public/data/jinyang/credits.html,逐项许可见来源,实取地图与遥感数据叠合
+public/data/jinyang-places,金桥路站口与金杨商城及院门和公交,摄影者逐图署名,public/data/jinyang-places/credits.html,逐图许可见来源,站名带门头与侧墙摄影及街面构件
+public/data/jinyang-pavement,金桥路站人行道和枣庄路沥青,Kmchang28 / Grab 与 KartaView Contributors,public/data/jinyang-pavement/credits.html,CC BY-SA 4.0,现场地面图像透视校正及拼接
+public/vendor/map-vector.js,离线矢量瓦片解析,Mapbox 及各包作者,https://github.com/mapbox/vector-tile-js,BSD-3-Clause 与包内许可,vector-tile 2.0.4 与 pbf 4.0.1 及 point-geometry 合并为浏览器模块
