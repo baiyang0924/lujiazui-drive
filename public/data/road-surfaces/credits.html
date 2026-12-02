@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>道路铺装的摄影来源</title>
+<style>body{font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:#f7f7ee;color:#223c34;max-width:820px;margin:36px auto;padding:0 18px}a{color:#276651}article{display:flex;align-items:center;gap:18px;padding:12px 0;border-top:1px solid #cfd5c7}img{width:104px;height:84px;object-fit:cover;border-radius:4px}p{margin:4px 0}h2{font-size:18px;margin:0}</style>
+<main><a href="../sources.html">所有资料来源</a><h1>沿街铺装实拍</h1><p>陆家嘴的四块机动车路面从对应街段的定向照片中选取无车辆的区域，做透视校正、光照均衡和可重复铺设处理。明珠环桥面从同一座桥的球形全景向下投影取样。每份改编保留原许可。地图决定车道所在位置，铺装样片在路段内重复。</p><div id="entries"></div>
+<script type="module">
+const labels={'dongchang-paving':'东昌路北侧的东昌新村底商铺地','century-fascia':'世纪大道空中连廊外缘护壁',avenue:'世纪大道',east:'陆家嘴东路',ring:'陆家嘴环岛和环路',junction:'陆家嘴东路与陆家嘴环路交会处',skywalk:'明珠环桥面',asphalt_04:'其他机动车道 · 沥青材质扫描',pavement_03:'人行道 · 铺地材质扫描'};
+const sources=await fetch('./sources.json').then(r=>r.json());
+for(const [id,s] of Object.entries(sources)){
+ const article=document.createElement('article'),img=document.createElement('img'),block=document.createElement('div'),title=document.createElement('h2'),p=document.createElement('p'),link=document.createElement('a');
+ img.src='./'+id+(s.authors?'-Diffuse':'')+'.webp';img.alt=labels[id];title.textContent=labels[id];
+ p.textContent=s.authors?Object.keys(s.authors).join('、')+' · Poly Haven · CC0':s.author+' · '+s.date+' · '+s.license;
+ link.href=s.source;link.textContent=s.authors?'材质扫描原件':'原始拍摄机位';link.target='_blank';link.rel='noreferrer';
+ block.append(title,p,link);if(s.licenseUrl){const l=document.createElement('a');l.href=s.licenseUrl;l.textContent='再利用许可';block.append(document.createTextNode(' · '),l);}
+ article.append(img,block);document.getElementById('entries').append(article);
+}
+</script></main></html>

@@ -28,7 +28,7 @@ export function createCollisionMap(world) {
   const bounds = world.meta?.bounds ?? DEFAULT_BOUNDS
   const cells = new Map()
   const key = (ix, iz) => ix + ',' + iz
-  function insert(outer, holes = [], height = Infinity) {
+  function insert(outer, holes = [], height = Infinity, id) {
     if (!outer || outer.length < 3) return
     const box = { x1: Infinity, x2: -Infinity, z1: Infinity, z2: -Infinity }
     for (const [x, z] of outer) {
@@ -37,7 +37,7 @@ export function createCollisionMap(world) {
       box.z1 = Math.min(box.z1, z)
       box.z2 = Math.max(box.z2, z)
     }
-    const obstacle = { outer, holes, height, box }
+    const obstacle = { outer, holes, height, box, id }
     // 把边界向外扩两米，人物或车轮贴近相邻网格的墙面时仍能查到它。
     const x1 = Math.floor((Math.max(box.x1, bounds.minX) - 2) / CELL)
     const x2 = Math.floor((Math.min(box.x2, bounds.maxX) + 2) / CELL)
@@ -51,32 +51,39 @@ export function createCollisionMap(world) {
       }
     }
   }
-  for (const building of [...(world.buildings ?? []), ...(world.landmarks ?? [])]) {
-    insert(building.footprint, building.holes ?? [], building.height)
+  for (const building of [...(world.buildings ?? []), ...(world.landmarks ?? []), ...(world.landmarkObstacles ?? [])]) {
+    insert(building.footprint, building.holes ?? [], building.height,building.id)
   }
   for (const water of world.water ?? []) {
     for (const outer of water.polygons ?? []) insert(outer, [], 0.25)
   }
-  function blocked(x, z, radius = 0.35, elevation = 0) {
+  function blocked(x, z, radius = 0.35, elevation = 0, travelFloor = 0) {
     if (x < bounds.minX + radius || x > bounds.maxX - radius || z < bounds.minZ + radius || z > bounds.maxZ - radius) return true
+    if (world.gradeRoads?.isInterior(x,z,travelFloor)) return false
     const obstacles = cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []
-    for (const { outer, holes, height, box } of obstacles) {
+    for (const { outer, holes, height, box,id } of obstacles) {
       if (elevation > height || x < box.x1 - radius || x > box.x2 + radius || z < box.z1 - radius || z > box.z2 + radius) continue
+      if(world.gradeRoads?.stationDoor(id,x,z,elevation,radius))continue
       if (nearEdge(x, z, outer, radius)) return true
       if (!insideRing(x, z, outer)) continue
       if (!holes.some(hole => insideRing(x, z, hole) && !nearEdge(x, z, hole, radius))) return true
     }
     return false
   }
-  function carBlocked(x, z, heading) {
+  function carBlocked(x, z, heading, floor = 0) {
     const fx = Math.sin(heading), fz = -Math.cos(heading)
     // 五个重叠的圆覆盖车身，在转弯时一并检查车头、车尾与两侧。
-    return [-1.5, -0.75, 0, 0.75, 1.5].some(offset => blocked(x + fx * offset, z + fz * offset, 1.02))
+    return [-1.5,-.75,0,.75,1.5].some(offset => {
+      const px=x+fx*offset,pz=z+fz*offset
+      const level=world.gradeRoads ? world.gradeRoads.sample(px,pz,floor,'drive',1.02) : floor
+      return level===null || blocked(px,pz,1.02,level+.13,level)
+    })
   }
 
   function findParking(x, z, heading) {
     const candidates = []
     for (const road of world.roads ?? []) {
+      if(world.gradeRoads?.ids.has(String(road.id).split(':')[0]))continue
       if (WALK_ONLY.has(road.type) || Number(road.layer) > 0 || road.bridge === true || road.bridge === 'yes') continue
       for (let i = 1; i < road.points.length; i++) {
         const a = road.points[i - 1], b = road.points[i]
@@ -94,7 +101,7 @@ export function createCollisionMap(world) {
       if (carBlocked(cx, cz, yaw)) return null
       for (const side of [-1, 1]) {
         const px = cx + side * Math.cos(yaw) * 2.4, pz = cz + side * Math.sin(yaw) * 2.4
-        if (!blocked(px, pz)) return { x: px, z: pz, carX: cx, carZ: cz, carHeading: yaw, heading: heading ?? yaw }
+        if (!blocked(px, pz) && (!world.gradeRoads || world.gradeRoads.sample(px,pz,0,'walk',.35)===0)) return { x: px, z: pz, carX: cx, carZ: cz, carHeading: yaw, heading: heading ?? yaw }
       }
       return null
     }

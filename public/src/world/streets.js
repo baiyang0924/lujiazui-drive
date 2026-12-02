@@ -1,5 +1,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import {beam,box,inside} from './geometry.js';
+import {hasMedianPlanting} from './median-gardens.js';
+import {isGradeRoad} from './grade-roads.js';
 import {rng} from './surfaces.js';
 
 const walking=new Set(['footway','pedestrian','steps','cycleway','path','bridleway']);
@@ -8,25 +10,6 @@ export const driveable = road => !walking.has(road.type);
 function vector(a,b) {
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
   return l>0 ? [dx/l,dz/l] : [0,0];
-}
-function offsets(points) {
-  return points.map((p,i)=>{
-    const prev=vector(points[i-1]||p,p),next=vector(p,points[i+1]||p);
-    let x=-(prev[1]+next[1]),z=prev[0]+next[0];
-    const len=Math.hypot(x,z)||1;
-    x/=len;z/=len;
-    const dir=i===points.length-1?prev:next;
-    const ratio=Math.min(1.7,1/Math.max(.1,-dir[1]*x+dir[0]*z));
-    return [x*ratio,z*ratio];
-  });
-}
-function band(batch,p,q,u,v,left,right,y,color) {
-  const pt=(a,d,s)=>[a[0]+d[0]*s,y,a[1]+d[1]*s];
-  batch.quad(pt(p,u,left),pt(q,v,left),pt(q,v,right),pt(p,u,right),color);
-}
-function mark(batch,x,z,dx,dz,width,length,color,y=.123) {
-  const u=[-dz,dx],a=[x-dx*length/2,z-dz*length/2],b=[x+dx*length/2,z+dz*length/2];
-  band(batch,a,b,u,u,-width/2,width/2,y,color);
 }
 function bounds(ring){
   return ring.reduce((b,[x,z])=>[Math.min(x,b[0]),Math.min(z,b[1]),Math.max(x,b[2]),Math.max(z,b[3])],
@@ -76,12 +59,12 @@ export class SignAtlas {
   }
 }
 
-export function makeStreets(world,ground,solid,signs) {
+export function makeStreets(world,solid,signs) {
   const random=rng(8042), trees=[], segments=[], junctions=new Map(), namedSigns=[];
   const obstacles=[...world.buildings,...world.landmarks].map(x=>x.footprint)
     .concat(world.water.flatMap(w=>w.polygons)).filter(p=>p?.length>=3).map(ring=>({ring,box:bounds(ring)}));
   const bridges=new Set(world.walkways.map(way=>way.id));
-  const streets=world.roads.filter(r=>r.points.length>1&&!bridges.has(r.id));
+  const streets=world.roads.filter(r=>r.points.length>1&&!r.bridge&&!bridges.has(r.id.replace(/[:-]\d+$/,''))&&!isGradeRoad(world,r.id));
   const major=streets.filter(r=>driveable(r)&&r.width>=7);
   // 路段按地图元素分开保存；同一条双向道路可能有两条相邻中心线，所有车道需一起避让。
   const blocks=[];
@@ -101,11 +84,12 @@ export function makeStreets(world,ground,solid,signs) {
     const t=Math.max(0,Math.min(s.len,(x-s.p[0])*s.dx+(z-s.p[1])*s.dz));
     return Math.hypot(x-s.p[0]-s.dx*t,z-s.p[1]-s.dz*t)<r;
   });
+  const openRamp=(x,z)=>world.gradeRoads?.candidates(x,z,-1).some(c=>!c.segment.covered);
   const occupied=new Set();
   const placeTree=(x,z,r)=>{
     const cellX=Math.floor(x/4.5),cellZ=Math.floor(z/4.5);
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(occupied.has((cellX+i)+','+(cellZ+j)))return;
-    if(contains(obstacles,x,z)||onRoad(x,z,.8))return;
+    if(hasMedianPlanting(world,x,z)||openRamp(x,z)||contains(obstacles,x,z)||onRoad(x,z,.8))return;
     trees.push([x,z,r]);occupied.add(cellX+','+cellZ);
   };
   for(const f of world.fixtures||[])if(f.kind==='tree')placeTree(...f.p,2.6);
@@ -117,29 +101,14 @@ export function makeStreets(world,ground,solid,signs) {
     }
   }
   for(const road of streets) {
-    const pts=road.points, normals=offsets(pts), w=road.width/2;
-    const cls=world.roadAttributes?.[road.id.split(':')[0]]||{};
-    const divided=cls.oneway==='yes'||cls.oneway==='-1'||cls.junction==='roundabout';
+    const pts=road.points, w=road.width/2;
     const street=driveable(road), arterial=street&&road.width>=7;
     let phase=0;
     for(let i=1;i<pts.length;i++) {
-      const p=pts[i-1], q=pts[i], u=normals[i-1], v=normals[i];
+      const p=pts[i-1], q=pts[i];
       const len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.02)continue;
       const [dx,dz]=vector(p,q);
-      if(arterial)band(ground,p,q,u,v,-w-2.7,w+2.7,.054,'#c9c4b3');
-      band(ground,p,q,u,v,-w,w,street?.105:.048,street?'#555b5c':'#c8c0a8');
       if(arterial){
-        band(ground,p,q,u,v,-w+.24,-w+.37,.115,'#d2cbb6');
-        band(ground,p,q,u,v,w-.37,w-.24,.115,'#d2cbb6');
-        if(w>=5.5&&!divided)band(ground,p,q,u,v,-.09,.09,.118,'#d8b264');
-        const laneCount=Math.max(1,Number.parseInt(cls.lanes)||Math.round(road.width/3.5));
-        for(let lane=1;lane<laneCount;lane++){
-          const offset=-w+2*w*lane/laneCount;
-          if(Math.abs(offset)<.2&&w>=5.5&&!divided)continue;
-          for(let j=(7-(phase%7))%7;j+2.8<len;j+=7){
-            mark(ground,p[0]+dx*(j+1.4)-dz*offset,p[1]+dz*(j+1.4)+dx*offset,dx,dz,.13,2.8,'#d9d7c8');
-          }
-        }
         for(let j=(20-(phase%20))%20;j<len;j+=20) {
           for(const side of [-1,1]) {
             const x=p[0]+dx*j-dz*(w+1.75)*side,z=p[1]+dz*j+dx*(w+1.75)*side;
@@ -148,7 +117,7 @@ export function makeStreets(world,ground,solid,signs) {
           if((Math.floor((phase+j)/20)%3)===0){
             const side=(Math.floor((phase+j)/60)%2)?1:-1;
             const x=p[0]+dx*j-dz*(w+.75)*side,z=p[1]+dz*j+dx*(w+.75)*side;
-            if(onRoad(x,z,.33,false)||contains(obstacles,x,z))continue;
+            if(openRamp(x,z)||onRoad(x,z,.33,false)||contains(obstacles,x,z))continue;
             beam(solid,[x,0,z],[x,8.5,z],.11,'#868e87',5,.075);
             const tip=[x+dz*1.6*side,8.85,z-dx*1.6*side];
             beam(solid,[x,8.4,z],tip,.09,'#808980',5);

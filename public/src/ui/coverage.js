@@ -1,0 +1,18 @@
+const siteTextures=new Map([
+  ['w164957811','中银大厦实拍幕墙'],['w165166879','浦东海关实拍石材窗列'],
+  ['w164968674','国金中心实拍幕墙'],['w423304682','国金中心实拍幕墙'],
+  ['w40778072','国际会议中心双球与柱廊实拍取样']
+]);
+export function coverageIndex(world){
+  const photographed=new Map(siteTextures);
+  for(const front of world.photoFronts||[])photographed.set(front.userData.building,'可查到原图的实拍立面');
+  for(const [id,info] of world.facadeInfo||[])if(info.key==='tomson-balcony')photographed.set(id,info.source);
+  const sampledRoads=new Set(Object.entries(world.roadSurface?.roadMaterial||{}).filter(([,v])=>['ring','east','junction','avenue'].includes(v)).map(([id])=>id));
+  return {photographed,sampledRoads};
+}
+export function describeBuilding(world,b,index){
+  const material=index.photographed.get(b.id)||world.facadeInfo?.get(b.id)?.source||'建筑模型或按类别匹配的外墙材料';
+  const geometry=b.gers?'Overture / 东亚建筑数据集的卫星轮廓':'OpenStreetMap 建筑轮廓';
+  const height=({height:'地图高度记录',levels:'地图楼层数换算',estimate:'建筑类型估高','CNBH 2020':'2020 年 10 米栅格遥感估高'})[b.heightSource]||b.heightSource;
+  return [b.name||world.facadeInfo?.get(b.id)?.estate||'未具名建筑',geometry+' · '+b.height+' 米'+(height?'（'+height+'）':''),material];
+}

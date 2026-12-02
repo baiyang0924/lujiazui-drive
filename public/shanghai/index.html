@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上海建筑地图 · 全市三维浏览</title>
+<link rel="stylesheet" href="./vendor/maplibre-gl.css"><link rel="stylesheet" href="../vendor/pannellum/pannellum.css"><link rel="stylesheet" href="./atlas.css">
+</head>
+<body>
+<div id="map" aria-label="可旋转和缩放的上海建筑地图"></div>
+<aside class="console" aria-label="地图浏览控制">
+  <header><span class="atlas-mark" aria-hidden="true">沪</span><div><h1>上海建筑地图</h1><p>市域三维浏览</p></div></header>
+  <div class="controls"><label for="district">定位到行政区</label><select id="district"><option value="">选择区域</option></select></div>
+  <div class="switches"><button id="whole">全市总览</button><button id="pitch" aria-pressed="true">切到俯视</button></div>
+  <button id="near">查看街区近景</button>
+  <section id="picked" hidden><button id="unpick" aria-label="关闭建筑详情">×</button><h2 id="pickName"></h2>
+    <button id="photoOpen" type="button">在这栋楼附近看实拍</button><small id="photoSummary" role="status"></small>
+    <dl id="details"></dl>
+  </section>
+  <div id="bridgeTours"></div>
+  <a class="core" href="/?view=river">进入陆家嘴街面 <span aria-hidden="true">↗</span></a>
+</aside>
+<output id="status" role="status">正在读取本地地图…</output>
+<footer><span>© OpenStreetMap contributors · Overture Maps Foundation</span><a href="sources.html" target="_blank" rel="noreferrer">地图来源</a></footer>
+<dialog id="photoDialog" aria-labelledby="photoTitle">
+  <header><h2 id="photoTitle">附近实拍</h2><button id="photoClose" type="button" aria-label="关闭附近实拍">关闭</button></header>
+  <div id="photoChoices" hidden><label for="photoPoint">拍摄机位</label><select id="photoPoint"></select><button id="photoSphere" type="button" hidden>最近 360°</button></div>
+  <div id="photoStage" hidden></div><p id="photoCaption"></p><p id="photoState" role="status"></p><p id="photoCredit"></p>
+  <div class="photo-online-actions"><button id="photoOnline" type="button">在线查找 KartaView 实拍</button><button id="photoBaidu" type="button" hidden>查看百度官方在线全景</button><a id="photoBaiduMap" target="_blank" rel="noopener noreferrer">百度地图标点（在线）↗</a></div>
+</dialog>
+<script type="module" src="./atlas.js"></script>
+</body></html>

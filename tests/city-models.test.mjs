@@ -45,3 +45,22 @@ test('每个配准单体均能回溯到上游署名模型，开放源档可用',
   const archive=await readFile(new URL('flightgear-source.zip',base));
   assert.equal(archive.subarray(0,2).toString(),'PK');
 });
+
+test('四张建筑原片及其六份离线派生材质均有逐图署名和可读取的 WebP 文件',async()=>{
+  const sources=JSON.parse(await readFile(new URL('civic-photo-sources.json',base)));
+  const textures=new Set();
+  for(const row of sources){
+    assert.ok(row.author && row.changes && row.capture);
+    assert.equal(new URL(row.source).hostname,'commons.wikimedia.org');
+    assert.equal(new URL(row.licenseUrl).hostname,'creativecommons.org');
+    for(const name of row.adaptations){
+      assert.ok(!textures.has(name));textures.add(name);
+      const file=await readFile(new URL(name,base));
+      assert.equal(file.toString('ascii',0,4),'RIFF');
+      assert.equal(file.toString('ascii',8,12),'WEBP');
+      assert.equal(file.readUInt32LE(4)+8,file.length);
+    }
+  }
+  assert.equal(sources.length,4);
+  assert.equal(textures.size,6);
+});

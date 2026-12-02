@@ -1,0 +1,11 @@
+{
+  "release": "2026-11-18.0",
+  "uniqueBuildings": 1794370,
+  "buildingsByHeight": {
+    "unknown": 1434789,
+    "cnbh": 350823,
+    "floors": 7694,
+    "record": 1064
+  },
+  "rule": "z14 building GERS deduplication; one representative point of a clipped footprint inside OSM r913067; feature parts excluded. Adjacent copies use the best available method."
+}

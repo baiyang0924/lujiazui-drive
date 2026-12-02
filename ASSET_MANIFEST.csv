@@ -10,8 +10,8 @@ public/data/landmark-photos/pearl.webp,东方明珠实拍,Gary Todd,"https://com
 public/data/landmark-photos/jinmao.webp,金茂实拍,Another Believer,https://commons.wikimedia.org/wiki/File:Jin_Mao_Tower_2015.jpg,CC BY-SA 4.0,等比缩小并转码
 public/data/landmark-photos/shanghai.webp,上海中心实拍,Ermell (Reinhold Möller),https://commons.wikimedia.org/wiki/File:Shanghai_Shanghai_Tower_5166304.jpg,CC0 1.0,等比缩小并转码
 public/data/landmark-photos/swfc.webp,环球金融中心实拍,Jakub Hałun,https://commons.wikimedia.org/wiki/File:20090426_5223_Shanghai_SWFC_(edited).jpg,CC BY 4.0,等比缩小并转码
-public/src/world,四座地标与街区场景,本项目,本地程序化几何体与纹理,本项目制作,使用地图轮廓与高度
-public/src/player/models.js,角色与车辆,本项目,本地程序化建模,本项目制作,绘制低多边形角色与车辆
+public/src/world 的基础几何和地标后备模型,道路及建筑基础构件,本项目,本地几何体,本项目制作,使用地图轮廓与高度
+public/src/player/models.js 中的车辆,车辆,本项目,本地程序化建模,本项目制作,绘制可驾驶汽车
 public/data/riverfront.json 与 street-details.json,跨江岸线与建筑及明珠环街道节点,OpenStreetMap contributors,https://www.openstreetmap.org/copyright,ODbL 1.0,保留地图坐标和对象编号
 public/data/survey-heights.json,普通建筑遥感估高,Wanben Wu,https://zenodo.org/records/7064268,CC BY 4.0,2020 年 10 米数据与地图轮廓相交后取有效像元中位数
 public/data/city-models/flightgear.glb,23 座陆家嘴单体,Julien Nguyen / FlightGear,public/data/city-models/credits.json,GPL 2.0,配准转码并随附完整源模型与许可
@@ -19,8 +19,24 @@ public/data/city-models/artist-landmarks.glb,三座独立塔体,NanoRay 及 jing
 public/vendor/three-Water.js 与 model-loaders,水面与模型加载,three.js authors,https://github.com/mrdoob/three.js/tree/r187/examples/jsm,MIT,引擎 0.187.0 的配套模块
 public/vendor/textures/day-sky.webp,白昼天空与环境光,Greg Zaal 及 Jarod Guest / Poly Haven,https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky,CC0 1.0,转为场景所用的离线天空贴图
 public/vendor/pannellum,球形全景播放器,Matthew Petroff 及 Pannellum 贡献者,https://github.com/mpetroff/pannellum,MIT,2.5.7 本地副本
-public/data/streetview 内的陆家嘴球图及街面序列,51 处实拍,Grab and KartaView Contributors,public/data/streetview/index.json,CC BY-SA 4.0,保留拍摄来源并转码或生成低分辨率兼容版本
+public/data/streetview 内的陆家嘴球图及街面序列,301 处实拍,Grab and KartaView Contributors,public/data/streetview/index.json,CC BY-SA 4.0,三个原生球图及七段298张定向照片按原采集次序保留各自坐标与原图链接
+public/data/streetview/bund-sphere-*,外滩观景平台原生球图,Greg Zaal / Poly Haven,https://polyhaven.com/a/shanghai_bund,CC0 1.0,保留官方8K色调映射JPG并附4K兼容图
 public/data/streetview 内的滨江照片,4 处实拍,Adazzy.Gonzo / Hermann Luyken / Ludger Heide / Cnchina,public/data/streetview/index.json,各图分别为 CC BY-SA 3.0 / CC0 / CC BY-SA 2.0 / CC BY 3.0,缩小或转码并保留原图链接
 public/data/river-photos 内的南段楼面和天际线实拍,外滩实拍立面,Gary Todd,public/data/river-photos/credits.html,CC0 1.0,从浦东岸照片透视校正并分层转码
 public/data/river-photos/bund-north.webp,外滩北段立面,J. Patrick Fischer,public/data/river-photos/credits.html,CC BY 3.0,全景照片裁切及背景分离并转码
 public/data/city-models/plaza-display.webp,东方明珠广场展示柱纹理,Grab and KartaView Contributors,public/data/city-models/credits.html,CC BY-SA 4.0,原图裁切透视校正及对比度调整
+public/data/facades 中的住宅和商业图集,普通建筑墙面参考,Scouser,https://opengameart.org/content/free-urban-textures-buildings-apartments-shop-fronts,CC0,按米与楼层铺设并转为 WebP
+public/data/facades/Facade 系列,建筑幕墙颜色法线及粗糙金属度,Lennart Demes / ambientCG,public/data/facades/credits.html,CC0,2K 颜色及 1K 法线和合并物理材质
+public/data/facades/tomson 系列,汤臣一品阳台与塔冠,Another Believer,public/data/facades/credits.html,CC BY-SA 4.0,对临江照片局部作透视校正并重复铺设
+public/data/facades/buildings.json,地块与楼层材质属性,OpenStreetMap contributors,https://www.openstreetmap.org/copyright,ODbL 1.0,提取楼层材质及住宅组团边界
+public/data/photo-fronts,四处商场与公共建筑的墙面实拍,逐图来源及作者见索引,public/data/photo-fronts/index.json,各原图的 CC BY 与 CC BY-SA 许可见索引,透视校正与建筑墙面配准并处理遮挡
+public/data/dongchang-fronts,东昌路三段住宅底商及街角住宅,Grab and KartaView Contributors,public/data/dongchang-fronts/credits.html,CC BY-SA 4.0,连拍墙面配准和转码及同段住宅窗格采样
+public/data/player/walker.glb,日常着装人物与捕捉动作,Microsoft / Rohit Biradar,public/data/player/credits.html,MIT,整合本地骨骼动画与贴图及游戏跳跃
+public/data/city-models 内的国金双塔及商场西北口与中银大厦及浦东海关立面,实拍纹理,逐图原作者见建筑署名,public/data/city-models/credits.html,各原图许可见索引,正投影校正并嵌入本栋建筑网格
+public/data/convention,上海国际会议中心双球及窗廊实拍,逐图原作者见会议中心署名,public/data/convention/credits.html,逐图许可见署名,轮廓及球面校准并生成专用墙面贴图
+public/data/road-surfaces,道路和围护摄影,Grab 与 KartaView Contributors 及 Poly Haven,public/data/road-surfaces/credits.html,CC BY-SA 4.0 或 CC0,地面重投影与透视校正及道路分区 UV
+public/data/building-audit.json,建筑轮廓及估高,Overture Maps Foundation / Qian Shi 等 / Wanben Wu,public/data/sources.html,ODbL 1.0 与 CC BY 4.0,两套建筑轮廓叠合与独立高度栅格筛选
+public/data/skywalks.json 与 public/data/shanghai-bridges/network.json,桥梁路网,OpenStreetMap contributors,https://www.openstreetmap.org/copyright,ODbL 1.0,单行路拓扑与分层三维纵断面
+public/data/bridge-structures 与 public/data/grade-signs,桥柱和路牌实拍,多位摄影作者,public/data/bridge-structures/credits.html,逐图署名许可,照片裁正及工程尺寸校准
+public/data/median-gardens,沿街植被,OpenStreetMap 与 KartaView 摄影贡献者,public/data/median-gardens/credits.html,ODbL 1.0 与 CC BY-SA 4.0,依地块树列与现场照片重建种植岛
+public/shanghai,上海市域地图,Overture Maps Foundation 等,public/shanghai/sources.html,逐项列示,选择市界内瓦片并按区域离线分包

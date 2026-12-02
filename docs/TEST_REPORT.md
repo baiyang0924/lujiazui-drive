@@ -1,5 +1,21 @@
 # 游玩与数据验证记录
 
+## 0.4.0 街面、分层道路与全市地图
+
+2026 年 12 月 2 日，在 Windows 的 Chrome 中用正常游玩入口检查。运行 `npm test`，全部 63 项通过，涵盖步行驾驶、实拍文件、位置与楼高来源、路口标线、分层通行、全市离线包索引和附近机位匹配。
+
+- **普通住宅街面**。从首页到东昌路，在大鼓米线、佳佳米线前用玩家眼高对照 2019 年第 77 帧。三段实拍墙面分别为 63.53、50.66 和 60.11 米。照片的门头及相对先后可逐段核对，遮挡物和高楼层有推估。[近机位对照](../artifacts/screenshots/dongchang-comparison.jpg) · [位置及误差](DONGCHANG_FRONTS.md)
+- **地面、桥上与地下**。在陆家嘴东路检查路口分流和实际道路铺装。在世纪大道连廊检查桥体与梯段，由陆家嘴站 1 号口步行到 2 号口，驾车通过银城中路地道。检查南浦大桥约 2.89 公里的螺旋引桥与主跨跟拍，并验证同一平面坐标的上下层高度分别连续。延安东路立交用龙柱位置及尺寸校核承托桥面。[沿街标牌](../artifacts/screenshots/grade-gantry-comparison.jpg) · [跨江与立交](../artifacts/screenshots/bridge-structures-comparison.jpg)
+- **上海全市与附近街景**。逐一打开 16 个区，在全市图点选楼栋并查看高度来源。隔离外部请求后，上海中心附近的本地定向照和明珠环球图均能打开。嘉定的独立联网测试返回两个机位，显示距所选楼栋 93 米、摄于 2017 年 6 月 27 日的街道照片。500 米内缺图时页面会显示无结果。[嘉定街景](../artifacts/screenshots/shanghai-atlas-jiading-photo.jpg) · [本地球图](../artifacts/screenshots/shanghai-atlas-offline-photo.jpg)
+- **Windows 与手机入口**。分别通过 `tests/windows-node-launch.py` 与 `tests/windows-fallback.py` 验证启动、端口冲突和实例复用。在只有系统 PowerShell 的路径下，用 GET 和 HEAD 读取地图分包、桥墩剖面及市界文件，内容与磁盘一致。在 Chrome 触屏模拟器以 390 × 844、360 × 640、740 × 360 三种视口操作首页、地图楼栋、定向照与球图。14 个来源页引用的 51 个本地目标与 310 份本地街景影像均可读取。[东昌路手机画面](../artifacts/screenshots/phone-dongchang.jpg) · [地图里的街景](../artifacts/screenshots/phone-atlas-photo.jpg)
+- **黄浦江**。在滨江以固定视角比较间隔 1 秒的两帧，并在渡轮后方观察尾流随航线转动。水面、渡船及对岸建筑能在同一画面观看。[22 秒实机录像](../artifacts/video/huangpu-water.mp4) · [江水取样与测量](RIVERFRONT.md)
+
+## 离线街景扩展实测
+
+- **文件与轨迹。** 在本地逐张完整解码 306 个机位的主图及 4 张球图兼容版本，图像尺寸与清单一致。用 `node --test` 验证逐张署名、采集次序、相邻机位的方向与间距、四张球图及桥面校准。此次整套 43 项测试通过。
+- **沿街认路。** 从游戏的实景入口进入东昌路，点下一站、跳到「东泰路路名牌」、点照片再按方向键前进，最后从路牌机位进入三维。390 × 844 窄屏下，跳到「富城路路名牌」再前进、后退，页面与播放器都没有横向溢出。[东昌路桌面截图](../artifacts/screenshots/street-residential-shops.jpg) · [富城路手机截图](../artifacts/screenshots/street-fucheng-mobile.jpg)
+- **两岸球图。** 在外滩机位打开三维对照并转向陆家嘴三件套。两侧宽度相差 1 像素，能看见东方明珠和三件套。以机位为起点的射线沿明珠、上海中心塔身方向分别在约 898 米、1,592 米处命中对应模型。转身朝西仍可见真实位置上的外滩建筑。再切回环桥球图，方向路标仍可用。模拟全景播放器下载失败时，环桥及外滩均回退到本地宽 4,096 像素的展开图。[外滩球图与三维实机截图](../artifacts/screenshots/street-bund-sphere.jpg) · [角度与高程依据](STREETVIEW.md)
+
 ## 0.2.0 实测
 
 在 Windows 上使用本机启动入口和开启 Direct3D 11 的 Chrome 复核。项目用 `node --test` 检查三维资产、离线照片、层级碰撞和完整示范路线，31 项均通过。Windows 主启动器与仅有系统 PowerShell 的后备启动器均实测通过，包括模型、实拍、播放器及开源模型压缩包的读取。
@@ -8,7 +24,7 @@
 - **步行。** 从三个全景进入三维后均落到 7.2 米的环桥步行层。用玩家前进键沿三条实际梯段从地面到桥上再下楼，另从桥下穿行、向桥缘走，并登上东方明珠广场的 4.2 米环廊。南侧楼梯在跳转后仍然可走。建筑内通道未纳入步行范围。
 - **江面。** 用上一版和本版在完全相同的位置、朝向、高度及视场拍摄，浦东岸能看见外滩楼群及江面反射。固定相机推进场景时钟后，水面区域的颜色随波纹改变。两条渡船航线上检查的坐标都位于河道内。[同机位对比](../artifacts/screenshots/river-comparison.jpg) · [5.6 秒实时录制](../artifacts/screenshots/river-motion.mp4) · [江岸测量方法](RIVERFRONT.md)
 - **正常游玩入口。** 验证滨江和渡口机位、V 键开关实拍、城区地图、回到标题和进入驾驶。390 × 844 窄屏下可进入滨江实拍，没有横向溢出。用真实控制器逐点走完从丰和路到花园石桥路约一公里的示范路线并检查碰撞。
-- **资料。** 对全部 26 个建筑部件检查离线模型解析、地标总高及来源。55 个机位均能读取原始尺寸记录、日期及许可。23 个由地图匹配的建筑单体，配准计算及误差含义见[模型记录](CITY_MODELS.md)。
+- **资料。** 对该版本全部 26 个建筑部件检查离线模型解析、地标总高及来源，并核对当时所有机位的尺寸、日期及许可。23 个由地图匹配的建筑单体，配准计算及误差含义见[模型记录](CITY_MODELS.md)。
 
 [东方明珠广场入口近景](../artifacts/screenshots/plaza-entrance.jpg) · [本版街区鸟瞰](../artifacts/screenshots/v2-overview.jpg) · [东方明珠实拍对照](../artifacts/screenshots/v2-compare-pearl.jpg) · [国金中心实拍对照](../artifacts/screenshots/v2-compare-ifc.jpg) · [手机版实拍](../artifacts/screenshots/v2-mobile-real.jpg) · [渡船](../artifacts/screenshots/river-ferry.jpg)
 

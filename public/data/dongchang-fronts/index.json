@@ -1,0 +1,1284 @@
+{
+  "date": "2019-12-23",
+  "author": "© Grab and KartaView Contributors",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "sections": [
+    {
+      "key": "east",
+      "title": "东段 · 偶偶果园至岐山臊子面",
+      "top": 4.65,
+      "west": [
+        884.65,
+        649.77
+      ],
+      "east": [
+        943.9,
+        626.84
+      ],
+      "blocks": [
+        "w956369943",
+        "w956369944"
+      ],
+      "names": [
+        "偶偶果园",
+        "高记羊肉粉",
+        "1919",
+        "万事达图文",
+        "泉尔牛肉麺",
+        "堂屋糖水店",
+        "巴比馒头",
+        "居酒屋",
+        "中国移动",
+        "腾宣图文",
+        "东昌五金",
+        "藕香居",
+        "岐山臊子面"
+      ],
+      "tiles": [
+        {
+          "file": "east-1.webp",
+          "start": 0.0,
+          "end": 0.3382823,
+          "width": 3600,
+          "height": 860
+        },
+        {
+          "file": "east-2.webp",
+          "start": 0.3382823,
+          "end": 0.6765646,
+          "width": 3600,
+          "height": 860
+        },
+        {
+          "file": "east-3.webp",
+          "start": 0.6765646,
+          "end": 1.0,
+          "width": 3442,
+          "height": 860
+        }
+      ],
+      "frames": [
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70
+      ],
+      "pairs": [
+        {
+          "pair": [
+            59,
+            60
+          ],
+          "inliers": 85,
+          "shift": -167.88
+        },
+        {
+          "pair": [
+            60,
+            61
+          ],
+          "inliers": 256,
+          "shift": -159.99
+        },
+        {
+          "pair": [
+            61,
+            62
+          ],
+          "inliers": 358,
+          "shift": -195.1
+        },
+        {
+          "pair": [
+            62,
+            63
+          ],
+          "inliers": 16,
+          "shift": -211.62
+        },
+        {
+          "pair": [
+            63,
+            64
+          ],
+          "inliers": 13,
+          "shift": -192.68
+        },
+        {
+          "pair": [
+            64,
+            65
+          ],
+          "inliers": 15,
+          "shift": -242.37
+        },
+        {
+          "pair": [
+            65,
+            66
+          ],
+          "inliers": 79,
+          "shift": -253.8
+        },
+        {
+          "pair": [
+            66,
+            67
+          ],
+          "inliers": 46,
+          "shift": -286.38
+        },
+        {
+          "pair": [
+            67,
+            68
+          ],
+          "inliers": 8,
+          "shift": -243.05
+        },
+        {
+          "pair": [
+            68,
+            69
+          ],
+          "inliers": 15,
+          "shift": -345.84
+        },
+        {
+          "pair": [
+            69,
+            70
+          ],
+          "inliers": 7,
+          "shift": -296.81
+        }
+      ],
+      "referenceWidth": 2660.5,
+      "anchors": [
+        {
+          "name": "岐山臊子面",
+          "frame": 59,
+          "referenceX": 180,
+          "fraction": 0.96504,
+          "position": [
+            941.83,
+            627.64
+          ]
+        },
+        {
+          "name": "中国移动",
+          "frame": 63,
+          "referenceX": 239,
+          "fraction": 0.71112,
+          "position": [
+            926.78,
+            633.46
+          ]
+        },
+        {
+          "name": "高记羊肉粉",
+          "frame": 69,
+          "referenceX": 192,
+          "fraction": 0.10555,
+          "position": [
+            890.9,
+            647.35
+          ]
+        }
+      ],
+      "meters": 63.53
+    },
+    {
+      "key": "middle",
+      "title": "中段 · 张亮麻辣烫至千里香",
+      "top": 6.9,
+      "west": [
+        827.66,
+        665.51
+      ],
+      "east": [
+        874.9,
+        647.2
+      ],
+      "blocks": [
+        "w956369940"
+      ],
+      "names": [
+        "张亮麻辣烫",
+        "周师傅馅饼",
+        "桂林米粉",
+        "大鼓米线",
+        "佳佳米线",
+        "pokelab",
+        "鸟安",
+        "西安印象",
+        "阿萍洗衣",
+        "润居房产",
+        "千里香"
+      ],
+      "tiles": [
+        {
+          "file": "middle-1.webp",
+          "start": 0.0,
+          "end": 0.6670372,
+          "width": 3600,
+          "height": 724
+        },
+        {
+          "file": "middle-2.webp",
+          "start": 0.6670372,
+          "end": 1.0,
+          "width": 1797,
+          "height": 724
+        }
+      ],
+      "frames": [
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81
+      ],
+      "pairs": [
+        {
+          "pair": [
+            71,
+            72
+          ],
+          "inliers": 148,
+          "shift": -163.56
+        },
+        {
+          "pair": [
+            72,
+            73
+          ],
+          "inliers": 190,
+          "shift": -160.02
+        },
+        {
+          "pair": [
+            73,
+            74
+          ],
+          "inliers": 175,
+          "shift": -164.08
+        },
+        {
+          "pair": [
+            74,
+            75
+          ],
+          "inliers": 128,
+          "shift": -143.13
+        },
+        {
+          "pair": [
+            75,
+            76
+          ],
+          "inliers": 110,
+          "shift": -136.59
+        },
+        {
+          "pair": [
+            76,
+            77
+          ],
+          "inliers": 95,
+          "shift": -139.18
+        },
+        {
+          "pair": [
+            77,
+            78
+          ],
+          "inliers": 200,
+          "shift": -127.15
+        },
+        {
+          "pair": [
+            78,
+            79
+          ],
+          "inliers": 103,
+          "shift": -114.12
+        },
+        {
+          "pair": [
+            79,
+            80
+          ],
+          "inliers": 195,
+          "shift": -104.33
+        },
+        {
+          "pair": [
+            80,
+            81
+          ],
+          "inliers": 189,
+          "shift": -105.75
+        }
+      ],
+      "referenceWidth": 1349.25,
+      "anchors": [
+        {
+          "name": "阿萍洗衣",
+          "frame": 73,
+          "referenceX": 164,
+          "fraction": 0.7068,
+          "position": [
+            861.05,
+            652.57
+          ]
+        },
+        {
+          "name": "大鼓米线",
+          "frame": 77,
+          "referenceX": 140,
+          "fraction": 0.2569,
+          "position": [
+            839.8,
+            660.81
+          ]
+        },
+        {
+          "name": "张亮麻辣烫",
+          "frame": 81,
+          "referenceX": 311,
+          "fraction": 0.0491,
+          "position": [
+            829.98,
+            664.61
+          ]
+        }
+      ],
+      "meters": 50.66
+    },
+    {
+      "key": "west",
+      "title": "西段 · 百廷豪宅至全家",
+      "top": 4.45,
+      "west": [
+        766.0,
+        694.05
+      ],
+      "east": [
+        822.1,
+        672.45
+      ],
+      "blocks": [
+        "w956369947",
+        "w956369950"
+      ],
+      "names": [
+        "百廷豪宅",
+        "RAOYIN",
+        "黄山骨头汤",
+        "韩国料理",
+        "老大同",
+        "克丽缇娜",
+        "茶里",
+        "一点点",
+        "MY COFFEE",
+        "全家"
+      ],
+      "tiles": [
+        {
+          "file": "west-1.webp",
+          "start": 0.0,
+          "end": 0.3288572,
+          "width": 3600,
+          "height": 840
+        },
+        {
+          "file": "west-2.webp",
+          "start": 0.3288572,
+          "end": 0.6577144,
+          "width": 3600,
+          "height": 840
+        },
+        {
+          "file": "west-3.webp",
+          "start": 0.6577144,
+          "end": 0.9865717,
+          "width": 3600,
+          "height": 840
+        },
+        {
+          "file": "west-4.webp",
+          "start": 0.9865717,
+          "end": 1.0,
+          "width": 147,
+          "height": 840
+        }
+      ],
+      "frames": [
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "pairs": [
+        {
+          "pair": [
+            83,
+            84
+          ],
+          "inliers": 47,
+          "shift": -126.42
+        },
+        {
+          "pair": [
+            84,
+            85
+          ],
+          "inliers": 84,
+          "shift": -106.78
+        },
+        {
+          "pair": [
+            85,
+            86
+          ],
+          "inliers": 101,
+          "shift": -74.95
+        },
+        {
+          "pair": [
+            86,
+            87
+          ],
+          "inliers": 75,
+          "shift": -70.42
+        },
+        {
+          "pair": [
+            87,
+            88
+          ],
+          "inliers": 171,
+          "shift": -70.25
+        },
+        {
+          "pair": [
+            88,
+            89
+          ],
+          "inliers": 174,
+          "shift": -58.37
+        },
+        {
+          "pair": [
+            89,
+            90
+          ],
+          "inliers": 226,
+          "shift": -61.26
+        },
+        {
+          "pair": [
+            90,
+            91
+          ],
+          "inliers": 257,
+          "shift": -75.4
+        },
+        {
+          "pair": [
+            91,
+            92
+          ],
+          "inliers": 163,
+          "shift": -85.81
+        },
+        {
+          "pair": [
+            92,
+            93
+          ],
+          "inliers": 60,
+          "shift": -88.44
+        },
+        {
+          "pair": [
+            93,
+            94
+          ],
+          "inliers": 182,
+          "shift": -94.22
+        },
+        {
+          "pair": [
+            94,
+            95
+          ],
+          "inliers": 81,
+          "shift": -110.2
+        },
+        {
+          "pair": [
+            95,
+            96
+          ],
+          "inliers": 53,
+          "shift": -112.11
+        },
+        {
+          "pair": [
+            96,
+            97
+          ],
+          "inliers": 89,
+          "shift": -109.65
+        },
+        {
+          "pair": [
+            97,
+            98
+          ],
+          "inliers": 34,
+          "shift": -119.47
+        },
+        {
+          "pair": [
+            98,
+            99
+          ],
+          "inliers": 53,
+          "shift": -112.81
+        },
+        {
+          "pair": [
+            99,
+            100
+          ],
+          "inliers": 99,
+          "shift": -80.14
+        },
+        {
+          "pair": [
+            100,
+            101
+          ],
+          "inliers": 108,
+          "shift": -89.13
+        },
+        {
+          "pair": [
+            101,
+            102
+          ],
+          "inliers": 118,
+          "shift": -106.75
+        },
+        {
+          "pair": [
+            102,
+            103
+          ],
+          "inliers": 130,
+          "shift": -112.0
+        },
+        {
+          "pair": [
+            103,
+            104
+          ],
+          "inliers": 92,
+          "shift": -118.46
+        },
+        {
+          "pair": [
+            104,
+            105
+          ],
+          "inliers": 74,
+          "shift": -107.87
+        },
+        {
+          "pair": [
+            105,
+            106
+          ],
+          "inliers": 20,
+          "shift": -116.88
+        },
+        {
+          "pair": [
+            106,
+            107
+          ],
+          "inliers": 44,
+          "shift": -142.01
+        },
+        {
+          "pair": [
+            107,
+            108
+          ],
+          "inliers": 127,
+          "shift": -143.08
+        },
+        {
+          "pair": [
+            108,
+            109
+          ],
+          "inliers": 40,
+          "shift": -135
+        }
+      ],
+      "referenceWidth": 2736.75,
+      "anchors": [
+        {
+          "name": "全家",
+          "frame": 83,
+          "referenceX": 170,
+          "fraction": 0.93752,
+          "position": [
+            818.59,
+            673.8
+          ]
+        },
+        {
+          "name": "一点点",
+          "frame": 89,
+          "referenceX": 280,
+          "fraction": 0.7924,
+          "position": [
+            810.45,
+            676.93
+          ]
+        },
+        {
+          "name": "老大同",
+          "frame": 96,
+          "referenceX": 270,
+          "fraction": 0.55949,
+          "position": [
+            797.39,
+            681.97
+          ]
+        },
+        {
+          "name": "百廷豪宅",
+          "frame": 107,
+          "referenceX": 140,
+          "fraction": 0.06799,
+          "position": [
+            769.81,
+            692.58
+          ]
+        }
+      ],
+      "meters": 60.11
+    }
+  ],
+  "sources": [
+    {
+      "frame": 59,
+      "id": "1228024349",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV82OGY4Ml82MDBlYTdhYThiZTcwLmpwZw",
+      "url": "https://kartaview.org/details/3392481/59",
+      "lon": 121.507987,
+      "lat": 31.234832,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 60,
+      "id": "1228024405",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81ZTIxMV82MDBlYTdhZDZiMjBjLmpwZw",
+      "url": "https://kartaview.org/details/3392481/60",
+      "lon": 121.507949,
+      "lat": 31.234825,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 61,
+      "id": "1228024437",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81YzMyOF82MDBlYTdhZjRmNTIyLmpwZw",
+      "url": "https://kartaview.org/details/3392481/61",
+      "lon": 121.507915,
+      "lat": 31.234818,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 62,
+      "id": "1228024485",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV85NTI3Nl82MDBlYTdiMTJmMjIzLmpwZw",
+      "url": "https://kartaview.org/details/3392481/62",
+      "lon": 121.507876,
+      "lat": 31.234807,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 63,
+      "id": "1228024525",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV85MDI4MV82MDBlYTdiMzNhMmQ2LmpwZw",
+      "url": "https://kartaview.org/details/3392481/63",
+      "lon": 121.50783,
+      "lat": 31.234796,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 64,
+      "id": "1228024557",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9mMDg2ZV82MDBlYTdiNTYxYWQ0LmpwZw",
+      "url": "https://kartaview.org/details/3392481/64",
+      "lon": 121.507784,
+      "lat": 31.234786,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 65,
+      "id": "1228024601",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9iYjY3Ml82MDBlYTdiNzI3MjVhLmpwZw",
+      "url": "https://kartaview.org/details/3392481/65",
+      "lon": 121.507736,
+      "lat": 31.234774,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 66,
+      "id": "1228024645",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81NWE3OV82MDBlYTdiOGRlZDZjLmpwZw",
+      "url": "https://kartaview.org/details/3392481/66",
+      "lon": 121.507683,
+      "lat": 31.234763,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 67,
+      "id": "1228024677",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9jOTg5Ml82MDBlYTdiYThkZGU4LmpwZw",
+      "url": "https://kartaview.org/details/3392481/67",
+      "lon": 121.507627,
+      "lat": 31.23475,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 68,
+      "id": "1228024721",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9iZmJhNl82MDBlYTdiYzk4NTkxLmpwZw",
+      "url": "https://kartaview.org/details/3392481/68",
+      "lon": 121.507563,
+      "lat": 31.234736,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 69,
+      "id": "1228024765",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8zNGM4OV82MDBlYTdiZTU1NjM2LmpwZw",
+      "url": "https://kartaview.org/details/3392481/69",
+      "lon": 121.507486,
+      "lat": 31.234718,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 70,
+      "id": "1228024793",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9kZDkzY182MDBlYTdjMDQyMjA4LmpwZw",
+      "url": "https://kartaview.org/details/3392481/70",
+      "lon": 121.507419,
+      "lat": 31.234702,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 71,
+      "id": "1228024853",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9kNjlhNV82MDBlYTdjMjNjMGIxLmpwZw",
+      "url": "https://kartaview.org/details/3392481/71",
+      "lon": 121.507352,
+      "lat": 31.234685,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 72,
+      "id": "1228024897",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9lMGFlYV82MDBlYTdjNDQwOGQzLmpwZw",
+      "url": "https://kartaview.org/details/3392481/72",
+      "lon": 121.507282,
+      "lat": 31.234668,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 73,
+      "id": "1228024941",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8wODcyY182MDBlYTdjNzdiMDllLmpwZw",
+      "url": "https://kartaview.org/details/3392481/73",
+      "lon": 121.507216,
+      "lat": 31.234653,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 74,
+      "id": "1228025005",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV83YTIxMl82MDBlYTdjYTFlYjFhLmpwZw",
+      "url": "https://kartaview.org/details/3392481/74",
+      "lon": 121.507151,
+      "lat": 31.234639,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 75,
+      "id": "1228025049",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9jMTBmM182MDBlYTdjYzUxMjQyLmpwZw",
+      "url": "https://kartaview.org/details/3392481/75",
+      "lon": 121.507089,
+      "lat": 31.234624,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 76,
+      "id": "1228025089",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9jNzgwYV82MDBlYTdjZTRiYzlkLmpwZw",
+      "url": "https://kartaview.org/details/3392481/76",
+      "lon": 121.507027,
+      "lat": 31.234608,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 77,
+      "id": "1228025141",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81M2ZiY182MDBlYTdkMDQ0NjNkLmpwZw",
+      "url": "https://kartaview.org/details/3392481/77",
+      "lon": 121.506965,
+      "lat": 31.234594,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 78,
+      "id": "1228025193",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV85NDQ1N182MDBlYTdkMjFmYTBjLmpwZw",
+      "url": "https://kartaview.org/details/3392481/78",
+      "lon": 121.506908,
+      "lat": 31.23458,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 79,
+      "id": "1228025229",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9hZGU2N182MDBlYTdkNDA2NTkzLmpwZw",
+      "url": "https://kartaview.org/details/3392481/79",
+      "lon": 121.506856,
+      "lat": 31.234567,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 80,
+      "id": "1228025269",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9kZGM5OV82MDBlYTdkNjAwMmJlLmpwZw",
+      "url": "https://kartaview.org/details/3392481/80",
+      "lon": 121.506813,
+      "lat": 31.234556,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 81,
+      "id": "1228025313",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV83MmQ3ZV82MDBlYTdkN2MyODBiLmpwZw",
+      "url": "https://kartaview.org/details/3392481/81",
+      "lon": 121.506771,
+      "lat": 31.234547,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 82,
+      "id": "1228025353",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8zZTQ1N182MDBlYTdkOTgwNGM4LmpwZw",
+      "url": "https://kartaview.org/details/3392481/82",
+      "lon": 121.506731,
+      "lat": 31.234538,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 83,
+      "id": "1228025405",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9mMzkyYV82MDBlYTdkYjNlYTM3LmpwZw",
+      "url": "https://kartaview.org/details/3392481/83",
+      "lon": 121.506699,
+      "lat": 31.234529,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 84,
+      "id": "1228025433",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8wMWEzNV82MDBlYTdkZDBjYTMzLmpwZw",
+      "url": "https://kartaview.org/details/3392481/84",
+      "lon": 121.506674,
+      "lat": 31.234519,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 85,
+      "id": "1228025469",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9lZTc5ZV82MDBlYTdkZWNmY2ZjLmpwZw",
+      "url": "https://kartaview.org/details/3392481/85",
+      "lon": 121.506651,
+      "lat": 31.234507,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 86,
+      "id": "1228025505",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8yZTE5OF82MDBlYTdlMGFjOGU2LmpwZw",
+      "url": "https://kartaview.org/details/3392481/86",
+      "lon": 121.506632,
+      "lat": 31.2345,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 87,
+      "id": "1228025549",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8zMzE5Y182MDBlYTdlMmEzNjQ5LmpwZw",
+      "url": "https://kartaview.org/details/3392481/87",
+      "lon": 121.506616,
+      "lat": 31.234492,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 88,
+      "id": "1228025585",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8zNDEzYl82MDBlYTdlNTBlNWM2LmpwZw",
+      "url": "https://kartaview.org/details/3392481/88",
+      "lon": 121.5066,
+      "lat": 31.234483,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 89,
+      "id": "1228025633",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8xNjNmMl82MDBlYTdlNzNhMmQ4LmpwZw",
+      "url": "https://kartaview.org/details/3392481/89",
+      "lon": 121.506589,
+      "lat": 31.23448,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 90,
+      "id": "1228025661",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV80ZWUyMF82MDBlYTdlOTQzODUwLmpwZw",
+      "url": "https://kartaview.org/details/3392481/90",
+      "lon": 121.506578,
+      "lat": 31.234475,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 91,
+      "id": "1228025693",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81MTI1YV82MDBlYTdlYjBkNDBhLmpwZw",
+      "url": "https://kartaview.org/details/3392481/91",
+      "lon": 121.506567,
+      "lat": 31.234469,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 92,
+      "id": "1228025733",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8zNzRmOF82MDBlYTdlY2RlNzM0LmpwZw",
+      "url": "https://kartaview.org/details/3392481/92",
+      "lon": 121.50655,
+      "lat": 31.234464,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 93,
+      "id": "1228025789",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9hY2JlY182MDBlYTdlZWFkNjk1LmpwZw",
+      "url": "https://kartaview.org/details/3392481/93",
+      "lon": 121.506531,
+      "lat": 31.234458,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 94,
+      "id": "1228025817",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8yZTMyNl82MDBlYTdmMDcxNzViLmpwZw",
+      "url": "https://kartaview.org/details/3392481/94",
+      "lon": 121.506514,
+      "lat": 31.234452,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 95,
+      "id": "1228025861",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8zMzVlZF82MDBlYTdmMjVlNDlkLmpwZw",
+      "url": "https://kartaview.org/details/3392481/95",
+      "lon": 121.506492,
+      "lat": 31.23444,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 96,
+      "id": "1228025905",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV82MjkzZF82MDBlYTdmNDQ4MDAzLmpwZw",
+      "url": "https://kartaview.org/details/3392481/96",
+      "lon": 121.506472,
+      "lat": 31.234431,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 97,
+      "id": "1228025953",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9jNjViZF82MDBlYTdmNjM1YzA5LmpwZw",
+      "url": "https://kartaview.org/details/3392481/97",
+      "lon": 121.506452,
+      "lat": 31.234423,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 98,
+      "id": "1228025993",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9kMWI4YV82MDBlYTdmODQwMDc5LmpwZw",
+      "url": "https://kartaview.org/details/3392481/98",
+      "lon": 121.506434,
+      "lat": 31.234416,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 99,
+      "id": "1228026053",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9lOGM2MV82MDBlYTdmYjZlOWE5LmpwZw",
+      "url": "https://kartaview.org/details/3392481/99",
+      "lon": 121.506417,
+      "lat": 31.234413,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 100,
+      "id": "1228026081",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9jNDhlZl82MDBlYTdmZDk4Y2M1LmpwZw",
+      "url": "https://kartaview.org/details/3392481/100",
+      "lon": 121.506404,
+      "lat": 31.234413,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 101,
+      "id": "1228026137",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9mMjJlNV82MDBlYTdmZmI1NWY4LmpwZw",
+      "url": "https://kartaview.org/details/3392481/101",
+      "lon": 121.506375,
+      "lat": 31.234407,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 102,
+      "id": "1228026173",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8xMGJkMl82MDBlYTgwMWI3YmQwLmpwZw",
+      "url": "https://kartaview.org/details/3392481/102",
+      "lon": 121.506345,
+      "lat": 31.234398,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 103,
+      "id": "1228026225",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV8yZDYzOV82MDBlYTgwNDVkNGYxLmpwZw",
+      "url": "https://kartaview.org/details/3392481/103",
+      "lon": 121.506316,
+      "lat": 31.234388,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 104,
+      "id": "1228026277",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV80YWU2Yl82MDBlYTgwNmVlMDFlLmpwZw",
+      "url": "https://kartaview.org/details/3392481/104",
+      "lon": 121.506287,
+      "lat": 31.234376,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 105,
+      "id": "1228026333",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81YWRmNl82MDBlYTgwOWI2YTFmLmpwZw",
+      "url": "https://kartaview.org/details/3392481/105",
+      "lon": 121.506257,
+      "lat": 31.234365,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 106,
+      "id": "1228026381",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV82N2JhY182MDBlYTgwYzdmYzUwLmpwZw",
+      "url": "https://kartaview.org/details/3392481/106",
+      "lon": 121.506226,
+      "lat": 31.234355,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 107,
+      "id": "1228026445",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV80ZjQ4NV82MDBlYTgxMDFmOTc5LmpwZw",
+      "url": "https://kartaview.org/details/3392481/107",
+      "lon": 121.506196,
+      "lat": 31.234346,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 108,
+      "id": "1228026497",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV85ZmFmZF82MDBlYTgxMmNkZDQwLmpwZw",
+      "url": "https://kartaview.org/details/3392481/108",
+      "lon": 121.506166,
+      "lat": 31.234338,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 109,
+      "id": "1228026549",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9jNGVmOF82MDBlYTgxNWYwMDcxLmpwZw",
+      "url": "https://kartaview.org/details/3392481/109",
+      "lon": 121.506135,
+      "lat": 31.234331,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 110,
+      "id": "1228026613",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81NTdkZF82MDBlYTgxOTBmYjMzLmpwZw",
+      "url": "https://kartaview.org/details/3392481/110",
+      "lon": 121.506112,
+      "lat": 31.234327,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 111,
+      "id": "1228026673",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV9mOGVlOV82MDBlYTgxYmUzMmEzLmpwZw",
+      "url": "https://kartaview.org/details/3392481/111",
+      "lon": 121.506089,
+      "lat": 31.234323,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 112,
+      "id": "1228026717",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV81NGQ4NF82MDBlYTgxZWM1YmE2LmpwZw",
+      "url": "https://kartaview.org/details/3392481/112",
+      "lon": 121.506062,
+      "lat": 31.234318,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 113,
+      "id": "1228026765",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV82M2M0MF82MDBlYTgyMTQzNjAxLmpwZw",
+      "url": "https://kartaview.org/details/3392481/113",
+      "lon": 121.506035,
+      "lat": 31.234315,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 114,
+      "id": "1228026805",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV80ZmQzZl82MDBlYTgyNDUzNzVkLmpwZw",
+      "url": "https://kartaview.org/details/3392481/114",
+      "lon": 121.506001,
+      "lat": 31.23431,
+      "date": "2019-12-23"
+    },
+    {
+      "frame": 115,
+      "id": "1228026865",
+      "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM5MjQ4MV80MWE4NF82MDBlYTgyNmQ5ODI0LmpwZw",
+      "url": "https://kartaview.org/details/3392481/115",
+      "lon": 121.505961,
+      "lat": 31.234305,
+      "date": "2019-12-23"
+    }
+  ],
+  "upper": {
+    "east": {
+      "file": "east-windows.webp",
+      "periodMeters": 17.3,
+      "frames": [
+        65,
+        66,
+        68,
+        69
+      ],
+      "method": "上部只拍到部分玻璃与防盗窗，按本段照片提取窗格，在本段较高楼层推覆。"
+    },
+    "middle": {
+      "file": "middle-windows.webp",
+      "periodMeters": 17.6,
+      "frames": [
+        72,
+        73,
+        77
+      ],
+      "method": "底层沿街门窗与一部分二楼为连续实拍。更高楼层按本排住宅实拍的窗、空调与防盗栏采样推覆。"
+    },
+    "west": {
+      "file": "west-balconies.webp",
+      "periodMeters": 16.3,
+      "frames": [
+        97
+      ],
+      "method": "百廷至全家一段取老大同旁住宅的实拍封闭窗和开敞晾衣阳台，楼上排列按同段样本推覆。"
+    }
+  },
+  "courtyard": {
+    "building": "w956369946",
+    "file": "garden-apartments.webp",
+    "plaster": "garden-plaster.webp",
+    "frame": 111,
+    "start": 0.0,
+    "end": 0.81,
+    "bottomFraction": 0.26,
+    "topFraction": 0.975,
+    "method": "根据浦城路街角、花园和邻栋遮挡识别住宅南面，可见的四层窗与空调直接配准，东端遮挡处由同面最近一排窗延续。"
+  },
+  "estimatedHeights": {
+    "w956369944": {
+      "neighbor": "w956369943",
+      "meters": 21.6
+    },
+    "w956369947": {
+      "neighbor": "w956369950",
+      "meters": 20.5
+    }
+  }
+}

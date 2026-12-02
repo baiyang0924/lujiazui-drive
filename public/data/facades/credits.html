@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>街区外墙的照片与材质 · 陆家嘴漫游</title>
+<style>
+:root{color-scheme:dark}body{background:#172b32;color:#e8eee8;max-width:830px;margin:0 auto;padding:36px 22px 72px;font:16px/1.8 "Microsoft YaHei",sans-serif}h1{font-size:30px}h2{font-size:21px;margin:32px 0 8px}p{margin:8px 0}a{color:#d6ecab}li{margin:10px 0}.note{color:#c3d1cc;font-size:14px}section{border-top:1px solid #546767;margin-top:22px}
+</style>
+<main><h1>街区外墙的照片与材质</h1>
+<h2>沿街实拍</h2>
+<p>正大广场、上海国金中心商场、上海海洋水族馆及浦东美术馆使用建筑本身的照片。按可识别的檐线、招牌和转角确定图像覆盖的墙段，再裁切、校正透视、遮挡并转码。各面保留原摄影作品的署名与许可。</p>
+<ul id="sources"></ul>
+<section><h2>汤臣一品</h2>
+<p>四座主楼使用 Another Believer 于 2015 年拍摄的住区外观，截取面向黄浦江的阳台与塔冠，校正透视后在同组团楼身重复使用。局部窗户和背立面的位置为估计值。衍生图按 CC BY-SA 4.0 提供。</p>
+<p><a href="https://commons.wikimedia.org/wiki/File:Shanghai,_China,_December_2015_-_040.JPG">摄影原件及署名</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="tomson-balcony.webp">阳台样本</a> · <a href="tomson-crown.webp">塔冠样本</a></p></section>
+<section><h2>其余楼房的外墙</h2>
+<p>住宅中的部分窗排、阳台、低层办公楼与首层玻璃使用 Scouser 制作的 Free Urban Textures。作者将其列为 CC0。转换时保留原图细节并压缩为 WebP。建筑选材参考地图用途、组团与楼层，未采到本栋实拍的墙面采用相应类型的素材。</p>
+<p><a href="https://opengameart.org/content/free-urban-textures-buildings-apartments-shop-fronts">Scouser 的素材包</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></p>
+<p>办公楼的部分幕墙使用 Lennart Demes / ambientCG 的 Facade 系列。保留原始颜色与法线，将粗糙度和金属度合并到图像通道。不同窗格、立柱和墙板会分别反光。屋顶铺装读取 Poly Haven 的混凝土材质亮度。</p>
+<p><a href="https://ambientcg.com/a/Facade001">Facade 001</a> · <a href="https://ambientcg.com/a/Facade005">005</a> · <a href="https://ambientcg.com/a/Facade018A">018 A</a> · <a href="https://ambientcg.com/a/Facade019A">019 A</a> · <a href="https://ambientcg.com/a/Facade020A">020 A</a> · <a href="https://docs.ambientcg.com/license/">ambientCG CC0 许可</a> · <a href="https://polyhaven.com/a/concrete_pavement">Poly Haven 原件</a></p></section>
+<p class="note">楼座、楼层标签和住宅小区范围 © OpenStreetMap contributors，采用 ODbL 1.0。<a href="https://www.openstreetmap.org/copyright">地图许可</a> · <a href="../convention/credits.html">上海国际会议中心实拍外墙</a> · <a href="../city-models/credits.html">独立建筑模型</a> · <a href="../river-photos/credits.html">外滩江景</a> · <a href="../player/credits.html">人物模型</a></p></main>
+<script type="module">
+const result=await fetch('../photo-fronts/index.json');
+if(result.ok){
+ const {faces,sources}=await result.json();
+ for(const [key,s] of Object.entries(sources)){
+  const entry=document.createElement('li'),original=document.createElement('a'),license=document.createElement('a');
+  original.href=s.url;original.textContent=s.title;
+  license.href=s.licenseUrl;license.textContent=s.license;
+  const names=faces.filter(f=>f.source===key).map(f=>f.title);
+  entry.append(original,' · '+s.author+' · ',license);
+  if(names.length)entry.append(document.createElement('br'),names.join('、'));
+  document.getElementById('sources').append(entry);
+ }
+}
+</script></html>

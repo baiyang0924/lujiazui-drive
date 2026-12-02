@@ -1,0 +1,56 @@
+{
+  "hedge-dark": {
+    "id": "kv-1227590565",
+    "source": "https://kartaview.org/details/3389805/355",
+    "author": "© Grab and KartaView Contributors",
+    "license": "CC BY-SA 4.0",
+    "date": "2019-07-31",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edit": "裁取、镜像延展及 WebP 转码"
+  },
+  "hedge-top": {
+    "id": "kv-1227590565",
+    "source": "https://kartaview.org/details/3389805/355",
+    "author": "© Grab and KartaView Contributors",
+    "license": "CC BY-SA 4.0",
+    "date": "2019-07-31",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edit": "裁取、镜像延展及 WebP 转码"
+  },
+  "groundcover": {
+    "id": "kv-1227593277",
+    "source": "https://kartaview.org/details/3389805/457",
+    "author": "© Grab and KartaView Contributors",
+    "license": "CC BY-SA 4.0",
+    "date": "2019-07-31",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edit": "裁取、镜像延展及 WebP 转码"
+  },
+  "granite-curb": {
+    "id": "kv-1227593277",
+    "source": "https://kartaview.org/details/3389805/457",
+    "author": "© Grab and KartaView Contributors",
+    "license": "CC BY-SA 4.0",
+    "date": "2019-07-31",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edit": "裁取、镜像延展及 WebP 转码"
+  },
+  "supported-crown": {
+    "id": "kv-1227593277",
+    "source": "https://kartaview.org/details/3389805/457",
+    "author": "© Grab and KartaView Contributors",
+    "license": "CC BY-SA 4.0",
+    "date": "2019-07-31",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edit": "从原画面的一棵行道树提取枝叶轮廓，保留透明度，排除背景"
+  },
+  "flowering-vine": {
+    "id": "kv-1227590565",
+    "source": "https://kartaview.org/details/3389805/355",
+    "author": "© Grab and KartaView Contributors",
+    "license": "CC BY-SA 4.0",
+    "date": "2019-07-31",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edit": "从同帧提取格栅上的花与枝叶，扣除背景"
+  }
+}

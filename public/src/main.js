@@ -1,8 +1,11 @@
 import * as THREE from '../vendor/three.module.js';
 import {buildCity} from './world/scene.js';
 import {createController} from './player/controller.js';
+import {preloadWalker} from './player/models.js';
 import {categories, filters, profiles, glyph, dist, nearestRoad, targetFor, headingName, routePointReached, boundaryDistance} from './ui/atlas.js';
 import {createAerial} from './ui/aerial.js';
+import {coverageIndex,describeBuilding} from './ui/coverage.js';
+import {insideRing} from './player/collision.js';
 import {drawMap} from './ui/map.js';
 
 const $=id=>document.getElementById(id);
@@ -44,14 +47,33 @@ function toggleAerial(){
 $('backToStreet').onclick=toggleAerial;
 function title(){close();objective=null;controller.setActive(false);view='title';document.body.dataset.view=view;lastHud=-1000;resize();}
 const viewpoints=[
-  {name:'滨江步道',hint:'面向黄浦江和对岸的海关钟楼',x:-681.8,z:118,heading:-1.744,level:0,tilt:-.022,fov:54},
-  {name:'明珠环桥面',hint:'俯看环岛，再沿楼梯走到街面',x:-163.11,z:93.11,heading:-.39,level:7.2,tilt:-.24},
-  {name:'东金线渡口附近',hint:'从浦东岸看渡船沿航道驶向外滩',x:-366,z:529,heading:-2.708,level:0,tilt:-.018,fov:51},
-  {name:'花园石桥路',hint:'在东泰路口抬头辨认三件套',x:399.4,z:467,heading:-.81,level:0,tilt:-.52},
+  {id:'dongchang',name:'东昌路住宅底商',hint:'沿东昌新村的临街店面走，找米线店和便利店',x:846.1,z:674,heading:-.42,level:0,tilt:-.052,fov:58,cleanView:true},
+  {id:'roads',name:'世纪大道西行车道',hint:'从陆家嘴环路路口沿林荫大道向环岛走',x:265.17,z:185.15,heading:-1.14,level:0,tilt:-.05,fov:73,cleanView:true},
+  {id:'tunnel',name:'银城中路下穿车道',hint:'在南行入口开车，经地道返回街面',x:231.15,z:-76.11,heading:Math.atan2(-4.34,-5.08),level:0,drive:true,cleanView:true},
+  {id:'gantry',name:'东泰路地道指路门架',hint:'对照驾驶员实拍的三块指示牌，辨认地道入口和地面分流',x:468.94,z:634.5,heading:1.22,level:0,tilt:-.078,fov:57,cleanView:true},
+  {id:'skyway',name:'世纪大道空中连廊',hint:'上桥辨认玻璃雨棚、车道和三件套',x:368.07,z:293.98,heading:-1.13,level:7.2,tilt:-.1,fov:70,cleanView:true},
+  {id:'station',name:'陆家嘴站一号口',hint:'沿真实出入口的位置下楼，走到地下通道',x:-82.39,z:-24.42,heading:Math.atan2(5.67,-2.1),level:0,tilt:.02,fov:70,cleanView:true},
+  {id:'convention',name:'国际会议中心双球',hint:'沿岸看双球、柱廊和玻璃幕墙',x:-613,z:-153,heading:2.217,level:0,tilt:-.26,fov:86,cleanView:true},
+  {id:'river',name:'滨江步道',hint:'面向黄浦江和对岸的海关钟楼',x:-681.8,z:118,heading:-1.744,level:0,tilt:-.022,fov:54},
+  {id:'bridge',name:'明珠环桥面',hint:'俯看环岛，再沿楼梯走到街面',x:-163.11,z:93.11,heading:-.39,level:7.2,tilt:-.24},
+  {id:'ferry',name:'东金线渡口附近',hint:'从浦东岸看渡船沿航道驶向外滩',x:-366,z:529,heading:-2.708,level:0,tilt:-.018,fov:51},
+  {id:'homes',name:'汤臣一品滨江侧',hint:'从西侧辨认成排阳台和浅色塔冠',cleanView:true,x:-210,z:643,heading:1.07,level:0,tilt:-.50,fov:74},
+  {id:'facades',name:'正大广场环岛正门',hint:'站在明珠环看商场正门和双屏，沿桥可步行',x:-137.29,z:74.4,heading:-2.0623,level:7.2,tilt:-.1478,fov:45,cleanView:true,thirdPerson:true},
+  {id:'storefront',name:'正大广场东侧',hint:'沿街辨认影院窗带、入口和商场转角',cleanView:true,x:-166,z:155,heading:-1.88,level:0,tilt:-.13,fov:68,thirdPerson:true},
+  {id:'ifc',name:'国金中心沿街商铺',hint:'观察银城中路的玻璃橱窗与转角',cleanView:true,x:105,z:274,heading:-1.55,level:0,tilt:-.15,fov:68},
+  {id:'aquarium',name:'上海海洋水族馆',hint:'从陆家嘴环路辨认墙上的鱼群和入口',cleanView:true,x:-116.5,z:-197.7,heading:.88,level:0,tilt:-.32,fov:70},
+  {id:'museum',name:'浦东美术馆东侧',hint:'看浅色石墙、长窗和标志塔',cleanView:true,x:-510.9,z:-2.9,heading:-2.105,level:0,tilt:-.30,fov:69},
+  {id:'towers',name:'花园石桥路',hint:'在东泰路口抬头辨认三件套',x:399.4,z:467,heading:-.81,level:0,tilt:-.52},
 ];
 function visitSpot(spot){
   if(!controller){toast('三维城区仍在载入，请稍候。');return false;}
   if(objective)objective.usedHint=true;
+  if(spot.drive){
+    if(!controller.startRoadDrive(spot.x,spot.z,spot.heading,spot.level))return false;
+    if(view==='air')aerial.stop();
+    if(spot.cleanView)filter='none';
+    play();hud();return true;
+  }
   let found=null;
   // 街景定位可能在楼内或江面边缘。只在机位附近校正，超出范围清楚提示。
   for(const radius of [0,1.8,4,8,12]){
@@ -64,7 +86,11 @@ function visitSpot(spot){
     if(found)break;
   }
   if(!found){toast('这个拍摄位置位于当前步行范围外，可继续查看实景。');return false;}
-  if(view==='air')aerial.stop();play();hud();return true;
+  if(view==='air')aerial.stop();
+  if(spot.cleanView)filter='none';
+  play();
+  if(spot.thirdPerson){controller.toggleEye();controller.look(0,((spot.tilt??0)-.03)/.0032);}
+  hud();return true;
 }
 function viewpointsMenu(){
   open('选择街面机位','viewpoints');
@@ -99,12 +125,14 @@ async function realStreets(initialId,startComparing=false){
       onLocate:p=>{
         const section=streetCatalog?.points?.find(i=>Math.hypot(p.x-i.x,p.z-i.z)<.2);
         const fov=p.hfov?THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(p.hfov/2)/(innerWidth/innerHeight))):undefined;
-        return visitSpot({...p,level:p.level==='bridge'||section?.kind==='sphere'?7.2:0,tilt:-(p.pitch||0),fov});
+        return visitSpot({...p,level:p.level==='bridge'||section?.level==='bridge'?7.2:0,tilt:-(p.pitch||0),fov});
       }});
     if(!box.isConnected){dispose?.();return;}cleanupPanel=dispose||(()=>{});
   }catch(error){if(box.isConnected)box.append(el('p','dialog-text','未能加载本地实拍资料。'),el('p','muted',error.message));}
 }
 $('realBtn').onclick=()=>realStreets('kv-1188115489');$('realNearbyBtn').onclick=()=>realStreets();$('viewpointsBtn').onclick=viewpointsMenu;
+$('dongchangBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='dongchang'));
+$('facadesBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='facades'));
 $('eyeBtn').onclick=()=>controller.toggleEye();
 function help(){
   open('操作帮助','help','城市漫游');
@@ -119,7 +147,7 @@ function pause(){
   open('已暂停','pause','街区探索');const actions=el('div','actions');
   actions.append(button('继续漫游',close,'primary'),button('街区俯瞰',toggleAerial),button('认路练习',chooser),button('回到全景',title));body.append(actions);
 }
-function mapPanel(){
+function mapPanel(initialCoverage=false){
   if(!controller)return;
   if(panel==='map'){close();return;}
   open('城区地图','map','上海 · 陆家嘴');const map=el('canvas','map-full');
@@ -127,14 +155,21 @@ function mapPanel(){
   const legend=el('div','map-legend');legend.append(el('span','legend-dot','▲ 你的位置'),el('span','legend-place','● 地标'),el('span','legend-car','■ 车辆'));
   if(objective?.hint)legend.append(el('span','legend-dot','◎ 目标路段'));
   legend.append(el('span','photo-legend','● 点击蓝点看实景'));body.append(map,legend);
-  let markers=[];
-  const draw=()=>{markers=drawMap(map,world,controller.getState(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null,photoPoints:world.streetPhotos})||[];};
+  let markers=[],showCoverage=initialCoverage===true;
+  const coverage=coverageIndex(world),summary=el('div','coverage-detail'),key=el('div','coverage-key');
+  key.append(el('span','cv-photo','■ 含本楼实拍'),el('span','cv-standard','■ 轮廓与参考材质'),el('span','cv-survey','■ 遥感补录'),el('span','cv-review','┄ 待核轮廓'),el('span','cv-street','━ 本街路面取样'),el('span','cv-walk','━ 人行桥'),el('span','cv-tunnel','┄ 地下通道'));
+  const notes=()=>{summary.replaceChildren(el('strong','','核心区 '+world.buildings.length+' 个建筑轮廓'),el('span','',world.streetPhotos.length+' 个实拍机位，其中 '+world.streetPhotos.filter(p=>p.kind==='sphere').length+' 个支持 360°。点楼查看高度和外墙依据。'));};
+  const toggle=button('查看资料覆盖',()=>{showCoverage=!showCoverage;refresh();});body.insertBefore(toggle,map);body.append(key,summary);
+  const refresh=()=>{key.hidden=summary.hidden=!showCoverage;toggle.textContent=showCoverage?'返回认路地图':'查看资料覆盖';toggle.setAttribute('aria-pressed',String(showCoverage));notes();draw();};
+  const draw=()=>{markers=drawMap(map,world,controller.getState(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null,photoPoints:world.streetPhotos,coverage:showCoverage?coverage:null})||[];};
   map.onclick=e=>{const r=map.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];let best=null,min=14;
-    for(const m of markers){const d=dist(m.screen,p);if(d<min){min=d;best=m;}}
-    if(best)realStreets(best.id);
+    for(const m of markers){if(!m.screen)continue;const d=dist(m.screen,p);if(d<min){min=d;best=m;}}
+    const hit=showCoverage&&markers.find(m=>m.screenRing&&insideRing(...p,m.screenRing));
+    if(hit&&min>5){const [name,origin,material]=describeBuilding(world,hit.building,coverage);summary.replaceChildren(el('strong','',name),el('span','',origin),el('span','',material));}
+    else if(best)realStreets(best.id);
   };
   if(objective){objective.usedHint=true;if(objective.guide)body.append(el('p','muted','示范路线 · '+guide.streets.join(' → ')+' · 约 1 公里'));}
-  const observer=new ResizeObserver(draw);observer.observe(map);cleanupPanel=()=>observer.disconnect();draw();
+  const observer=new ResizeObserver(draw);observer.observe(map);cleanupPanel=()=>observer.disconnect();refresh();
 }
 function chooser(){
   if(!world)return;open('选择要找的地标','practice','认路练习');body.append(el('p','dialog-text','先观察建筑的外形，再从街面找到它。独立练习默认收起地图和标签。想先熟悉路线，可以选上海中心并跟随示范。'));
@@ -180,8 +215,19 @@ function finish(){
 function info(){
   if(panel==='near'){close();return;}if(view!=='play')return;
   const building=currentBuilding?.b;
-  open(building?.name||'附近地点','near', building?'楼内与周边':'街区探索');
+  open(building?.name||world.facadeInfo?.get(building?.id)?.estate||'附近地点','near', building?'楼内与周边':'街区探索');
   if(building){
+    const shots=world.photoFronts?.filter(m=>m.userData.building===building.id)||[];
+    if(shots.length){
+      const sources=el('div','facade-references');sources.append(el('p','muted','这栋楼的实拍立面'));
+      for(const shot of shots){
+        const source=shot.userData.source,link=el('a','',shot.name);
+        link.href=source.url;link.target='_blank';link.rel='noreferrer';sources.append(link);
+      }
+      body.append(sources);
+    }else if(world.facadeInfo?.has(building.id)){
+      const record=world.facadeInfo.get(building.id);body.append(el('p','muted',record.source));
+    }
     body.append(el('p','muted','地图中标在这栋建筑内的地点')); const entries=world.pois.filter(p=>p.buildingId===building.id&&p.name!==building.name);
     if(entries.length)body.append(placeList(entries.map(p=>({p}))));
     else body.append(el('p','dialog-text','地图暂未收录楼内商户。'));
@@ -218,14 +264,16 @@ function filterNext(){
 function filterLabel(){return filter==='all'?'全部':filter==='none'?'关闭':categories[filter];}
 function hud(){
   const s=controller.getState(), p=[s.x,s.z], road=nearestRoad(p,namedRoads);
-  $('roadName').textContent=road.distance>road.road.width*.6+5?road.road.name+'附近':road.road.name;
-  $('mode').textContent=s.mode==='drive'?'驾驶':s.elevation>6?'步行 · 天桥上层':'步行';
+  const underground=s.elevation<-.28?world.gradeRoads.candidates(s.x,s.z).filter(c=>c.segment.way.mode===s.mode&&Math.abs(c.y-s.elevation)<.65).sort((a,b)=>a.lateral-b.lateral)[0]?.segment.way:null;
+  $('roadName').textContent=underground?.name||(road.distance>road.road.width*.6+5?road.road.name+'附近':road.road.name);
+  const level=underground?' · 地下层':s.elevation>6&&s.mode==='walk'?' · 天桥上层':'';
+  $('mode').textContent=(s.mode==='drive'?'驾驶':'步行')+level;
   $('speed').textContent=s.mode==='drive'?' · '+Math.round(s.speed*3.6)+' 公里/小时':'';
   $('eyeBtn').hidden=s.mode==='drive';$('eyeBtn').textContent=s.eyeView?'第三人称 C':'平视 C';
   $('carBtn').textContent=s.mode==='drive'?'下车 F':'上车 F';$('carBtn').hidden=!s.canInteract;
   const radius=180;
   nearby=world.pois.map(poi=>({p:poi,d:dist(p,poi.position)})).filter(e=>e.d<radius).sort((a,b)=>a.d-b.d);
-  currentBuilding=world.buildings.filter(b=>b.name&&dist(p,b.position)<230).map(b=>({b,d:boundaryDistance(p,b.footprint)})).filter(item=>item.d<30).sort((a,b)=>a.d-b.d)[0];
+  currentBuilding=world.buildings.filter(b=>(b.name||world.facadeInfo?.get(b.id)?.estate)&&dist(p,b.position)<230).map(b=>({b,d:boundaryDistance(p,b.footprint)})).filter(item=>item.d<30).sort((a,b)=>a.d-b.d)[0];
   $('nearBtn').textContent=currentBuilding?'楼内地点 E':'附近地点 E';
   $('photoBtn').hidden=!nearestPhoto();$('panoBtn').hidden=!settings.panoKey;$('filterStatus').textContent='地点标签 · '+(objective&&!objective.hint?'练习中隐藏':filterLabel());
   $('objective').hidden=!objective;$('miniBtn').hidden=!!objective&&!objective.hint;
@@ -314,15 +362,18 @@ async function init(){
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(44,1,.18,9000);resize();
-  river=await buildCity(scene,world);renderer.shadowMap.needsUpdate=true;controller=createController({scene,camera,world,canvas,onMessage:toast});controller.setActive(false);aerial=createAerial(canvas,camera,world.meta.bounds);
+  [river]=await Promise.all([buildCity(scene,world),preloadWalker().catch(()=>null)]);renderer.shadowMap.needsUpdate=true;controller=createController({scene,camera,world,canvas,onMessage:toast});controller.setActive(false);aerial=createAerial(canvas,camera,world.meta.bounds);
+  namedRoads=namedRoads.filter(r=>!r.bridge&&!world.gradeRoads.ids.has(r.id.replace(/[:-]\d+$/,'')));
   for(const l of world.landmarks){
     const b=button('',()=>detail(l),'landmark');b.append(glyph(l.type));const t=el('span');t.append(el('strong','',profiles[l.type].short),el('small','',l.height+' m'));b.append(t);$('landmarkList').append(b);
   }
-  $('viewpointsBtn').disabled=false;$('startBtn').textContent='自由步行与驾驶';$('startBtn').disabled=$('practiceBtn').disabled=false;
+  $('dongchangBtn').disabled=$('facadesBtn').disabled=$('viewpointsBtn').disabled=false;$('startBtn').textContent='自由步行与驾驶';$('startBtn').disabled=$('practiceBtn').disabled=false;
   requestAnimationFrame(tick);
   const entry=new URLSearchParams(location.search).get('view');
-  if(entry==='river')visitSpot(viewpoints[0]);else if(entry==='bridge')visitSpot(viewpoints[1]);else if(entry==='ferry')visitSpot(viewpoints[2]);
+  const spot=viewpoints.find(p=>p.id===entry);
+  if(spot)visitSpot(spot);
+  else if(entry==='coverage'){explore();mapPanel(true);}
 }
 const entryMode=new URLSearchParams(location.search).get('view');
-if(entryMode==='real'||entryMode==='compare')realStreets('kv-1188115489',entryMode==='compare');
+if(entryMode==='real'||entryMode==='compare')realStreets(new URLSearchParams(location.search).get('point')||'kv-1188115489',entryMode==='compare');
 init().catch(e=>{console.error(e);$('startBtn').textContent='三维城区载入失败';if(panel==='streets')return;open('无法载入三维城区','error','启动提示');body.append(el('p','dialog-text','请通过项目里的 start.bat 启动，并在已开启图形加速的 Chrome 或 Edge 浏览器中打开。'),el('p','muted',e.message),button('进入实景认路',()=>realStreets('kv-1188115489'),'primary'),button('重新载入',()=>location.reload(),'primary'));});

@@ -14,4 +14,6 @@
 .sv-info{justify-content:space-between}.sv-info strong{font-size:17px}.sv-info span,.sv-caption,.sv-credits{color:#c4d4ce}.sv-navigation{display:grid;grid-template-columns:minmax(115px,auto) 1fr minmax(115px,auto)}.sv-navigation .sv-button{font-size:13px;font-weight:600}.sv-progress{accent-color:#d6ee87;width:100%;min-width:0}.sv-caption{margin:0;font-size:14px}.sv-credits{font-size:12px}.sv-credits a{color:inherit}.sv-error{padding:24px;color:#eff3e7}
 .sv-waypoint .sv-button{white-space:nowrap;border:2px solid #e1f5a5;border-radius:20px;background:#142b32e8;padding:4px 12px;color:#f4ffe4;font:600 13px/1.5 "Microsoft YaHei",sans-serif;box-shadow:0 1px 5px #091b23a8}
 .sv-waypoint .sv-button::before{content:'⌃';display:inline-block;margin-right:5px;color:#ddf98b;font-size:17px;vertical-align:middle}
+.sv-root .sv-navigation[hidden]{display:none}.sv-toolbar{flex-wrap:wrap}.sv-toolbar .sv-cues{min-width:0;max-width:13em;margin-right:0}.sv-info{flex-wrap:wrap}.sv-info span{text-align:right}
+.sv-progress{margin-inline:0}
 @media(max-width:620px){.sv-stage{height:clamp(230px,43vh,460px)}.sv-navigation{grid-template-columns:1fr 1fr;gap:5px}.sv-progress{grid-area:2/1/3/3}.sv-toolbar{gap:5px}.sv-select{min-width:0;max-width:66%}.sv-info strong{font-size:15px}.sv-credits{font-size:11px}}

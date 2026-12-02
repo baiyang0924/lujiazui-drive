@@ -1,24 +1,21 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch,polygon,box,inside} from './geometry.js';
 import {addLandmarks,hasDetailedBuilding} from './landmarks.js';
+import {loadMedianGardens,buildMedianGardens} from './median-gardens.js';
 import {makeStreets,plantTrees,SignAtlas} from './streets.js';
 import {loadStreetDetails} from './district-data.js';
 import {buildRiver} from './river.js';
+import {loadGradeRoads,buildGradeRoads,applyGradeOpenings} from './grade-roads.js';
+import {loadRoadSurface,buildRoadSurface} from './road-surface.js';
 import {buildSkywalk} from './skywalk.js';
 import {addFixtures} from './fixtures.js';
-import {addSky,facadeTexture,streetMaterial,glassMaterial,shopfrontTexture,rng} from './surfaces.js';
+import {addConvention} from './convention.js';
+import {addDongchangFronts} from './dongchang-fronts.js';
+import {addPhotoFronts} from './photo-fronts.js';
+import {districtFacades,setTowerHeights} from './facade-library.js';
+import {addSky,streetMaterial,glassMaterial,shopfrontTexture} from './surfaces.js';
 
-const towerColors=['#a5bac0','#b7c6c3','#97b4c1','#adc0c4','#c0c5ba','#91a7b0','#b5b4a8'];
-const houseColors=['#d7cbbb','#d7cbb0','#ced0c3','#d7d5ca','#c2c7bb','#c8baaa'];
 const shopCategories=new Set(['food','shop','bank','mall','cinema']);
-
-function exterior(batch,ring,h,color,base=0){
-  for(let i=0;i<ring.length;i++){
-    const [x,z]=ring[i], [xx,zz]=ring[(i+1)%ring.length],w=Math.hypot(xx-x,zz-z);
-    if(w<.02)continue;
-    batch.quad([x,base,z],[xx,base,zz],[xx,h,zz],[x,h,z],color,w/24,(h-base)/25,base/25);
-  }
-}
 
 function nearRoad(center,segments){
   let best=Infinity,point=center;
@@ -69,22 +66,17 @@ function placePhoto(scene,url,side,maxHeight,shift=0,maxWidth=side.w,shop=false)
   },undefined,()=>{});
 }
 
-function buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs) {
-  const occupants=new Map(),random=rng(1411);
+function buildings(scene,world,solid,walls,shopWindows,segments,signs,photographed) {
+  const occupants=new Map();
   for(const poi of world.pois){
     if(!poi.buildingId||!poi.name)continue;
     if(!occupants.has(poi.buildingId))occupants.set(poi.buildingId,[]);
     occupants.get(poi.buildingId).push(poi);
   }
   for(const b of world.buildings){
-    if(!b.footprint?.length||hasDetailedBuilding(b.id))continue;
+    if(!b.footprint?.length||hasDetailedBuilding(b.id)||b.id==='w40778072')continue;
     const h=b.height,sites=occupants.get(b.id)||[];
-    const smooth=h>75||b.type==='office'||b.type==='commercial';
-    const cladding=smooth?glass:masonry, palette=smooth?towerColors:houseColors;
-    const c=palette[Math.floor(random()*palette.length)];
-    exterior(cladding,b.footprint,h,c);
-    for(const hole of b.holes??[]) exterior(cladding,hole,h,c);
-    polygon(solid,b.footprint,b.holes,h,smooth?'#adb5b1':'#bcb5a6');
+    walls.wrap(b);
     // 屋顶封边和通风设备在俯瞰时提供尺度。只在设备四角均落入屋面时摆放。
     const [cx,cz]=b.position??b.footprint[0];
     if(h>=8&&[[-4,-4],[4,-4],[-4,4],[4,4]].every(([a,d])=>
@@ -101,8 +93,8 @@ function buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs) {
     if(!b.name&&!sites.length)continue;
     const side=frontage(b,segments);if(!side)continue;
     const title=b.name||sites.find(p=>['office','mall','hotel','school','hospital','museum'].includes(p.category))?.name;
-    if(title)putSign(signs,title,'building',side,Math.min(h-2.1,7.4),side.w*.9,2.1);
-    if(title&&h>90)putSign(signs,title,'building',side,h-8,side.w*.88,3.5);
+    if(title&&!photographed.has(b.id))putSign(signs,title,'building',side,Math.min(h-2.1,7.4),side.w*.9,2.1);
+    if(title&&!photographed.has(b.id)&&h>90)putSign(signs,title,'building',side,h-8,side.w*.88,3.5);
     const facadePhoto=world.userPhotos?.[title];
     if(facadePhoto)placePhoto(scene,facadePhoto,side,Math.max(2,h-1));
     const shops=sites.filter(p=>shopCategories.has(p.category)&&p.name!==title&&world.userPhotos?.[p.name]).slice(0,Math.min(4,Math.floor(side.w/6)));
@@ -120,32 +112,38 @@ function buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs) {
   for(const part of world.buildingParts??[]){
     const base=part.minHeight??0;
     if(!part.footprint?.length||part.height<=base||hasDetailedBuilding(part.id))continue;
-    const color=towerColors[Math.floor(random()*towerColors.length)];
-    exterior(glass,part.footprint,part.height,color,base);
-    for(const hole of part.holes??[])exterior(glass,hole,part.height,color,base);
-    polygon(solid,part.footprint,part.holes,part.height,'#acb7b5');
+    walls.wrap(part,base);
   }
 }
 
 export async function buildCity(scene,world) {
-  await Promise.all([loadStreetDetails(world),addSky(scene)]);
-  const solid=new GeometryBatch(),glass=new GeometryBatch(),masonry=new GeometryBatch();
+  const [walls]=await Promise.all([districtFacades(world,scene),loadStreetDetails(world),loadGradeRoads(world),loadRoadSurface(world),loadMedianGardens(world),addSky(scene)]);
+  setTowerHeights(world);
+  const solid=new GeometryBatch(),glass=new GeometryBatch();
   const terrain=new GeometryBatch(),boards=new GeometryBatch(),shopWindows=new GeometryBatch();
   const signs=new SignAtlas(boards);
   const [river]=await Promise.all([buildRiver(scene,world),addLandmarks(world,solid,glass,scene)]);
   for(const p of world.parks)polygon(terrain,p.footprint,p.holes,.02,'#9aad86');
+  addConvention(scene,world);
+  buildRoadSurface(scene,world);
+  buildMedianGardens(scene,world);
   buildSkywalk(scene,world);
-  const {trees,segments}=makeStreets(world,terrain,solid,signs);
-  buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs);
+  buildGradeRoads(scene,world);
+  const {trees,segments}=makeStreets(world,solid,signs);
+  const photographedGroups=await Promise.all([addPhotoFronts(scene,world),addDongchangFronts(scene,world)]);
+  world.photoFronts=photographedGroups.flatMap(group=>group.children.filter(mesh=>mesh.userData.building));
+  const photographed=new Set(world.photoFronts.map(mesh=>mesh.userData.building));
+  buildings(scene,world,solid,walls,shopWindows,segments,signs,photographed);
+  await walls.finish();
   addFixtures(world,terrain,solid,signs,segments);
   const opt={vertexColors:true,side:THREE.DoubleSide};
   terrain.finish(scene,streetMaterial(opt),'道路与绿地');
   solid.finish(scene,new THREE.MeshLambertMaterial(opt),'城市构件与地标');
   glass.finish(scene,glassMaterial(opt),'玻璃幕墙');
-  masonry.finish(scene,new THREE.MeshLambertMaterial({...opt,map:facadeTexture(true)}),'普通建筑外墙');
   boards.finish(scene,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:signs.texture()}),'建筑店铺与路名牌');
   shopWindows.finish(scene,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:shopfrontTexture()}),'临街橱窗');
 
+  applyGradeOpenings(scene,world);
   plantTrees(scene,trees);
   // 静态城区只需绘制一次太阳阴影，桥梁、台阶和附近建筑的遮挡直接来自三维几何。
   scene.traverse(mesh=>{

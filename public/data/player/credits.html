@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>街头人物 · 模型与动作署名</title>
+<style>
+  :root{color-scheme:dark;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;background:#142621;color:#e9f0e9}
+  body{max-width:44rem;margin:auto;padding:clamp(1.25rem,5vw,4rem)}
+  h1{line-height:1.3}h2{font-size:1.15rem;margin:2rem 0 .3rem}p{margin:.6rem 0}
+  a{color:#a9ded1;text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+<main>
+  <h1>街头人物的模型与动作</h1>
+  <h2>微软 Rocketbox 人物库</h2>
+  <p>步行角色采用 Female Adult 03 的原装上衣、长裤、皮肤和头发。人物、贴图及站立、走路、跑步的动作捕捉数据来自 Microsoft Rocketbox Avatar Library，版权归 Microsoft（2020），按 MIT 许可发布。</p>
+  <p><a href="https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Female_Adult_03">原始人物与贴图</a> · <a href="https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations">原始动作库</a> · <a href="LICENSE-microsoft.txt">微软 MIT 许可全文</a></p>
+  <h2>Avatar Studio 转换</h2>
+  <p>Rohit Biradar 将原始素材转成可在浏览器显示的 Mei Casual 模型，包含材质、骨骼以及站立和行走动作。转换项目版权归 Rohit Biradar（2026），按 MIT 许可发布。</p>
+  <p><a href="https://github.com/memoriesrohit/avatar-studio/blob/2fd9ec82fbe1613d40ae38aadcca3f410725f740/models/mei_casual.glb">Mei Casual 模型</a> · <a href="https://github.com/memoriesrohit/avatar-studio/blob/2fd9ec82fbe1613d40ae38aadcca3f410725f740/THIRD_PARTY_NOTICES.md">转换项目的来源说明</a> · <a href="LICENSE-avatar-studio.txt">转换项目 MIT 许可全文</a></p>
+  <h2>游戏内版本</h2>
+  <p>项目保留原装服装和七张 2048 像素贴图，移除额外换装，使用 80 根骨骼驱动 9,208 个三角面。奔跑使用微软的 f_run_neutral_01 动作，跳跃姿态由本项目制作。游戏按碰撞检测结果控制移动距离，并把原地播放的步态与位移同步。</p>
+  <p><a href="https://github.com/microsoft/Microsoft-Rocketbox/blob/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_xy/f_run_neutral_01.max.fbx">奔跑动作源文件</a></p>
+</main>
+</html>

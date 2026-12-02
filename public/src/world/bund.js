@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.js';
+import {facadeImage} from './facade-library.js';
 import {GeometryBatch,box,beam,ring,skin,drum,polygon} from './geometry.js';
 
 const stone=['#bfae95','#d9cdb8','#d0bd9e','#c7bca6','#dbc9aa','#b9ac9e'];
@@ -14,29 +15,6 @@ function facadeSkin(batch,ring,y0,y1,color){
     const [x,z]=ring[i],[xx,zz]=ring[(i+1)%ring.length],w=Math.hypot(x-xx,z-zz);
     batch.quad([x,y0,z],[xx,y0,zz],[xx,y1,zz],[x,y1,z],color,w/27,(y1-y0)/16);
   }
-}
-function facadePattern(heritage){
-  const c=document.createElement('canvas');c.width=648;c.height=384;
-  const g=c.getContext('2d');g.fillStyle=heritage?'#d5c6ae':'#acb5b3';g.fillRect(0,0,648,384);
-  for(let row=0;row<4;row++){
-    const base=row*96;
-    for(let col=0;col<9;col++){
-      const x=col*72;
-      if(heritage){
-        g.fillStyle='#b5a690';g.fillRect(x+9,base+13,52,68);g.fillStyle='#e0d4bd';g.fillRect(x+11,base+14,48,64);
-        g.fillStyle='#888c88';g.fillRect(x+15,base+19,39,56);
-        g.fillStyle='#4c5655';g.fillRect(x+18,base+21,33,49);
-        g.fillStyle='#9a9c8c';g.fillRect(x+33,base+21,2.6,50);g.fillRect(x+17,base+35,35,3);
-        g.fillStyle='#e9dec6';g.fillRect(x+7,base+77,55,4);g.fillRect(x+8,base+10,54,4);
-      }else{
-        const brightness=(col*5+row*3)%17;
-        g.fillStyle='rgb('+(129+brightness)+','+(152+brightness)+','+(162+brightness)+')';g.fillRect(x+2,base+2,68,78);
-        g.fillStyle='#abb5ae';g.fillRect(x+1,base+83,70,7);g.fillStyle='#7e9298';g.fillRect(x+1,base+92,71,2);
-      }
-    }
-    if(heritage){g.fillStyle='#b4aa98';g.fillRect(0,base+86,648,3);g.fillStyle='#e9decc';g.fillRect(0,base+88,648,4);}
-  }
-  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;return tex;
 }
 function putPhoto(scene,name,points,bottom,top){
   const b=new GeometryBatch(),[a,c]=points;
@@ -112,7 +90,8 @@ export function buildBund(scene,data){
     const {solid,historical,modern,parent}=groups[index];
     const heritage=x< -1120&&x> -1450&&z>-530&&z<720&&b.height<90;
     const uniqueHeights={r2380996:27,w178407318:37.2,r2376366:39,w10726438:176};
-    const height=uniqueHeights[b.id]??b.height;
+    // 陈毅广场的观景步道在防汛墙顶，公开调查记录相连的大阶梯高差为 3.5 米。
+    const height=b.id==='w160033736'?3.5:uniqueHeights[b.id]??b.height;
     const palette=heritage?stone:b.height>45?glass:concrete;
     const color=palette[Math.abs(Math.round(x+z))%palette.length],batch=heritage?historical:modern;
     facadeSkin(batch,b.footprint,base,height,color);for(const hole of b.holes)facadeSkin(batch,hole,base,height,color);
@@ -121,8 +100,8 @@ export function buildBund(scene,data){
   }
   bridgeAndMemorial(groups[0].solid,data.marks);
   const options={side:T.DoubleSide,vertexColors:true};
-  const stoneMat=new T.MeshLambertMaterial({...options,map:facadePattern(true)});
-  const glassMat=new T.MeshLambertMaterial({...options,map:facadePattern(false)});
+  const stoneMat=new T.MeshLambertMaterial({...options,map:facadeImage('masonry-grid')});
+  const glassMat=new T.MeshLambertMaterial({...options,map:facadeImage('ribbon-silver')});
   for(const {parent,solid,historical,modern} of groups){
     solid.finish(parent,new T.MeshLambertMaterial(options),'外滩地标、塔冠和屋顶');
     historical.finish(parent,stoneMat,'外滩历史建筑街廓');

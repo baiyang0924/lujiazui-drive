@@ -1,4 +1,5 @@
 import {GeometryBatch, beam} from './geometry.js';
+import {bridgeFloorMaterial,centuryFasciaMaterial} from './road-surface.js';
 import * as THREE from '../../vendor/three.module.js';
 
 export function walkSegments(walkways=[]){
@@ -32,14 +33,15 @@ export function walkSurface(segments,x,z,previous=0){
         z<Math.min(s.a[1],s.b[1])-radius||z>Math.max(s.a[1],s.b[1])+radius)continue;
     const u=Math.max(0,Math.min(s.len,(x-s.a[0])*s.dx+(z-s.a[1])*s.dz));
     const d=Math.hypot(s.a[0]+u*s.dx-x,s.a[1]+u*s.dz-z);
-    const y=s.a[2]+(s.b[2]-s.a[2])*u/s.len;
+    const interpolated=s.a[2]+(s.b[2]-s.a[2])*u/s.len;
+    const y=interpolated<1e-7?0:interpolated;
     if(d<=radius && Math.abs(previous-y)<.32 && d<best){height=y;best=d;}
   }
   return height;
 }
 
 export function buildSkywalk(scene,world){
-  const solid=new GeometryBatch(),metal=new GeometryBatch(),segments=walkSegments(world.walkways);
+  const solid=new GeometryBatch(),metal=new GeometryBatch(),glazing=new GeometryBatch(),fascia=new GeometryBatch(),ringDeck=new GeometryBatch(),otherDeck=new GeometryBatch(),segments=walkSegments(world.walkways);
   const junctions=world.walkways.flatMap(w=>w.kind==='ring'?[]:[w.points[0],w.points.at(-1)]).filter(p=>p[2]>6);
   const supportSites=[];
   for(const s of segments){
@@ -57,13 +59,37 @@ export function buildSkywalk(scene,world){
         const oldY=topC[1];topC[1]=topD[1]=topA[1];
         solid.quad(topD,topC,[topC[0],oldY,topC[2]],[topD[0],oldY,topD[2]],'#9a9c99');
       }
-      solid.quad(topA,topB,topC,topD,steps?'#b4b4ae':(i%2?'#bba48a':'#c2ac92'));
+      if(steps)solid.quad(topA,topB,topC,topD,'#b4b4ae');
+      else{
+        const deck=way.kind==='ring'?ringDeck:otherDeck;
+        const shift=(s.along+l)/1.01,span=(r-l)/1.01;
+        deck.vertex(topA,'#ffffff',0,shift);deck.vertex(topB,'#ffffff',2*w/1.01,shift);deck.vertex(topC,'#ffffff',2*w/1.01,shift+span);
+        deck.vertex(topA,'#ffffff',0,shift);deck.vertex(topC,'#ffffff',2*w/1.01,shift+span);deck.vertex(topD,'#ffffff',0,shift+span);
+      }
       for(const side of [-1,1]){
         const edge=side*w,inner=side*(w-.64);
         solid.quad(point(l,edge),point(r,edge),point(r,edge,-.28),point(l,edge,-.28),'#e5e3d9');
         solid.quad(point(l,edge,-.28),point(r,edge,-.28),point(r,inner,-deep),point(l,inner,-deep),'#aeb9bd');
       }
       solid.quad(point(l,-w+.64,-deep),point(l,w-.64,-deep),point(r,w-.64,-deep),point(r,-w+.64,-deep),'#b6c3c7');
+    }
+    if(way.canopy){
+      for(const side of [-1,1]){
+        const edge=side*(w+.02),u=s.along/6,v=(s.along+len)/6;
+        const A=point(0,edge,-.35),B=point(len,edge,-.35),C=point(len,edge,1.14),D=point(0,edge,1.14);
+        for(const [p,x,y] of [[A,u,0],[B,v,0],[C,v,1],[A,u,0],[C,v,1],[D,u,1]])fascia.vertex(p,'#ffffff',x,y);
+      }
+      const bays=Math.max(1,Math.round(len/5.2));
+      for(let i=0;i<bays;i++){
+        const l=i*len/bays,r=(i+1)*len/bays;
+        for(const side of [-1,1]){
+          const edge=side*(w-.13),inner=side*.16;
+          glazing.quad(point(l,edge,2.98),point(l,inner,3.58),point(r,inner,3.58),point(r,edge,2.98),'#bccfc8');
+          beam(metal,point(l,edge),point(l,edge,3.0),.052,'#9ba9a8',6);
+          beam(metal,point(l,edge,2.98),point(l,inner,3.58),.055,'#839696',6);
+          beam(metal,point(l,edge,2.98),point(r,edge,2.98),.055,'#97a5a1',6);
+        }
+      }
     }
     const railBays=Math.max(1,Math.round(len/2.15));
     for(let i=0;i<railBays;i++){
@@ -77,6 +103,7 @@ export function buildSkywalk(scene,world){
     }
     if(!steps){
       for(let u=(27-s.along%27)%27;u<len;u+=27){
+        if(a[2]<3.5)continue;
         const p=point(u,0),foot=[p[0],.15,p[2]];
         if(supportSites.some(q=>Math.hypot(q[0]-p[0],q[2]-p[2])<6))continue;
         supportSites.push(p);beam(solid,foot,point(u,0,-2.6),.72,'#c4c4bd',16,.8);
@@ -84,6 +111,10 @@ export function buildSkywalk(scene,world){
       }
     }
   }
+  fascia.finish(scene,centuryFasciaMaterial(),'世纪大道 · 连廊护壁实拍');
+  glazing.finish(scene,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.36,roughness:.24,metalness:.16,depthWrite:false}),'世纪大道 · 连廊玻璃雨棚');
+  otherDeck.finish(scene,bridgeFloorMaterial(false),'人行桥 · 石面铺装');
+  ringDeck.finish(scene,bridgeFloorMaterial(),'明珠环 · 桥面实拍铺装');
   const concrete=solid.finish(scene,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.73}),'明珠环桥面、楼梯与箱梁');
   const rails=metal.finish(scene,new THREE.MeshStandardMaterial({vertexColors:true,metalness:.48,roughness:.32}),'明珠环两侧栏杆');
   for(const m of [concrete,rails])if(m){m.receiveShadow=true;m.castShadow=true;}

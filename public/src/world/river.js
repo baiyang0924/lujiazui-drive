@@ -1,28 +1,12 @@
 import * as T from '../../vendor/three.module.js';
-import {Water} from '../../vendor/three-Water.js';
+import {createRiverWater} from './river-water.js';
+import {createFerry} from './river-ferry.js';
 import {GeometryBatch,box,beam,polygon,inside} from './geometry.js';
 import {buildBund} from './bund.js';
 import {makePhotoBank} from './bund-photo.js';
 
 const level=-2.4;
 const bothSides={side:T.DoubleSide,vertexColors:true};
-function normalMap(){
-  // 周期波群可平铺而无接缝。高频毛细波与低频风浪在上游 Water 的四个采样尺度中叠加。
-  const n=256,buffer=new Uint8Array(n*n*4);let s=314159;
-  function rand(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;}
-  const waves=Array.from({length:28},(_,i)=>{
-    const k=Math.ceil(2+i*.37),angle=-.64+(rand()-.5)*2;
-    return {a:Math.round(Math.cos(angle)*k),b:Math.round(Math.sin(angle)*k),p:rand()*Math.PI*2,v:.10+rand()*.12};
-  });
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    let dx=0,dy=0;for(const q of waves){const slope=Math.cos((q.a*x+q.b*y)*Math.PI*2/n+q.p)*q.v;
-      const mag=Math.hypot(q.a,q.b)||1;dx+=q.a*slope/mag;dy+=q.b*slope/mag;}
-    const h=Math.hypot(dx,dy,1),i=(y*n+x)*4;
-    buffer[i]=Math.round(127.5*(1+dx/h));buffer[i+1]=Math.round(127.5*(1+dy/h));buffer[i+2]=Math.round(127.5*(1+1/h));buffer[i+3]=255;
-  }
-  const tex=new T.DataTexture(buffer,n,n);tex.wrapS=tex.wrapT=T.RepeatWrapping;
-  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.anisotropy=8;tex.needsUpdate=true;return tex;
-}
 function waterGeometry(groups){
   const positions=[];
   for(const [shell,...holes] of groups){
@@ -49,6 +33,7 @@ function shoreGround(scene,data){
 }
 function quay(scene,data){
   const bank=new GeometryBatch(),rails=new GeometryBatch(),deck=new GeometryBatch(),furniture=new GeometryBatch();
+  const dockFaces=new GeometryBatch(),awning=new GeometryBatch();
   const surface=new T.TextureLoader().load(new URL('../../vendor/textures/ground-surfaces.jpg',import.meta.url).href);
   surface.wrapS=surface.wrapT=T.RepeatWrapping;surface.anisotropy=8;
   let lengthSoFar=0;
@@ -59,7 +44,9 @@ function quay(scene,data){
     const nx=leftIntoWater?uz:-uz,nz=leftIntoWater?-ux:ux;
     const point=(t,v,h)=>[p[0]+ux*t+nx*v,h,p[1]+uz*t+nz*v];
     bank.quad(point(0,0,-3.5),point(length,0,-3.5),point(length,0,.18),point(0,0,.18),'#797a6c',length/4,1);
-    bank.quad(point(0,-.04,level),point(length,-.04,level),point(length,-.04,level+.51),point(0,-.04,level+.51),'#666b58');
+    const wetHeight=t=>level+.36+.085*Math.sin((p[0]+ux*t)*.21+(p[1]+uz*t)*.19);
+    bank.quad(point(0,-.04,level-.10),point(length,-.04,level-.10),point(length,-.04,wetHeight(length)),point(0,-.04,wetHeight(0)),'#515a4b');
+    bank.quad(point(0,-.045,wetHeight(0)),point(length,-.045,wetHeight(length)),point(length,-.045,wetHeight(length)+.36),point(0,-.045,wetHeight(0)+.36),'#696b58');
     // 人行铺装与护栏集中在滨江公共岸段，码头区保留其实际栈桥和开放装卸口。
     const visitorBank=mid[0]>-740&&mid[0]<-530&&mid[1]>-460&&mid[1]<400;
     const bundSide=mid[0]<-830&&mid[0]>-1370&&mid[1]>-412&&mid[1]<840;
@@ -86,9 +73,36 @@ function quay(scene,data){
     }
   }
   for(const pier of data.piers){const ring=pier.points;if(ring.length>3&&ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1]){
-      polygon(bank,ring,[],-.15,'#a1a197');for(let i=1;i<ring.length;i++){const a=ring[i-1],b=ring[i];bank.quad([a[0],level,a[1]],[b[0],level,b[1]],[b[0],-.15,b[1]],[a[0],-.15,a[1]],'#858a7f');}
+      const pontoon=pier.id==='165246084'||pier.id==='160033700';
+      const floor=pontoon?level+1.15:-.15;
+      polygon(bank,ring,[],floor,pontoon?'#858379':'#a1a197');
+      for(let i=1;i<ring.length;i++){
+        const a=ring[i-1],b=ring[i],span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        (pontoon?dockFaces:bank).quad([a[0],level-.12,a[1]],[b[0],level-.12,b[1]],[b[0],floor,b[1]],[a[0],floor,a[1]],pontoon?'#ffffff':'#858a7f',span/5.1,1);
+      }
     }else for(let i=1;i<ring.length;i++){const a=ring[i-1],b=ring[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);bank.origin((a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(dx,dz));box(bank,0,-.6,0,2.4,.5,len,'#a2a398');bank.origin(0,0);}
   }
+  // Dongchang Road floating berth and its two mapped landside boarding gangways.
+  // The curved blue cover reproduces the shape in WQL's 2017 terminal photograph.
+  for(const [id,outer,inner,covered] of [['165246081',[64.87,942.48],[74.3,932.0],true],['165246085',[86.24,963.17],[96.12,953.22],false]]){
+    if(!data.piers.some(p=>p.id===id))continue;
+    const dx=inner[0]-outer[0],dz=inner[1]-outer[1],length=Math.hypot(dx,dz),nx=dz/length,nz=-dx/length;
+    const point=(t,side,h=0)=>[outer[0]+dx*t+nx*side,level+1.16+(1.16)*t+h,outer[1]+dz*t+nz*side];
+    bank.quad(point(0,-2),point(0,2),point(1,2),point(1,-2),'#7d8179');
+    for(const side of [-2,2]){
+      for(const h of [.49,.96])beam(rails,point(0,side,h),point(1,side,h),.045,'#a9aba0',6);
+      for(let i=0;i<=5;i++)beam(rails,point(i/5,side),point(i/5,side,covered?2.45:.96),.05,'#a3a79b',6);
+    }
+    if(covered)for(let i=0;i<16;i++){
+      const a=Math.PI*i/16,b=Math.PI*(i+1)/16;
+      const edge=(t,r)=>point(t,2.15*Math.cos(r),2.42+.77*Math.sin(r));
+      awning.quad(edge(0,a),edge(0,b),edge(1,b),edge(1,a),'#486c8e');
+    }
+  }
+  const fenders=new T.TextureLoader().load(new URL('../../data/river-water/pontoon-fenders.webp',import.meta.url).href);
+  fenders.colorSpace=T.SRGBColorSpace;fenders.wrapS=T.RepeatWrapping;fenders.anisotropy=8;
+  dockFaces.finish(scene,new T.MeshLambertMaterial({map:fenders,side:T.DoubleSide}),'轮渡趸船水线与实拍系泊护舷');
+  awning.finish(scene,new T.MeshPhongMaterial({...bothSides,shininess:18}),'东昌路渡口登船雨棚');
   bank.finish(scene,new T.MeshLambertMaterial(bothSides),'实测江岸、防汛墙与码头');
   rails.finish(scene,new T.MeshPhongMaterial({...bothSides,shininess:35}),'滨江栏杆');
   furniture.finish(scene,new T.MeshLambertMaterial(bothSides),'滨江步道设施');
@@ -99,49 +113,28 @@ function quay(scene,data){
   };
   deck.finish(scene,paving,'临江步道铺装');
 }
-function ferry(scene,path,index){
-  const group=new T.Group(),body=new GeometryBatch();group.name='沿映射航线往返的示意渡船';
-  const shape=[[-3.3,-15],[3.3,-15],[4.5,-10],[4.5,9],[3.7,13],[1,16.1],[-1,16.1],[-3.7,13],[-4.5,9],[-4.5,-10]];
-  for(let i=0;i<shape.length;i++){
-    const p=shape[i],q=shape[(i+1)%shape.length];
-    body.quad([p[0]*.84,-.55,p[1]*.96],[q[0]*.84,-.55,q[1]*.96],[q[0],1.08,q[1]],[p[0],1.08,p[1]],'#374b55');
-    body.quad([p[0],1.08,p[1]],[q[0],1.08,q[1]],[q[0],1.50,q[1]],[p[0],1.50,p[1]],'#d4c6a4');
-  }
-  polygon(body,shape,[],1.5,'#bbc0b3');
-  for(const [y,d,w,h] of [[1.5,22,7.4,2.6],[4.1,15,6.1,2.1]]){
-    box(body,0,y,-1,w,h,d,'#dedfd5');box(body,0,y+h,-1,w+.54,.16,d+.48,'#748c89');
-    for(let i=-Math.floor(d/3);i<=Math.floor(d/3);i++){
-      const z=i*1.34-1;if(Math.abs(z+1)>d*.5-1)continue;
-      for(const side of [-1,1])box(body,side*(w/2+.012),y+.73,z,.033,1.14,1.05,'#4c646a');
-    }
-    box(body,0,y+.82,d/2-.98,w*.82,.93,.05,'#526b73');
-  }
-  beam(body,[0,6.2,1],[0,8.6,1],.105,'#8c938b');box(body,0,6.35,-4,1.6,.58,1.9,'#91a9a9');
-  body.finish(group,new T.MeshPhongMaterial({...bothSides,shininess:20}),'渡船船体与双层客舱');
-  // 尾流采用透明渐消纹理，只在船后逐渐向两侧散开。
-  const cv=document.createElement('canvas');cv.width=256;cv.height=256;const c=cv.getContext('2d');
-  for(let i=0;i<2600;i++){const n=(Math.sin(i*34.73+1)*22819)%1,t=Math.abs((i*.618034)%1),branch=i%2?1:-1;const x=128+branch*(15+83*t)+n*(5+14*t);c.fillStyle='rgba(221,229,216,'+((1-t)*.36)+')';c.fillRect(x,t*256,2+4*t,1.4);}
-  const map=new T.CanvasTexture(cv),foam=new T.Mesh(new T.PlaneGeometry(24,47),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide}));
-  foam.rotation.x=-Math.PI/2;foam.position.set(0,.05,-35);group.add(foam);scene.add(group);
+function ferry(scene,path,index,knots){
+  const group=createFerry();
+  scene.add(group);
   const curve=new T.CurvePath();for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];curve.add(new T.LineCurve3(new T.Vector3(a[0],0,a[1]),new T.Vector3(b[0],0,b[1])));}
   const len=curve.getLength();let traveled=len*(index?.52:.37);
   return dt=>{traveled=(traveled+dt*3.7)%(2*len);const reverse=traveled>len,t=reverse?2-traveled/len:traveled/len;
     // 避开岸边的泊位端点和陆上登船线，船只在水上航段展示。
     const u=.075+t*.85,p=curve.getPointAt(u),dir=curve.getTangentAt(u);
-    group.position.set(p.x,level+.10,p.z);group.rotation.y=Math.atan2(dir.x,dir.z)+(reverse?Math.PI:0);};
+    group.position.set(p.x,level+.10,p.z);group.rotation.y=Math.atan2(dir.x,dir.z)+(reverse?Math.PI:0);
+    for(let i=0;i<5;i++){
+      const past=T.MathUtils.clamp(u+(reverse?1:-1)*(14.3+i*24)/len,.075,.925);
+      const sample=curve.getPointAt(past);knots[index*5+i].set(sample.x,sample.z);
+    }
+  };
 }
 export async function buildRiver(scene,world){
   const response=await fetch(new URL('../../data/riverfront.json',import.meta.url));if(!response.ok)throw Error('黄浦江沿岸数据未能加载');
   const data=await response.json();shoreGround(scene,data);buildBund(scene,data);quay(scene,data);
-  const water=new Water(waterGeometry(data.river),{textureWidth:1024,textureHeight:1024,waterNormals:normalMap(),
-    sunDirection:new T.Vector3(-.58,.70,-.41).normalize(),sunColor:0xffefd3,waterColor:0x839187,distortionScale:1.05,fog:true});
-  water.name='黄浦江实时倒影';water.rotation.x=-Math.PI/2;water.position.y=level;
-  water.material.uniforms.size.value=9;
-  // 河水悬沙导致水体散射。低角度仍保留浦西楼体和天空的真实反射。
-  water.material.fragmentShader=water.material.fragmentShader.replace('vec3 outgoingLight = albedo;',
-    'float waveTint=clamp(dot(surfaceNormal,normalize(vec3(-.26,.70,-.48))),0.,1.);vec3 body=waterColor*(.58+.35*waveTint);vec3 outgoingLight=mix(body,albedo,.52)+vec3(.007,.006,.002);');
-  scene.add(water);
-  const boats=data.ferries.slice(0,2).map((p,i)=>ferry(scene,p.points,i));boats.forEach(step=>step(0));
+  const {water,knots}=await createRiverWater(waterGeometry(data.river));
+  water.position.y=level;scene.add(water);
+  const boats=data.ferries.slice(0,2).map((p,i)=>ferry(scene,p.points,i,knots));
+  boats.forEach(step=>step(0));
   const photoBank=makePhotoBank(scene);
-  return {update(dt,camera){water.material.uniforms.time.value+=dt*.27;for(const step of boats)step(dt);if(camera)photoBank(camera);}};
+  return {update(dt,camera){water.material.uniforms.time.value+=dt;for(const step of boats)step(dt);if(camera)photoBank(camera);}};
 }

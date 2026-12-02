@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上海建筑地图 · 数据与许可</title>
+<style>:root{color-scheme:light}body{background:#f3f4eb;color:#263b31;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;max-width:780px;margin:auto;padding:28px 22px 60px}h1{line-height:1.35}h2{font-size:21px;margin:32px 0 8px}p{margin:7px 0}a{color:#1d5e48}table{border-collapse:collapse;width:100%}td,th{text-align:left;border-bottom:1px solid #cbd3c8;padding:5px}th:last-child,td:last-child{text-align:right}small{color:#5e6d62}img{max-width:100%;height:auto;border:1px solid #bdc6b9}</style>
+<main><a href="index.html">← 返回上海建筑地图</a><h1>上海建筑地图的数据与许可</h1>
+<p>页面、地图引擎、建筑、道路、水系和外墙样本均随项目提供。运行项目的本地服务后即可断开互联网，从“定位到行政区”选择上海 16 个区，点楼栋查看高度依据、轮廓来源和编号。</p>
+<h2>楼栋覆盖</h2>
+<p>市界内计得 1,794,370 个不同的建筑编号。统计使用最细一档的轮廓，以每个瓦片内建筑片段的内部代表点检查市界，再按 Overture GERS 去重。建筑分体另行绘制，不重复计入总数。资料中的建筑可能存在遗漏、误检或竣工年份差异。</p>
+<table><thead><tr><th>楼高依据</th><th>建筑数</th></tr></thead><tbody><tr><td>上游已有正高度字段</td><td>1,064</td></tr><tr><td>楼层数 × 3.1 米估算</td><td>7,694</td></tr><tr><td>2020 年遥感估高</td><td>350,823</td></tr><tr><td>缺少可靠高度，以 3.2 米示意占地</td><td>1,434,789</td></tr></tbody></table>
+<p>楼层法采用统一平均层高。遥感法将 CNBH-10 m 投影到瓦片，对楼顶轮廓内的有效像元排序后取中位值，偶数个像元取中间靠上的一项。跨瓦片的同一楼栋共用有效像元最多的那次估计。仅在至少有 3 个有效像元、有效覆盖至少 65% 时采用，舍弃小于 3 米和高于 650 米的值。窄楼、遮挡、相连屋顶、2020 年以后建成的楼房均可能出现偏差。详情中的“上游记录”可包含原作者估计值。低缩放级别采用上游简化数据，遥感估高在街区一级展示。</p>
+<p><a href="data/coverage.json">去重统计</a> · <a href="data/index.json">本地矢量分包清单</a></p>
+<h2>附近街面实拍</h2>
+<p>点选楼栋会在本机 306 个机位内匹配。方位和距离从屋顶轮廓内部参考点或已校准地标中心，量至摄影机位置。拍摄点附近可能有其他建筑遮挡。每张图片分别显示拍摄日期、摄影署名和许可。原生球图可以旋转，定向图保留原始画幅。</p>
+<p>在线查询由用户触发。KartaView 公开 API 搜索 500 米内可用的街道图像，按机位坐标重算并显示距离；开放影像由 KartaView 和贡献者通过 CC BY-SA 4.0 提供。百度地图标点按 WGS84 调起官方页面；已配置浏览器密钥并开通全景权限时，可通过百度官方服务查看覆盖范围内的在线全景。</p>
+<p><a href="../data/streetview/index.json">本地实拍清单与逐张署名</a> · <a href="https://kartaview.org/doc/photos">KartaView 查询文档</a> · <a href="https://kartaview.org/terms">KartaView 影像许可</a> · <a href="https://lbs.baidu.com/docs/webapi?title=mapadjustment%2Furi%2Fweb">百度标点接口</a></p>
+<h2>轮廓、道路、水面及区界</h2>
+<p>© OpenStreetMap contributors，Overture Maps Foundation。建筑、建筑分体和交通采用 2026-11-18.0 发行版的 7–14 级官方 PMTiles，水系和绿地采用 7–13 级。市行政边界使用 OSM relation 913067，16 个导航点来自其所属各区的行政中心节点。地图使用 WGS84 经纬度和 Web Mercator。命名隧道及上游标为主要在地下的道路和轨道先画于水层以下。</p>
+<p>本地数据保留建筑编号、来源、可用楼高、道路类别等字段，移除用不到的属性，加入估高和隧道分类，并按空间邻接重新分包。上游三个主题与本地衍生地理数据库均按 ODbL 1.0 提供。包内最高分辨率建筑轮廓来源字段包含 OpenStreetMap 和东亚建筑数据集。</p>
+<p><a href="https://docs.overturemaps.org/blog/2026/11/18/release-notes/">Overture 发行记录</a> · <a href="https://docs.overturemaps.org/attribution/">各主题贡献者与许可</a> · <a href="https://www.openstreetmap.org/relation/913067">上海市 OSM 边界</a> · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 署名</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></p>
+<p>东亚建筑轮廓由 Qian Shi、Jiajun Zhu、Zhengyu Liu、Haonan Guo、Mengxi Liu、Zihong Liu 和 Xiaoping Liu 发布于 2023 年。交通主题上游另列 TomTom；基础主题署名含 Daylight、ESA WorldCover、ETOPO1 和 GLOBathy。© ESA WorldCover project 2020，包含由该项目处理的 2020 年 Copernicus Sentinel 数据。</p>
+<p><a href="https://doi.org/10.5281/zenodo.8174931">东亚建筑原始数据</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<h2>遥感高度</h2><p>吴万本（Wanben Wu）发布的 CNBH-10 m 2020 使用光学、雷达和夜光资料估算全国建筑高度。此处采用作者归档的 CNBH10m_X121Y31.tif，按上海范围读取所需栅格并汇总至楼栋。原始数据按 CC BY 4.0 提供。</p>
+<p><a href="https://doi.org/10.5281/zenodo.7064268">原始版本</a> · <a href="https://doi.org/10.1016/j.rse.2023.113578">原作者论文</a> · <a href="https://creativecommons.org/licenses/by/4.0/">许可</a></p>
+<h2>陆家嘴的四座地标</h2><p>东方明珠、上海中心、环球金融中心和金茂大厦采用街面程序中已校准的独立模型。通过足迹叠合配对上游建筑编号，保留原始地理位置。单击模型可查看楼高和开放模型出处。</p>
+<p><a href="../data/city-models/credits.html">模型、作者与许可</a> · <a href="data/landmark-links.json">Overture 配对编号</a></p>
+<h2>近景摄影外墙</h2><p>拉近街区会看到七种照片样本。地图根据上游建筑用途和可用高度匹配窗排、阳台、办公室幕墙及服务用房外墙。屋顶另画，避免窗户铺到屋顶。样本表达楼型，各楼的窗位、朝向和楼层细节均为示意。</p>
+<p><a href="data/facade-swatches.webp"><img src="data/facade-swatches.webp" width="700" height="100" alt="砖色住宅、浅色住宅、汤臣一品阳台、办公室、幕墙、低层和服务楼七个外墙样本"></a></p>
+<p>住宅窗排、银色办公窗带、低层与服务楼来自 Scouser 的 Free Urban Textures（CC0）。格栅幕墙使用 Lennart Demes / ambientCG 的 Facade018A（CC0）。阳台参考样本取自 Another Believer 于 2015 年在上海拍摄的汤臣一品。各图裁切、轻微调色、缩放后合成为上方图集。图集作为合成衍生图按 CC BY-SA 4.0 提供。</p>
+<p><a href="https://opengameart.org/content/free-urban-textures-buildings-apartments-shop-fronts">Scouser 原素材</a> · <a href="https://ambientcg.com/a/Facade018A">ambientCG 原素材</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> · <a href="https://commons.wikimedia.org/wiki/File:Shanghai,_China,_December_2015_-_040.JPG">Another Believer 摄影原件</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+<h2>地图引擎</h2><p>本地包含 MapLibre GL JS 6.20.0 的模块、Worker 和样式。打包来自官方 npm 包 maplibre-gl；许可证随库保存。</p><p><a href="https://github.com/maplibre/maplibre-gl-js">MapLibre GL JS 源码</a> · <a href="vendor/maplibre-LICENSE.txt">本地 BSD 许可证</a></p>
+</main></html>

@@ -15,14 +15,9 @@ function mesh(parent, shape, color, x, y, z, metalness = 0) {
   return result
 }
 const cube = new THREE.BoxGeometry(1, 1, 1)
-const ball = new THREE.SphereGeometry(1, 16, 12)
+
 function box(parent, color, x, y, z, w, h, d, metalness = 0) {
   const result = mesh(parent, cube, color, x, y, z, metalness)
-  result.scale.set(w, h, d)
-  return result
-}
-function oval(parent, color, x, y, z, w, h, d) {
-  const result = mesh(parent, ball, color, x, y, z)
   result.scale.set(w, h, d)
   return result
 }
@@ -31,9 +26,6 @@ function group(parent, x, y, z) {
   result.position.set(x, y, z)
   parent.add(result)
   return result
-}
-function link(parent, color, x, y, z, upper, lower, length) {
-  return mesh(parent, new THREE.CylinderGeometry(upper, lower, length, 12), color, x, y, z)
 }
 function shadow(parent, width, length) {
   const result = new THREE.Mesh(new THREE.CircleGeometry(1, 36), new THREE.MeshBasicMaterial({
@@ -46,50 +38,7 @@ function shadow(parent, width, length) {
   return result
 }
 
-export function createWalker(scene) {
-  const root = group(scene, 0, 0, 0)
-  const contact = shadow(root, 0.33, 0.25)
-  const body = group(root, 0, 0, 0)
-  const jacket = 0x49746c, collar = 0x243f3d, trousers = 0x334452, skin = 0xc79470
-  oval(body, jacket, 0, 1.15, 0, 0.226, 0.33, 0.133)
-  link(body, collar, 0, 1.42, 0, 0.106, 0.13, 0.07)
-  link(body, skin, 0, 1.46, 0, 0.06, 0.065, 0.14)
-  oval(body, skin, 0, 1.602, -0.006, 0.109, 0.147, 0.106)
-  oval(body, 0x292e31, 0, 1.674, 0.013, 0.114, 0.092, 0.113)
-  oval(body, 0x292e31, 0, 1.602, 0.079, 0.10, 0.085, 0.04)
-  oval(body, skin, 0, 1.595, -0.109, 0.027, 0.03, 0.021)
-  const arms = [], hips = [], knees = []
-  for (const side of [-1, 1]) {
-    const arm = group(body, side * 0.206, 1.374, 0)
-    link(arm, jacket, 0, -0.154, 0, 0.082, 0.055, 0.29)
-    const elbow = group(arm, 0, -0.282, 0)
-    elbow.rotation.x = 0.22
-    link(elbow, jacket, 0, -0.087, 0, 0.055, 0.042, 0.19)
-    oval(elbow, skin, 0, -0.224, -0.006, 0.045, 0.073, 0.045)
-    const hip = group(body, side * 0.095, 0.88, 0)
-    link(hip, trousers, 0, -0.17, 0, 0.108, 0.077, 0.39)
-    const knee = group(hip, 0, -0.365, 0)
-    link(knee, trousers, 0, -0.20, 0, 0.075, 0.056, 0.403)
-    oval(knee, 0xe0ddd1, 0, -0.444, -0.047, 0.079, 0.068, 0.135)
-    arms.push(arm)
-    hips.push(hip)
-    knees.push(knee)
-    box(body, collar, side * 0.114, 1.238, 0.120, 0.035, 0.36, 0.042)
-  }
-  oval(body, 0xbf8252, 0, 1.159, 0.15, 0.153, 0.198, 0.079)
-  box(body, 0x8f5e42, 0, 1.105, 0.220, 0.187, 0.082, 0.028)
-  function animate(phase, moving, jump) {
-    body.position.y = jump + Math.abs(Math.sin(phase)) * 0.028 * moving
-    contact.material.opacity = 0.17 / (1 + jump)
-    for (let i = 0; i < 2; i++) {
-      const swing = Math.sin(phase + i * Math.PI)
-      hips[i].rotation.x = swing * moving * 0.62
-      knees[i].rotation.x = -Math.max(0, -swing) * moving * 0.78
-      arms[i].rotation.x = -swing * moving * 0.50 + 0.05
-    }
-  }
-  return { root, animate }
-}
+export { createWalker, preloadWalker } from './walker.js'
 
 // 沿车辆纵向连接宽度、高度不同的截面，以连续面构成车头、车门、车尾。
 function loft(parent, sections, color, metalness) {

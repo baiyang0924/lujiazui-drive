@@ -10,6 +10,7 @@ $ascii = [Text.Encoding]::ASCII
 $mime = @{
     '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'
     '.css'='text/css; charset=utf-8'; '.json'='application/json; charset=utf-8'
+    '.geojson'='application/geo+json; charset=utf-8'; '.bin'='application/octet-stream'
     '.txt'='text/plain; charset=utf-8'; '.md'='text/plain; charset=utf-8'
     '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.png'='image/png'; '.webp'='image/webp'
     '.svg'='image/svg+xml'; '.ico'='image/x-icon'; '.glb'='model/gltf-binary'; '.zip'='application/zip'

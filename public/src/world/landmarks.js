@@ -1,5 +1,6 @@
 import {GLTFLoader} from '../../vendor/model-loaders/GLTFLoader.js';
 import {buildPearlPlaza} from './pearl-plaza.js';
+import {buildIfcForecourt,installPhotographicEnvelope} from './civic-facades.js';
 import {beam, box, drum, ring, skin} from './geometry.js';
 
 const metal = '#c6c8bc';
@@ -151,6 +152,7 @@ function finishMaterials(group) {
     for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
       if (visited.has(material)) continue;
       visited.add(material);
+      if (installPhotographicEnvelope(material)) continue;
       const flight = !!material.map;
       const pearlGlass = material.name.startsWith('pearl-') && material.color.r > material.color.g*1.6;
       if (pearlGlass) {material.metalness=.65; material.roughness=.29;}
@@ -193,7 +195,7 @@ function markImportedFootprints(world, alignment) {
     const parent = world.buildings.find(b=>b.id===item.building);
     if (!parent) continue;
     // 低层裙房仍沿地图原有大轮廓绘制，保持街面与商业入口连续。
-    if (!children.length || parent.height > 45 || item.source === 'shanghai-stock-exchange-building') {
+    if (!children.length || parent.height > 45 || ['shanghai-stock-exchange-building','shanghai-bank-of-china-tower','shanghai-pudong-customs-building'].includes(item.source)) {
       detailedObjects.add(parent.id);
     }
     for (const part of children) {
@@ -207,6 +209,7 @@ export async function addLandmarks(world,solid,glass,scene) {
   detailedObjects.clear();
   if (!scene) { addProceduralLandmarks(world,solid,glass); return; }
   buildPearlPlaza(world,scene,solid,detailedObjects);
+  buildIfcForecourt(world,scene,solid);
   const loader=new GLTFLoader();
   const base=new URL('../../data/city-models/',import.meta.url);
   const [flight,artists]=await Promise.allSettled([

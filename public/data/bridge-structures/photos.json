@@ -1,0 +1,105 @@
+{
+  "nanpu": [
+    {
+      "id": "87403325",
+      "title": "两座 H 形桥塔与题字",
+      "caption": "从浦西侧沿主跨望向浦东，可比较前、后桥塔和靠近上横梁交叉的两排斜索。",
+      "url": "/data/bridge-structures/nanpu-towers.webp",
+      "author": "kallerna",
+      "date": "2020-01-08 10:14",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nanpu_Bridge_2.jpg",
+      "camera": [
+        121.494821,
+        31.211585
+      ],
+      "originalTitle": "File:Nanpu Bridge 2.jpg",
+      "width": 1600,
+      "height": 914
+    },
+    {
+      "id": "74050080",
+      "title": "浦西螺旋引桥",
+      "caption": "夜景清楚显示车道怎样盘绕到主桥高度，远处是两座桥塔。",
+      "url": "/data/bridge-structures/nanpu-spiral.webp",
+      "author": "梓洲 徐",
+      "date": "20 July 2014, 23:36:27 (UTC)",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nanpu_Bridge_(134396069).jpeg",
+      "camera": null,
+      "originalTitle": "File:Nanpu Bridge (134396069).jpeg",
+      "width": 1280,
+      "height": 852
+    },
+    {
+      "id": "84579158",
+      "title": "黄浦江上方的主跨",
+      "caption": "俯视主桥、浦西引桥与河岸，观察两座桥塔在黄浦江两端的位置。",
+      "url": "/data/bridge-structures/nanpu-aerial.webp",
+      "author": "Yhz1221",
+      "date": "2018-09-08 12:42:43",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nanpu_Bridge_Sep_2018-1.jpg",
+      "camera": null,
+      "originalTitle": "File:Nanpu Bridge Sep 2018-1.jpg",
+      "width": 1280,
+      "height": 719
+    }
+  ],
+  "yanan": [
+    {
+      "id": "120797202",
+      "title": "立交中心的盘龙柱",
+      "caption": "桥下视角可看见龙纹装饰，并能分辨横向桥面、上层匝道及地面。",
+      "url": "/data/bridge-structures/yanan-dragon.webp",
+      "author": "中日韩越的汉字",
+      "date": "2022-01-01",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Y%C3%A1n%27%C4%81n_G%C4%81oji%C3%A0l%C3%B9_Ji%C7%94l%C3%B3ngzh%C3%B9.jpg",
+      "camera": null,
+      "originalTitle": "File:Yán'ān Gāojiàlù Jiǔlóngzhù.jpg",
+      "width": 1600,
+      "height": 1081
+    },
+    {
+      "id": "73698081",
+      "title": "桥下单向引道与桥墩",
+      "caption": "从成都路、延安路路口附近看架空桥面。照片附带的位置约在龙柱东北 35 米。",
+      "url": "/data/bridge-structures/yanan-ramp.webp",
+      "author": "そらみみ",
+      "date": "2018-09-25 11:51:47",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Yanan_East_Road_and_Yanan_Elevated_Road.jpg",
+      "camera": [
+        121.464906,
+        31.226633
+      ],
+      "originalTitle": "File:Yanan East Road and Yanan Elevated Road.jpg",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "id": "53510773",
+      "title": "延中绿地旁的立交全景",
+      "caption": "从立交东南侧外望，可对照绿地、地面道路与高架匝道之间的层次。",
+      "url": "/data/bridge-structures/yanan-wide.webp",
+      "author": "Weixi Zeng",
+      "date": "Taken on 28 May 2011",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BB%B6%E4%B8%AD%E7%AB%8B%E4%BA%A4%E5%8F%8A%E8%BF%9C%E5%A4%84%E9%9D%99%E5%AE%89CBD_Transition_and_stablility_-_panoramio.jpg",
+      "camera": [
+        121.468577,
+        31.225592
+      ],
+      "originalTitle": "File:延中立交及远处静安CBD Transition and stablility - panoramio.jpg",
+      "width": 1280,
+      "height": 960
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "dongchang-paving": {
+    "id": "kv-1228024941",
+    "name": "东昌路附近",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3392481/73",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "date": "2019-12-23",
+    "lat": 31.234653,
+    "lon": 121.507216,
+    "quad": [
+      0.27,
+      0.78,
+      0.18,
+      0.995,
+      0.47,
+      0.995,
+      0.49,
+      0.78
+    ],
+    "repeatMeters": 1.7
+  },
+  "avenue": {
+    "id": "kv-1227593277",
+    "name": "世纪大道附近",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3389805/457",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "date": "2019-07-31",
+    "lat": 31.238775,
+    "lon": 121.500928,
+    "quad": [
+      0.36,
+      0.78,
+      0.21,
+      0.98,
+      0.78,
+      0.98,
+      0.64,
+      0.78
+    ],
+    "repeatMeters": 3.5
+  },
+  "east": {
+    "id": "kv-1227592897",
+    "name": "陆家嘴东路附近",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3389805/442",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "date": "2019-07-31",
+    "lat": 31.238561,
+    "lon": 121.501864,
+    "quad": [
+      0.32,
+      0.785,
+      0.17,
+      0.98,
+      0.77,
+      0.98,
+      0.65,
+      0.785
+    ],
+    "repeatMeters": 3.4
+  },
+  "junction": {
+    "id": "kv-1227591597",
+    "name": "陆家嘴环路附近",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3389805/392",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "date": "2019-07-31",
+    "lat": 31.238889,
+    "lon": 121.504375,
+    "quad": [
+      0.4,
+      0.7,
+      0.24,
+      0.98,
+      0.64,
+      0.98,
+      0.55,
+      0.7
+    ],
+    "repeatMeters": 5.0
+  },
+  "ring": {
+    "id": "kv-1227285257",
+    "name": "陆家嘴环岛附近",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3389165/930",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "date": "2019-07-15",
+    "lat": 31.2404,
+    "lon": 121.496344,
+    "quad": [
+      0.45,
+      0.795,
+      0.33,
+      0.92,
+      0.74,
+      0.92,
+      0.62,
+      0.795
+    ],
+    "repeatMeters": 2.6
+  },
+  "skywalk": {
+    "id": "kv-1188117113",
+    "name": "环形天桥 · 东方明珠视角",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3278921/1",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "date": "2016-10-16",
+    "lat": 31.2406678,
+    "lon": 121.4961841,
+    "repeatMeters": 1.01
+  },
+  "century-fascia": {
+    "id": "kv-1227593277",
+    "name": "世纪大道附近",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3389805/457",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "date": "2019-07-31",
+    "lat": 31.238775,
+    "lon": 121.500928
+  },
+  "asphalt_04": {
+    "source": "https://polyhaven.com/a/asphalt_04",
+    "authors": {
+      "Jenelle van Heerden": "Processing",
+      "Sergej Majboroda": "Photography"
+    },
+    "license": "CC0",
+    "repeatMeters": 4.039999961853027
+  },
+  "pavement_03": {
+    "source": "https://polyhaven.com/a/pavement_03",
+    "authors": {
+      "Dario Barresi": "Processing",
+      "Charlotte Baglioni": "Photography"
+    },
+    "license": "CC0",
+    "repeatMeters": 1.9999996423721313
+  }
+}

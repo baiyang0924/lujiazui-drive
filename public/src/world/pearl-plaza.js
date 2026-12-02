@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch, beam, polygon} from './geometry.js';
+import {facadeImage} from './facade-library.js';
 
 const cx=-260.59, cz=-154.06, rad=Math.PI/180;
 const left=11, right=56, outer=91, inner=71, top=4.2, stairCount=26;
@@ -74,17 +75,42 @@ function steps(stone) {
   }
 }
 
-function lowRetail(building,h,solid,windows) {
+function frontageStrip(batch,a,b,y0,y1,u0,u1,v0,v1,tint) {
+  const p=[a[0],y0,a[1]],q=[b[0],y0,b[1]],r=[b[0],y1,b[1]],s=[a[0],y1,a[1]];
+  for(const [point,u,v] of [[p,u0,v0],[q,u1,v0],[r,u1,v1],[p,u0,v0],[r,u1,v1],[s,u0,v1]]){
+    batch.vertex(point,tint,u,v);
+  }
+}
+
+function lowRetail(building,h,solid,windows,cladding) {
   const ring=building.footprint,center=building.position;
   const kart=building.id==='w965004728';
   const inset=ring.map(p=>p.map((v,i)=>v+(center[i]-v)*.037));
+  const widths=inset.map((p,i)=>Math.hypot(p[0]-inset[(i+1)%ring.length][0],p[1]-inset[(i+1)%ring.length][1]));
+  const perimeter=widths.reduce((sum,w)=>sum+w,0);
+  if(perimeter<=0)return;
+  // Close the texture around the whole plan, so successive vertices of an arc do not each start another window.
+  const repeats=Math.max(1,Math.round(perimeter/8)), stoneRepeats=Math.max(1,Math.round(perimeter/11));
+  const curvedWing=['w1211163026','w1211163027'].includes(building.id);
+  let station=0;
   polygon(solid,ring,building.holes,h,kart?'#696d6b':'#bfbbb0');
   for(let i=0;i<ring.length;i++){
     const j=(i+1)%ring.length,p=ring[i],q=ring[j];
     const face=(u,v,height)=>[u,height,v];
     const lower=p=>face(...p,.19), upper=p=>face(...p,h-.55);
-    windows.quad(lower(inset[i]),lower(inset[j]),upper(inset[j]),upper(inset[i]),kart?'#929a96':'#788989');
-    solid.quad(upper(p),upper(q),face(...q,h),face(...p,h),'#d6d4c8');
+    const rx=(p[0]+q[0])/2-cx,rz=(p[1]+q[1])/2-cz;
+    const radial=(rx*(q[0]-p[0])+rz*(q[1]-p[1]))/(Math.hypot(rx,rz)*Math.hypot(q[0]-p[0],q[1]-p[1])||1);
+    const endWall=curvedWing && Math.abs(radial)>.79;
+    const start=station/perimeter, end=(station+widths[i])/perimeter;
+    const windowTop=Math.min(h-.55,3.72);
+    if(!endWall){
+      frontageStrip(windows,inset[i],inset[j],.19,windowTop,start*repeats,end*repeats,.025,.98,kart?'#dce2de':'#ffffff');
+    }
+    const sill=endWall?.19:windowTop;
+    if(sill<h-.55){
+      frontageStrip(cladding,inset[i],inset[j],sill,h-.55,start*stoneRepeats,end*stoneRepeats,.21,.21+(h-.55-sill)/9,'#dadbd6');
+    }
+    frontageStrip(cladding,p,q,h-.55,h,start*stoneRepeats,end*stoneRepeats,.36,.42,'#e1e1da');
     solid.quad(upper(p),upper(q),upper(inset[j]),upper(inset[i]),'#9c9f99');
     const count=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/3.8);
     for(let k=0;k<count;k++){
@@ -96,6 +122,7 @@ function lowRetail(building,h,solid,windows) {
       beam(solid,a,b,.067,'#aaaead',5);
       beam(solid,up(a,h),a,.065,'#9aa29e',5);
     }
+    station+=widths[i];
   }
 }
 
@@ -216,12 +243,12 @@ function welcomeSign(scene,sign) {
 }
 
 export function buildPearlPlaza(world,scene,solid,resolved) {
-  const glass=new GeometryBatch(), ads=new GeometryBatch(), glazing=new GeometryBatch(),pennants=new GeometryBatch();
+  const glass=new GeometryBatch(),cladding=new GeometryBatch(),ads=new GeometryBatch(),glazing=new GeometryBatch(),pennants=new GeometryBatch();
   solid.origin(0,0);
   for(const b of world.buildings){
     const height=surveyFloor.get(b.id);
     if(!height)continue;
-    lowRetail(b,height,solid,glass);
+    lowRetail(b,height,solid,glass,cladding);
     b.height=height; b.heightSource='广场照片估算'; resolved.add(b.id);
   }
   steps(solid);
@@ -230,7 +257,8 @@ export function buildPearlPlaza(world,scene,solid,resolved) {
   garden(scene);
   entranceDisplays(solid,ads);
   const options={side:THREE.DoubleSide,vertexColors:true};
-  glass.finish(scene,new THREE.MeshStandardMaterial({...options,metalness:.36,roughness:.29}),'广场低层橱窗');
+  glass.finish(scene,new THREE.MeshStandardMaterial({...options,map:facadeImage('retail-glazing'),metalness:.13,roughness:.40,envMapIntensity:.72}),'广场低层橱窗');
+  cladding.finish(scene,new THREE.MeshStandardMaterial({...options,map:facadeImage('stone-panel'),metalness:.03,roughness:.78}),'广场商业翼石材与檐面');
   glazing.finish(scene,new THREE.MeshStandardMaterial({...options,transparent:true,opacity:.26,depthWrite:false,roughness:.32}),'广场雨篷玻璃');
   const texture=new THREE.TextureLoader().load('/data/city-models/plaza-display.webp');
   texture.colorSpace=THREE.SRGBColorSpace; texture.anisotropy=8;

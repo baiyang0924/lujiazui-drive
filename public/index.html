@@ -16,8 +16,9 @@
 <main class="intro titleOnly">
   <div class="coordinates"><span class="mark-line"></span>31.24° N &nbsp; / &nbsp; 121.50° E</div>
   <h1>陆家嘴<span>漫游</span></h1>
-  <p>站上明珠环看陆家嘴，沿滨江步道认外滩。<br>在路口实拍和可自由行走的三维街区之间切换。</p>
-  <div class="actions"><button id="realBtn" class="primary">进入实景认路</button><button id="startBtn" class="outline" disabled>正在载入三维城区…</button><button id="practiceBtn" class="outline" disabled>地标认路练习</button></div>
+  <a class="city-atlas-entry" href="/shanghai/index.html">浏览上海全市建筑 ↗</a>
+  <p>沿东昌路的住宅底商走一段，再到明珠环看四周。<br>按 M 查路，按 V 对照拍摄现场。</p>
+  <div class="actions"><button id="dongchangBtn" class="primary" disabled>走进东昌路</button><button id="facadesBtn" class="outline" disabled>从正大广场出发</button><button id="realBtn" class="outline">进入实景认路</button><button id="startBtn" class="outline" disabled>正在载入三维城区…</button><button id="practiceBtn" class="outline" disabled>地标认路练习</button></div>
 </main>
 <section id="gallery" class="gallery titleOnly" aria-label="地标图鉴"><div class="gallery-label">地标图鉴<span>选一栋查看</span></div><div id="landmarkList"></div></section>
 <aside id="hud" class="playing hud">
@@ -30,7 +31,7 @@
 <div id="touch" class="playing" aria-label="移动按钮"><button data-key="KeyW" aria-label="前进">▲</button><div><button data-key="KeyA" aria-label="向左">◀</button><button data-key="KeyS" aria-label="后退">▼</button><button data-key="KeyD" aria-label="向右">▶</button></div></div>
 <aside id="aerialBar"><span>街区俯瞰 · 拖动环视，滚轮拉近，W A S D 移动，Q / E 升降</span><button id="backToStreet">回到街面 <kbd>P</kbd></button></aside>
 <div id="toast" role="status"></div>
-<footer><span>地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · <a href="/data/city-models/credits.html" target="_blank" rel="noreferrer">建筑模型署名</a> · <a href="/data/river-photos/credits.html" target="_blank" rel="noreferrer">江景影像署名</a></span><span id="filterStatus" class="playing"></span></footer>
+<footer><span>地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture</a> · <a href="/data/sources.html" target="_blank" rel="noreferrer">实拍、模型及地图来源</a></span><span id="filterStatus" class="playing"></span></footer>
 <dialog id="dialog"><div class="modal-head"><div><div id="modalKicker" class="kicker"></div><h2 id="modalTitle"></h2></div><button id="closeBtn" class="close" aria-label="关闭">×</button></div><div id="modalBody"></div></dialog>
 <script type="module" src="./src/main.js"></script>
 </body></html>

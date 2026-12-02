@@ -35,7 +35,7 @@ function fit(anchors){
   return best;
 }
 const round=v=>Number(v.toFixed(2));
-for(const p of catalog.points.filter(p=>p.kind==='sphere')){
+for(const p of catalog.points.filter(p=>p.track==='circle'&&p.kind==='sphere')){
   const i=p.sequenceIndex;
   const anchors=observed.filter(a=>a.f[i]!=null).map(a=>({name:a.name,position:a.position,yaw:(a.f[i]-.5)*360}));
   const result=fit(anchors);

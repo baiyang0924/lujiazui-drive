@@ -132,21 +132,30 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
   const line = element('div', 'sv-toolbar');
   const select = element('select', 'sv-select');
   select.setAttribute('aria-label', '切换实拍街段');
-  for (const track of tracks) select.add(new Option(track.name,track.id));
+  const routes = new Map(tracks.map(t => [t.id,t]));
+  for (const track of tracks) {
+    const count=points.filter(p=>p.track===track.id).length;
+    select.add(new Option(track.name+' · '+count+' 机位',track.id));
+  }
   line.append(select);
   const compare = control('同向三维对照', () => comparison ? stopComparison() : startComparison());
   compare.hidden = true;
   compare.setAttribute('aria-pressed','false');
   line.append(compare);
   const locate = control('到三维街面', () => {
-    if (!onLocate) return;
+    if (!onLocate || current.walkable===false) return;
     const pose = {x:current.x, z:current.z, level:current.level, bridgeWayId:current.bridgeWayId};
     if (viewer && Number.isFinite(current.northOffset)) Object.assign(pose, cameraPose());
     else if (Number.isFinite(current.heading)) pose.heading = current.heading;
+    else if (Number.isFinite(current.travelHeading)) pose.heading = current.travelHeading;
     onLocate(pose);
   });
   if (onLocate) line.append(locate);
   const stage = element('div', 'sv-stage');
+  stage.tabIndex = -1;
+  stage.addEventListener('pointerdown', e => {
+    if (!e.target.closest('button,a,input,select')) stage.focus({preventScroll:true});
+  });
   const caption = element('p','sv-caption');
   const info = element('div','sv-info');
   const previous = control('上一个机位', () => step(-1));
@@ -155,6 +164,9 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
   jump.type = 'range';jump.min = '0';jump.step = '1';jump.setAttribute('aria-label','选择沿线机位');
   const navigation = element('div','sv-navigation');
   navigation.append(previous,jump,next);
+  const cues = element('select','sv-select sv-cues');
+  cues.setAttribute('aria-label','跳到沿途认路点');
+  line.append(cues);
   const credits = element('div','sv-credits');
   root.append(line,stage,info,navigation,caption,credits);
   container.replaceChildren(root);
@@ -163,7 +175,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
   let comparison = null, timer = 0;
   function cameraPose() {
     const radians=Math.PI/180;
-    return {x:current.x,z:current.z,eyeY:8.88,
+    return {x:current.x,z:current.z,eyeY:current.comparisonPose?.eyeY??8.88,
       heading:((viewer.getYaw()+current.northOffset)%360+360)%360*radians,
       pitch:viewer.getPitch()*radians,hfov:viewer.getHfov()*radians};
   }
@@ -174,7 +186,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     viewer?.resize();
   }
   function startComparison() {
-    if(!viewer||!renderComparison||!current.calibration)return;
+    if(!viewer||!renderComparison||!(current.calibration||current.comparisonPose))return;
     comparison=element('div','sv-rebuild');
     const canvas=element('canvas','sv-rebuild-canvas');
     canvas.setAttribute('aria-label','与左侧实拍相同朝向的三维重建');
@@ -212,6 +224,10 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     credits.replaceChildren(document.createTextNode(p.author + ' · '), link(p.license,p.licenseUrl),
       document.createTextNode(' · '),link('来源',p.source),document.createTextNode(' · '),link('原图',p.original));
   }
+  function compassPoint(heading) {
+    const names=['北','东北','东','东南','南','西南','西','西北'];
+    return names[Math.round(heading*4/Math.PI)%8];
+  }
   async function display(p) {
     const run = ++epoch;
     // 相邻球图的图像零度各不相同。转站先保存地理航向，再换成目标球图的本地角度。
@@ -220,17 +236,36 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     stopComparison();compare.hidden=true;
     release();release=()=>{};
     if (viewer) {viewer.destroy();viewer = null;}
-    stage.replaceChildren();current=p;
-    select.value=p.track;group=points.filter(q=>q.track===p.track);
+    stage.replaceChildren();
+    const newTrack=current?.track!==p.track;
+    current=p;
+    select.value=p.track;
+    if(newTrack) {
+      group=points.filter(q=>q.track===p.track);
+      const marked=group.filter(q=>q.cue);
+      cues.replaceChildren(new Option('跳到沿途认路点',''));
+      for(const q of marked)cues.add(new Option(q.cue,q.id));
+      cues.hidden=marked.length===0;
+    }
+    cues.value=p.cue?p.id:'';
+    locate.disabled=p.walkable===false;
+    locate.textContent=locate.disabled?'浦西对岸观察点':'到三维街面';
+    locate.title=locate.disabled?'位于步行边界之外，可打开同向三维对照。':'';
     const i=group.indexOf(p);
+    navigation.hidden=group.length<2;
     jump.max=String(group.length-1);jump.value=String(i);jump.setAttribute('aria-valuetext',(i+1)+' / '+group.length);
     previous.disabled=i===0;next.disabled=i===group.length-1;
     function directionLabel(base,q) {
       return base+(q?' · '+Math.round(distance(p,q))+' 米':'');
     }
     previous.textContent=directionLabel('上一机位',group[i-1]);next.textContent=directionLabel('下一机位',group[i+1]);
-    const milestone=element('strong','',p.name);
-    const count=element('span','', '机位 '+(i+1)+' / '+group.length);
+    const milestone=element('strong','',p.cue || p.name);
+    const details=['机位 '+(i+1)+' / '+group.length];
+    const track=routes.get(p.track);
+    if(track?.meters)details.push((track.meters/1000).toFixed(2)+' 公里');
+    if(Number.isFinite(p.travelHeading))details.push('行进向'+compassPoint(p.travelHeading));
+    if(p.kind==='photo' && Number.isFinite(p.heading))details.push('镜头约朝'+compassPoint(p.heading));
+    const count=element('span','',details.join(' · '));
     info.replaceChildren(milestone,count);
     caption.textContent=p.caption;
     sourceLine(p);
@@ -238,7 +273,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     const warn=()=>{if(run===epoch)stage.replaceChildren(element('p','sv-error','图像暂时无法载入，可切换其他机位。'));};
     if(p.kind!=='sphere'||!supportedTexture){
       if(p.kind==='sphere')badge.textContent='全景展开图 · '+p.date;
-      release=flatPhoto(stage,p,badge,warn);return;
+      release=flatPhoto(stage,p.kind==='sphere'?{...p,url:p.smallUrl||p.url}:p,badge,warn);return;
     }
     const pano=element('div','sv-sphere');stage.append(pano,badge);
     try{
@@ -274,7 +309,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
         strings:translateStrings(),ignoreGPanoXMP:true});
       viewer.on('load',()=>{
         if(run!==epoch)return;
-        compare.hidden=!(renderComparison&&p.calibration);
+        compare.hidden=!(renderComparison&&(p.calibration||p.comparisonPose));
         if(keepComparison||(startComparing&&run===1))startComparison();
       });
       const landmarks=element('div','sv-image-tools');
@@ -292,6 +327,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     }catch{if(run===epoch){stage.replaceChildren();badge.textContent='全景展开图 · '+p.date;release=flatPhoto(stage,{...p,url:p.smallUrl||p.url},badge,warn);}}
   }
   select.onchange=()=>display(points.find(p=>p.track===select.value));
+  cues.onchange=()=>{const point=group.find(p=>p.id===cues.value);if(point)display(point);};
   jump.oninput=()=>display(group[Number(jump.value)]);
   const keyHandler = e => {
     if(!root.isConnected || e.target.closest('select,input') || e.altKey || e.ctrlKey || e.metaKey)return;
