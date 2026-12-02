@@ -12,7 +12,7 @@ $mime = @{
     '.css'='text/css; charset=utf-8'; '.json'='application/json; charset=utf-8'
     '.txt'='text/plain; charset=utf-8'; '.md'='text/plain; charset=utf-8'
     '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.png'='image/png'; '.webp'='image/webp'
-    '.svg'='image/svg+xml'; '.ico'='image/x-icon'
+    '.svg'='image/svg+xml'; '.ico'='image/x-icon'; '.glb'='model/gltf-binary'; '.zip'='application/zip'
 }
 $panoKey = $env:BAIDU_MAP_AK
 $config = Join-Path $project '.env'

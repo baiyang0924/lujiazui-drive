@@ -1,6 +1,18 @@
 # 游玩与数据验证记录
 
-## 验证环境
+## 0.2.0 实测
+
+在 Windows 上使用本机启动入口和开启 Direct3D 11 的 Chrome 复核。项目用 `node --test` 检查三维资产、离线照片、层级碰撞和完整示范路线，31 项均通过。Windows 主启动器与仅有系统 PowerShell 的后备启动器均实测通过，包括模型、实拍、播放器及开源模型压缩包的读取。
+
+- **环岛认路。** 从首页进入实拍，打开同向三维对照，在东方明珠和国金中心两侧视线之间切换。依次沿全景方向路标 1 → 2 → 3 → 2 → 1 行进，换站前后的朝向保持到测试记录的千分之一度，俯仰和视场保持一致。此项检查衡量程序切换是否连续。摄影机相对现实地标的估计残差另见[校准记录](STREETVIEW.md)。
+- **步行。** 从三个全景进入三维后均落到 7.2 米的环桥步行层。用玩家前进键沿三条实际梯段从地面到桥上再下楼，另从桥下穿行、向桥缘走，并登上东方明珠广场的 4.2 米环廊。南侧楼梯在跳转后仍然可走。建筑内通道未纳入步行范围。
+- **江面。** 用上一版和本版在完全相同的位置、朝向、高度及视场拍摄，浦东岸能看见外滩楼群及江面反射。固定相机推进场景时钟后，水面区域的颜色随波纹改变。两条渡船航线上检查的坐标都位于河道内。[同机位对比](../artifacts/screenshots/river-comparison.jpg) · [5.6 秒实时录制](../artifacts/screenshots/river-motion.mp4) · [江岸测量方法](RIVERFRONT.md)
+- **正常游玩入口。** 验证滨江和渡口机位、V 键开关实拍、城区地图、回到标题和进入驾驶。390 × 844 窄屏下可进入滨江实拍，没有横向溢出。用真实控制器逐点走完从丰和路到花园石桥路约一公里的示范路线并检查碰撞。
+- **资料。** 对全部 26 个建筑部件检查离线模型解析、地标总高及来源。55 个机位均能读取原始尺寸记录、日期及许可。23 个由地图匹配的建筑单体，配准计算及误差含义见[模型记录](CITY_MODELS.md)。
+
+[东方明珠广场入口近景](../artifacts/screenshots/plaza-entrance.jpg) · [本版街区鸟瞰](../artifacts/screenshots/v2-overview.jpg) · [东方明珠实拍对照](../artifacts/screenshots/v2-compare-pearl.jpg) · [国金中心实拍对照](../artifacts/screenshots/v2-compare-ifc.jpg) · [手机版实拍](../artifacts/screenshots/v2-mobile-real.jpg) · [渡船](../artifacts/screenshots/river-ferry.jpg)
+
+## 0.1.0 历史验证环境
 
 2026 年 12 月 2 日，Windows 11 家庭中文版。Node.js 24.21.0，Python 3.14.7，PowerShell 7.6.9，Git 2.52.0，Chrome 160。另用 Windows 自带的 Windows PowerShell 验证启动回退。
 
@@ -20,7 +32,7 @@
 5. 在正大广场的店面视角检查楼名、商户标牌与街面展示。按建筑归属推断店招摆位，其实际楼层和门面朝向可能不同。本机测试照片注入后可在建筑上显示，原图保持比例。
 6. 未配置个人服务密钥。街景控件的朝向、坐标、无覆盖、关闭和延迟回调均使用模拟服务验证。高德实况照片和百度现场全景尚未通过真实账户测通。
 
-## 画面与性能
+## 0.1.0 画面与性能
 
 [开场全景](../artifacts/screenshots/overview.jpg) · [四塔外形](../artifacts/screenshots/landmarks.jpg) · [步行](../artifacts/screenshots/walking.jpg) · [驾驶](../artifacts/screenshots/driving.jpg) · [商场门面](../artifacts/screenshots/storefront.jpg) · [地标实拍图鉴](../artifacts/screenshots/photo-atlas.jpg) · [路线地图](../artifacts/screenshots/guided-map.jpg) · [练习抵达](../artifacts/screenshots/arrival.jpg) · [窄屏](../artifacts/screenshots/mobile.jpg)
 

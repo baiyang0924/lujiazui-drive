@@ -12,3 +12,15 @@ public/data/landmark-photos/shanghai.webp,上海中心实拍,Ermell (Reinhold M�
 public/data/landmark-photos/swfc.webp,环球金融中心实拍,Jakub Hałun,https://commons.wikimedia.org/wiki/File:20090426_5223_Shanghai_SWFC_(edited).jpg,CC BY 4.0,等比缩小并转码
 public/src/world,四座地标与街区场景,本项目,本地程序化几何体与纹理,本项目制作,使用地图轮廓与高度
 public/src/player/models.js,角色与车辆,本项目,本地程序化建模,本项目制作,绘制低多边形角色与车辆
+public/data/riverfront.json 与 street-details.json,跨江岸线与建筑及明珠环街道节点,OpenStreetMap contributors,https://www.openstreetmap.org/copyright,ODbL 1.0,保留地图坐标和对象编号
+public/data/survey-heights.json,普通建筑遥感估高,Wanben Wu,https://zenodo.org/records/7064268,CC BY 4.0,2020 年 10 米数据与地图轮廓相交后取有效像元中位数
+public/data/city-models/flightgear.glb,23 座陆家嘴单体,Julien Nguyen / FlightGear,public/data/city-models/credits.json,GPL 2.0,配准转码并随附完整源模型与许可
+public/data/city-models/artist-landmarks.glb,三座独立塔体,NanoRay 及 jingjing-haili（原作标注张祥）,public/data/city-models/credits.json,CC BY 4.0,提取建模并配准调整材质
+public/vendor/three-Water.js 与 model-loaders,水面与模型加载,three.js authors,https://github.com/mrdoob/three.js/tree/r187/examples/jsm,MIT,引擎 0.187.0 的配套模块
+public/vendor/textures/day-sky.webp,白昼天空与环境光,Greg Zaal 及 Jarod Guest / Poly Haven,https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky,CC0 1.0,转为场景所用的离线天空贴图
+public/vendor/pannellum,球形全景播放器,Matthew Petroff 及 Pannellum 贡献者,https://github.com/mpetroff/pannellum,MIT,2.5.7 本地副本
+public/data/streetview 内的陆家嘴球图及街面序列,51 处实拍,Grab and KartaView Contributors,public/data/streetview/index.json,CC BY-SA 4.0,保留拍摄来源并转码或生成低分辨率兼容版本
+public/data/streetview 内的滨江照片,4 处实拍,Adazzy.Gonzo / Hermann Luyken / Ludger Heide / Cnchina,public/data/streetview/index.json,各图分别为 CC BY-SA 3.0 / CC0 / CC BY-SA 2.0 / CC BY 3.0,缩小或转码并保留原图链接
+public/data/river-photos 内的南段楼面和天际线实拍,外滩实拍立面,Gary Todd,public/data/river-photos/credits.html,CC0 1.0,从浦东岸照片透视校正并分层转码
+public/data/river-photos/bund-north.webp,外滩北段立面,J. Patrick Fischer,public/data/river-photos/credits.html,CC BY 3.0,全景照片裁切及背景分离并转码
+public/data/city-models/plaza-display.webp,东方明珠广场展示柱纹理,Grab and KartaView Contributors,public/data/city-models/credits.html,CC BY-SA 4.0,原图裁切透视校正及对比度调整

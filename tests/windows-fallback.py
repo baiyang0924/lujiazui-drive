@@ -43,7 +43,9 @@ def run():
                     if cmd.poll() is not None or time.monotonic() >= deadline:
                         raise
                     time.sleep(.1)
-            for name in ['index.html', 'src/ui/coordinates.js', 'data/world.json', 'vendor/three.module.js']:
+            for name in ['index.html', 'src/ui/coordinates.js', 'data/world.json', 'vendor/three.module.js',
+                         'data/city-models/artist-landmarks.glb', 'data/city-models/flightgear-source.zip',
+                         'data/river-photos/bund-north.webp', 'vendor/pannellum/pannellum.js']:
                 with opener.open(url + name, timeout=5) as response:
                     data = response.read()
                     assert data == (root / 'public' / name).read_bytes()

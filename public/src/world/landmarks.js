@@ -1,3 +1,5 @@
+import {GLTFLoader} from '../../vendor/model-loaders/GLTFLoader.js';
+import {buildPearlPlaza} from './pearl-plaza.js';
 import {beam, box, drum, ring, skin} from './geometry.js';
 
 const metal = '#c6c8bc';
@@ -121,7 +123,7 @@ function jinMao(glass,solid) {
   drum(solid,398,420.5,2.3,.17,'#ccd0c4',8);
 }
 
-export function addLandmarks(world,solid,glass) {
+function addProceduralLandmarks(world,solid,glass) {
   for(const site of world.landmarks) {
     const [x,z]=site.position;
     const rotation=site.type==='swfc'?.72:0;
@@ -134,4 +136,104 @@ export function addLandmarks(world,solid,glass) {
   }
   solid.origin(0,0);
   glass.origin(0,0);
+}
+
+const detailedObjects = new Set();
+
+export function hasDetailedBuilding(id) {
+  return detailedObjects.has(id);
+}
+
+function finishMaterials(group) {
+  const visited = new Set();
+  group.traverse(node => {
+    if (!node.isMesh) return;
+    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+      if (visited.has(material)) continue;
+      visited.add(material);
+      const flight = !!material.map;
+      const pearlGlass = material.name.startsWith('pearl-') && material.color.r > material.color.g*1.6;
+      if (pearlGlass) {material.metalness=.65; material.roughness=.29;}
+      material.envMapIntensity = flight || pearlGlass || material.userData.facade ? 1.0 : .48;
+      if (material.map) material.map.anisotropy = 8;
+      if (!material.userData.facade && !flight && !pearlGlass) continue;
+      // 厘米级的窗框用距离衰减和屏幕导数抗锯齿，保持沿街和远处的幕墙尺度一致。
+      material.customProgramCacheKey = () => [flight,pearlGlass,material.name==='jin-mao-tower.png'].join('/');
+      material.onBeforeCompile = shader => {
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 panelPos; varying vec3 panelNormal;');
+        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\npanelPos=position;panelNormal=normal;');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 panelPos; varying vec3 panelNormal;');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          vec3 an=abs(normalize(panelNormal));
+          ${flight ? 'float lum=dot(diffuseColor.rgb,vec3(.213,.715,.072)); diffuseColor.rgb=mix(vec3(lum),diffuseColor.rgb,.53);' : ''}
+          ${material.name==='jin-mao-tower.png' ? 'diffuseColor.rgb=sqrt(max(diffuseColor.rgb,0.))*vec3(1.05,1.06,1.10)+.043;' : ''}
+          ${pearlGlass ? `float az=atan(panelPos.z+153.92,panelPos.x+260.74)/6.2831853+.5;
+              vec2 crystal=vec2(az*56.,panelPos.y*.41);crystal.x+=.5*floor(crystal.y);
+              vec2 cellSize=max(fwidth(crystal),vec2(.001));vec2 edge=abs(fract(crystal+.5)-.5);
+              float seam=1.-smoothstep(.020,.020+max(cellSize.x,cellSize.y),min(min(edge.x,edge.y),abs(fract(crystal.x+crystal.y)-.5)));
+              float rnd=fract(sin(dot(floor(crystal),vec2(71.31,21.79)))*1357.9);
+              diffuseColor.rgb*=.78+rnd*.55;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.20,.21),seam*.63);` : ''}
+          vec2 grid=vec2(an.x>an.z?panelPos.z:panelPos.x,panelPos.y)/vec2(1.65,4.15);
+          vec2 footprint=max(fwidth(grid),vec2(.0002));
+          vec2 frame=1.-smoothstep(vec2(.013)-footprint*.5,vec2(.013)+footprint*.5,abs(fract(grid+.5)-.5));
+          frame*=1.-smoothstep(vec2(.20),vec2(.65),footprint);
+          float glazing=(1.-smoothstep(.45,.85,an.y));
+          vec2 cell=floor(grid);
+          float tone=fract(sin(dot(cell,vec2(23.17,11.93)))*1471.71);
+          diffuseColor.rgb*=1.-.19*glazing*max(frame.x,frame.y);
+          diffuseColor.rgb*=1.+(tone-.5)*.125*glazing*(1.-smoothstep(.12,.43,max(footprint.x,footprint.y)));`);
+      };
+    }
+  });
+}
+
+function markImportedFootprints(world, alignment) {
+  for (const item of alignment) {
+    const children = world.buildingParts.filter(p=>p.parentId===item.building);
+    const parent = world.buildings.find(b=>b.id===item.building);
+    if (!parent) continue;
+    // 低层裙房仍沿地图原有大轮廓绘制，保持街面与商业入口连续。
+    if (!children.length || parent.height > 45 || item.source === 'shanghai-stock-exchange-building') {
+      detailedObjects.add(parent.id);
+    }
+    for (const part of children) {
+      const separateTower = item.source==='bocom-financial-towers' && part.id==='part447130389';
+      if (part.height > 35 && !separateTower) detailedObjects.add(part.id);
+    }
+  }
+}
+
+export async function addLandmarks(world,solid,glass,scene) {
+  detailedObjects.clear();
+  if (!scene) { addProceduralLandmarks(world,solid,glass); return; }
+  buildPearlPlaza(world,scene,solid,detailedObjects);
+  const loader=new GLTFLoader();
+  const base=new URL('../../data/city-models/',import.meta.url);
+  const [flight,artists]=await Promise.allSettled([
+    Promise.all([
+      loader.loadAsync(new URL('flightgear.glb',base).href),
+      fetch(new URL('alignment.json',base)).then(response=>{
+        if(!response.ok)throw Error('建筑配准资料载入失败');
+        return response.json();
+      })
+    ]),
+    loader.loadAsync(new URL('artist-landmarks.glb',base).href)
+  ]);
+  const ready=new Set();
+  if(flight.status==='fulfilled'){
+    const [model,alignment]=flight.value;
+    model.scene.name='FlightGear 陆家嘴建筑';
+    finishMaterials(model.scene);
+    scene.add(model.scene);
+    markImportedFootprints(world,alignment);
+    ready.add('jinmao');
+  } else console.warn('未能载入 FlightGear 模型',flight.reason);
+  if(artists.status==='fulfilled'){
+    const model=artists.value;
+    model.scene.name='署名作者地标';
+    finishMaterials(model.scene);
+    scene.add(model.scene);
+    for(const type of ['shanghai','swfc','pearl'])ready.add(type);
+  } else console.warn('未能载入地标模型',artists.reason);
+  if(ready.size<4)addProceduralLandmarks({landmarks:world.landmarks.filter(l=>!ready.has(l.type))},solid,glass);
 }

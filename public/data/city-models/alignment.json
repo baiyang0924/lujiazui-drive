@@ -1,0 +1,209 @@
+[
+  {
+    "source": "bocom-financial-towers",
+    "building": "w164971470",
+    "name": "交银金融大厦",
+    "yaw": 306,
+    "footprintScale": 1.218,
+    "outlineIoU": 0.906,
+    "footprint": "w164971470"
+  },
+  {
+    "source": "shanghai-bank-of-china-tower",
+    "building": "w164957811",
+    "name": "中银大厦",
+    "yaw": 32,
+    "footprintScale": 1.138,
+    "outlineIoU": 0.859,
+    "footprint": "w164957811"
+  },
+  {
+    "source": "aurora-plaza",
+    "building": "w164970992",
+    "name": "震旦国际大楼",
+    "yaw": 96,
+    "footprintScale": 0.956,
+    "outlineIoU": 0.926,
+    "footprint": "w164970992"
+  },
+  {
+    "source": "china-ping-an-financial-tower",
+    "building": "w520990201",
+    "name": "中国平安金融大厦",
+    "yaw": 314,
+    "footprintScale": 1.166,
+    "outlineIoU": 0.854,
+    "footprint": "w520990201"
+  },
+  {
+    "source": "pudong-shangri-la-hotel-extension",
+    "building": "w281583582",
+    "name": "香格里拉酒店",
+    "yaw": 174,
+    "footprintScale": 0.874,
+    "outlineIoU": 0.918,
+    "footprint": "w281583582"
+  },
+  {
+    "source": "shanghai-pudong-customs-building",
+    "building": "w165166879",
+    "name": "浦东海关大楼",
+    "yaw": 334,
+    "footprintScale": 1.003,
+    "outlineIoU": 0.896,
+    "footprint": "w165166879"
+  },
+  {
+    "source": "bea-financial-tower",
+    "building": "w446935274",
+    "name": "东亚银行金融大厦",
+    "yaw": 214,
+    "footprintScale": 0.85,
+    "outlineIoU": 0.766,
+    "footprint": "w446935274"
+  },
+  {
+    "source": "bank-of-shanghai-headquarters",
+    "building": "r12980923",
+    "name": "上海银行大厦",
+    "yaw": 248,
+    "footprintScale": 0.85,
+    "outlineIoU": 0.613,
+    "footprint": "r12980923"
+  },
+  {
+    "source": "shanghai-stock-exchange-building",
+    "building": "w1274074066",
+    "name": "上海证券交易所",
+    "yaw": 58,
+    "footprintScale": 1.133,
+    "outlineIoU": 0.759,
+    "footprint": "w1274074066"
+  },
+  {
+    "source": "china-insurance-building-shanghai",
+    "building": "w135840678",
+    "name": "中国保险大厦",
+    "yaw": 282,
+    "footprintScale": 1.22,
+    "outlineIoU": 0.767,
+    "footprint": "w135840678"
+  },
+  {
+    "source": "china-merchants-bank-mansion",
+    "building": "w164971463",
+    "name": "招商银行上海大厦",
+    "yaw": 330,
+    "footprintScale": 1.027,
+    "outlineIoU": 0.966,
+    "footprint": "w164971463"
+  },
+  {
+    "source": "china-merchants-tower",
+    "building": "w164972436",
+    "name": "招商局大厦",
+    "yaw": 332,
+    "footprintScale": 0.894,
+    "outlineIoU": 0.971,
+    "footprint": "w164972436"
+  },
+  {
+    "source": "zhongrong-jasper-tower",
+    "building": "r12981309",
+    "name": "中融碧玉蓝天大厦",
+    "yaw": 60,
+    "footprintScale": 1.22,
+    "outlineIoU": 0.871,
+    "footprint": "part164971467"
+  },
+  {
+    "source": "world-finance-tower",
+    "building": "r12981303",
+    "name": "世界金融大厦",
+    "yaw": 284,
+    "footprintScale": 0.991,
+    "outlineIoU": 0.823,
+    "footprint": "r12981303"
+  },
+  {
+    "source": "pudong-international-information-port",
+    "building": "w164972435",
+    "name": "上海信息大楼",
+    "yaw": 22,
+    "footprintScale": 0.944,
+    "outlineIoU": 0.878,
+    "footprint": "w164972435"
+  },
+  {
+    "source": "huaneng-union-tower",
+    "building": "w965047362",
+    "name": "华能联合大厦",
+    "yaw": 58,
+    "footprintScale": 0.988,
+    "outlineIoU": 0.888,
+    "footprint": "w965047362"
+  },
+  {
+    "source": "hang-seng-bank-tower",
+    "building": "w965047400",
+    "name": "恒生银行大厦",
+    "yaw": 58,
+    "footprintScale": 0.856,
+    "outlineIoU": 0.974,
+    "footprint": "part1573398680"
+  },
+  {
+    "source": "golden-landmark-tower",
+    "building": "w164903482",
+    "name": "黄金置地大厦",
+    "yaw": 52,
+    "footprintScale": 1.006,
+    "outlineIoU": 0.986,
+    "footprint": "w164903482"
+  },
+  {
+    "source": "huaxia-bank-tower",
+    "building": "r12981305",
+    "name": "华夏银行大厦",
+    "yaw": 50,
+    "footprintScale": 0.85,
+    "outlineIoU": 0.741,
+    "footprint": "r12981305"
+  },
+  {
+    "source": "china-development-bank-tower",
+    "building": "w166126956",
+    "name": "国家开发银行大厦",
+    "yaw": 60,
+    "footprintScale": 1.139,
+    "outlineIoU": 0.836,
+    "footprint": "w166126956"
+  },
+  {
+    "source": "jin-mao-tower",
+    "building": "jinmao",
+    "name": "金茂大厦",
+    "yaw": 36,
+    "footprintScale": 1.22,
+    "outlineIoU": 0.9,
+    "footprint": "w376075961"
+  },
+  {
+    "source": "shanghai-ifc",
+    "building": "w164968674",
+    "name": "汇丰银行大楼",
+    "yaw": 280,
+    "footprintScale": 0.952,
+    "outlineIoU": 0.878,
+    "footprint": "w164968674"
+  },
+  {
+    "source": "shanghai-ifc",
+    "building": "w423304682",
+    "name": "国金中心二期",
+    "yaw": 298,
+    "footprintScale": 1.038,
+    "outlineIoU": 0.901,
+    "footprint": "w423304682"
+  }
+]

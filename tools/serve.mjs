@@ -15,7 +15,7 @@ async function loadBrowserKey() {
   const keyLine = source.split(/\r?\n/).find(line => /^[ \t]*BAIDU_MAP_AK[ \t]*=/.test(line));
   return process.env.BAIDU_MAP_AK?.trim() || keyLine?.slice(keyLine.indexOf('=')+1).trim() || '';
 }
-const mime = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml' };
+const mime = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml', '.glb':'model/gltf-binary', '.zip':'application/zip', '.txt':'text/plain; charset=utf-8' };
 
 const server = http.createServer(async (req,res) => {
   try {

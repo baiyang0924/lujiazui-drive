@@ -8,6 +8,7 @@ import { dist, routePointReached, targetFor } from '../public/src/ui/atlas.js'
 
 const data = new URL('../public/data/',import.meta.url)
 const world = JSON.parse(await readFile(new URL('world.json',data),'utf8'))
+Object.assign(world,JSON.parse(await readFile(new URL('street-details.json',data),'utf8')))
 const guide = JSON.parse(await readFile(new URL('pearl-shanghai-route.json',data),'utf8'))
 
 test('从东方明珠出生点沿道路实走示范路线，绕开建筑与水面后抵达上海中心', () => {

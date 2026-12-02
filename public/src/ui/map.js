@@ -14,7 +14,7 @@ function streetCandidates(world){
   });
   streetCache.set(world,ranked);return ranked;
 }
-export function drawMap(canvas, world, state, {full=false, target=null, route=null}={}) {
+export function drawMap(canvas, world, state, {full=false, target=null, route=null, photoPoints=[]}={}) {
   const r=canvas.getBoundingClientRect();
   if(!r.width||!r.height)return;
   const w=r.width,h=r.height,d=Math.min(devicePixelRatio||1,2);
@@ -35,6 +35,13 @@ export function drawMap(canvas, world, state, {full=false, target=null, route=nu
   for(const r of world.roads){
     if(r.width<4&&!full)continue;
     path(r.points,null,r.width>=9?'#98a59f':'#657b7b',Math.max(.55,r.width*scale*.78));
+  }
+  if(full && photoPoints.length){
+    ctx.fillStyle='#7fe1ef';ctx.strokeStyle='#174851';ctx.lineWidth=1;
+    for(const point of photoPoints){
+      const [x,y]=xy([point.x,point.z]);
+      ctx.beginPath();ctx.arc(x,y,point.kind==='sphere'?4.5:2.7,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
   }
   if(route){path(route,null,'#263729',full?5:4);path(route,null,'#d9f78a',full?2.8:2.2);}
   ctx.font='600 '+(full?13:10)+'px Microsoft YaHei, sans-serif';ctx.textBaseline='middle';
@@ -62,4 +69,5 @@ export function drawMap(canvas, world, state, {full=false, target=null, route=nu
   ctx.fillStyle='#eef6db';ctx.textAlign='left';ctx.font='bold 12px Consolas';ctx.fillText('N',9,12);
   ctx.beginPath();ctx.moveTo(12,20);ctx.lineTo(9,28);ctx.lineTo(15,28);ctx.closePath();ctx.fill();
   const meters=full?200:100,width=meters*scale,rx=w-10;ctx.strokeStyle='#def0df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rx-width,h-12);ctx.lineTo(rx-width,h-8);ctx.lineTo(rx,h-8);ctx.lineTo(rx,h-12);ctx.stroke();ctx.textAlign='right';ctx.font='10px Microsoft YaHei';ctx.fillText(meters+' 米',rx,h-17);
+  return photoPoints.map(p=>({id:p.id,screen:xy([p.x,p.z])}));
 }

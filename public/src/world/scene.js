@@ -1,8 +1,12 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch,polygon,box,inside} from './geometry.js';
-import {addLandmarks} from './landmarks.js';
+import {addLandmarks,hasDetailedBuilding} from './landmarks.js';
 import {makeStreets,plantTrees,SignAtlas} from './streets.js';
-import {addSky,addGroundShadows,facadeTexture,streetMaterial,glassMaterial,shopfrontTexture,rng} from './surfaces.js';
+import {loadStreetDetails} from './district-data.js';
+import {buildRiver} from './river.js';
+import {buildSkywalk} from './skywalk.js';
+import {addFixtures} from './fixtures.js';
+import {addSky,facadeTexture,streetMaterial,glassMaterial,shopfrontTexture,rng} from './surfaces.js';
 
 const towerColors=['#a5bac0','#b7c6c3','#97b4c1','#adc0c4','#c0c5ba','#91a7b0','#b5b4a8'];
 const houseColors=['#d7cbbb','#d7cbb0','#ced0c3','#d7d5ca','#c2c7bb','#c8baaa'];
@@ -73,7 +77,7 @@ function buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs) {
     occupants.get(poi.buildingId).push(poi);
   }
   for(const b of world.buildings){
-    if(!b.footprint?.length)continue;
+    if(!b.footprint?.length||hasDetailedBuilding(b.id))continue;
     const h=b.height,sites=occupants.get(b.id)||[];
     const smooth=h>75||b.type==='office'||b.type==='commercial';
     const cladding=smooth?glass:masonry, palette=smooth?towerColors:houseColors;
@@ -101,7 +105,7 @@ function buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs) {
     if(title&&h>90)putSign(signs,title,'building',side,h-8,side.w*.88,3.5);
     const facadePhoto=world.userPhotos?.[title];
     if(facadePhoto)placePhoto(scene,facadePhoto,side,Math.max(2,h-1));
-    const shops=sites.filter(p=>shopCategories.has(p.category)&&p.name!==title).slice(0,Math.min(4,Math.floor(side.w/6)));
+    const shops=sites.filter(p=>shopCategories.has(p.category)&&p.name!==title&&world.userPhotos?.[p.name]).slice(0,Math.min(4,Math.floor(side.w/6)));
     const cellWidth=Math.min(12,side.w/Math.max(1,shops.length));
     shops.forEach((shop,i)=>{
       const shift=(i-(shops.length-1)/2)*cellWidth;
@@ -115,7 +119,7 @@ function buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs) {
   }
   for(const part of world.buildingParts??[]){
     const base=part.minHeight??0;
-    if(!part.footprint?.length||part.height<=base)continue;
+    if(!part.footprint?.length||part.height<=base||hasDetailedBuilding(part.id))continue;
     const color=towerColors[Math.floor(random()*towerColors.length)];
     exterior(glass,part.footprint,part.height,color,base);
     for(const hole of part.holes??[])exterior(glass,hole,part.height,color,base);
@@ -123,48 +127,17 @@ function buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs) {
   }
 }
 
-function waterMaterial(){
-  return new THREE.ShaderMaterial({
-    side:THREE.DoubleSide,
-    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),
-    fog:true,
-    vertexShader:`varying vec2 waterPos;
-      #include <fog_pars_vertex>
-      void main(){
-        waterPos=position.xz;
-        vec4 mvPosition=modelViewMatrix*vec4(position,1.);
-        gl_Position=projectionMatrix*mvPosition;
-        #include <fog_vertex>
-      }`,
-    fragmentShader:`varying vec2 waterPos;
-      #include <fog_pars_fragment>
-      void main(){
-        vec2 p=waterPos;
-        float band=sin(p.y*1.48+sin(p.x*.041+sin(p.y*.04)*2.2)*2.7+sin(p.x*.21)*.6);
-        float spark=smoothstep(.80,1.,band)*smoothstep(.15,.88,sin(p.x*.29+p.y*.065));
-        spark*=1.-smoothstep(.15,1.7,fwidth(p.y));
-        float broad=.5+.5*sin(p.x*.016+p.y*.033+sin(p.y*.033)*1.4);
-        vec3 base=mix(vec3(.145,.273,.27),vec3(.205,.367,.35),broad*.65);
-        gl_FragColor=vec4(base+vec3(.145,.125,.095)*spark,1.);
-        #include <fog_fragment>
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`
-  });
-}
-
-export function buildCity(scene,world) {
-  addSky(scene);
+export async function buildCity(scene,world) {
+  await Promise.all([loadStreetDetails(world),addSky(scene)]);
   const solid=new GeometryBatch(),glass=new GeometryBatch(),masonry=new GeometryBatch();
-  const terrain=new GeometryBatch(),surface=new GeometryBatch(),boards=new GeometryBatch(),shopWindows=new GeometryBatch();
+  const terrain=new GeometryBatch(),boards=new GeometryBatch(),shopWindows=new GeometryBatch();
   const signs=new SignAtlas(boards);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(22000,22000),new THREE.MeshLambertMaterial({color:'#b9beaa'}));
-  floor.rotation.x=-Math.PI/2;floor.position.y=-.14;scene.add(floor);
+  const [river]=await Promise.all([buildRiver(scene,world),addLandmarks(world,solid,glass,scene)]);
   for(const p of world.parks)polygon(terrain,p.footprint,p.holes,.02,'#9aad86');
-  for(const w of world.water)for(const ring of w.polygons)polygon(surface,ring,w.holes,.036,'#ffffff');
+  buildSkywalk(scene,world);
   const {trees,segments}=makeStreets(world,terrain,solid,signs);
   buildings(scene,world,solid,glass,masonry,shopWindows,segments,signs);
-  addLandmarks(world,solid,glass);
+  addFixtures(world,terrain,solid,signs,segments);
   const opt={vertexColors:true,side:THREE.DoubleSide};
   terrain.finish(scene,streetMaterial(opt),'道路与绿地');
   solid.finish(scene,new THREE.MeshLambertMaterial(opt),'城市构件与地标');
@@ -172,7 +145,13 @@ export function buildCity(scene,world) {
   masonry.finish(scene,new THREE.MeshLambertMaterial({...opt,map:facadeTexture(true)}),'普通建筑外墙');
   boards.finish(scene,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:signs.texture()}),'建筑店铺与路名牌');
   shopWindows.finish(scene,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,map:shopfrontTexture()}),'临街橱窗');
-  surface.finish(scene,waterMaterial(),'黄浦江与水面');
+
   plantTrees(scene,trees);
-  addGroundShadows(scene,world,trees);
+  // 静态城区只需绘制一次太阳阴影，桥梁、台阶和附近建筑的遮挡直接来自三维几何。
+  scene.traverse(mesh=>{
+    if(!mesh.isMesh||mesh.isWater)return;
+    mesh.receiveShadow=true;
+    if(mesh.material?.isMeshStandardMaterial||mesh.material?.isMeshLambertMaterial)mesh.castShadow=true;
+  });
+  return river;
 }

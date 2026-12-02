@@ -119,106 +119,21 @@ export function shopfrontTexture(){
 }
 
 export function glassMaterial(options){
-  const mat=new THREE.MeshPhongMaterial({...options,map:facadeTexture(),shininess:58,specular:'#65777f'});
-  // 用观察方向和建筑高度混合天光反射，让玻璃在街面仰视及高处俯视时有不同的明暗。
-  mat.onBeforeCompile=shader=>{
-    shader.vertexShader='varying float facadeHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nfacadeHeight=position.y;');
-    shader.fragmentShader='varying float facadeHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-      vec3 direction=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-      float high=smoothstep(-.22,.45,direction.y+min(facadeHeight/1400.,.34));
-      float band=.5+.5*sin(atan(direction.x,direction.z)*5.3+facadeHeight*.006);
-      vec3 sky=mix(vec3(.10,.155,.19),vec3(.40,.63,.77),high);
-      float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
-      outgoingLight=mix(outgoingLight,sky*(.74+.40*band),.19+.22*fresnel);
-      #include <opaque_fragment>`);
-  };
-  return mat;
+  return new THREE.MeshStandardMaterial({...options,map:facadeTexture(),roughness:.24,metalness:.51,envMapIntensity:.95});
 }
 
-export function addSky(scene) {
-  const haze = '#c9dce1';
-  scene.background=new THREE.Color(haze);
-  scene.fog=new THREE.FogExp2(haze,.000205);
-  const hemi=new THREE.HemisphereLight('#ebf3fa','#c2bb9f',1.7);
-  const sun=new THREE.DirectionalLight('#ffefcf',2.0);
-  sun.position.set(-900,1250,-650);
-  scene.add(hemi,sun);
-  // 天空随相机平移，防止在可漫游地图边缘露出球体边缘。
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(1,32,18),new THREE.ShaderMaterial({
-    side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,
-    uniforms:{
-      horizon:{value:new THREE.Color(haze)},zenith:{value:new THREE.Color('#528db8')},
-      middle:{value:new THREE.Color('#83b7d4')},cloud:{value:new THREE.Color('#f4f4ed')}
-    },
-    vertexShader:`varying vec3 direction;
-      void main(){
-        direction=position;
-        vec4 pos=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
-        gl_Position=pos.xyww;
-      }`,
-    fragmentShader:`uniform vec3 horizon;uniform vec3 middle;uniform vec3 zenith;uniform vec3 cloud;
-      varying vec3 direction;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      float noise(vec2 p){
-        vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
-      }
-      void main(){
-        vec3 d=normalize(direction);
-        float y=max(d.y,0.);
-        vec3 col=mix(horizon,middle,smoothstep(-.015,.22,y));
-        col=mix(col,zenith,smoothstep(.23,1.,y));
-        vec2 p=d.xz/max(.055,y)*vec2(2.1,3.1);
-        float cloudMass=noise(p)*.54+noise(p*2.14)*.29+noise(p*4.1)*.12+noise(p*8.4)*.05;
-        float opacity=smoothstep(.48,.74,cloudMass)*smoothstep(.025,.22,y);
-        col=mix(col,cloud,opacity*.46);
-        gl_FragColor=vec4(col,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`
-  }));
-  sky.renderOrder=-100;
-  sky.frustumCulled=false;
-  scene.add(sky);
-}
-
-// 将静态建筑的地面投影烘焙到一张透明图上，让道路和人行道在街面视角都有阴影。
-export function addGroundShadows(scene,world,trees) {
-  const {minX,maxX,minZ,maxZ}=world.meta.bounds;
-  const width=maxX-minX, height=maxZ-minZ;
-  const cvs=document.createElement('canvas');
-  cvs.width=cvs.height=2048;
-  const ctx=cvs.getContext('2d');
-  ctx.setTransform(cvs.width/width,0,0,cvs.height/height,-minX*cvs.width/width,-minZ*cvs.height/height);
-  const fill = ring => {
-    if(!ring?.length) return;
-    ctx.beginPath();
-    ctx.moveTo(ring[0][0],ring[0][1]);
-    for(const [x,z] of ring.slice(1)) ctx.lineTo(x,z);
-    ctx.closePath();ctx.fill();
-  };
-  ctx.fillStyle='#465464';
-  for(const b of [...world.buildings,...(world.buildingParts??[]),...world.landmarks]){
-    let poly=b.footprint;
-    if(!poly?.length) continue;
-    const dx=b.height*.51, dz=b.height*.32;
-    const projected=poly.map(([x,z])=>[x+dx,z+dz]);
-    fill(poly);fill(projected);
-    for(let i=0;i<poly.length;i++){
-      const j=(i+1)%poly.length;
-      fill([poly[i],poly[j],projected[j],projected[i]]);
-    }
-  }
-  for(const [x,z,r] of trees){
-    ctx.beginPath();ctx.ellipse(x+2.5,z+1.7,r*1.12,r*.83,.4,0,Math.PI*2);ctx.fill();
-  }
-  const tex=new THREE.CanvasTexture(cvs);
-  tex.colorSpace=THREE.SRGBColorSpace;
-  const layer=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({
-    map:tex,transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2
-  }));
-  layer.rotation.x=-Math.PI/2;
-  layer.position.set((minX+maxX)/2,.15,(minZ+maxZ)/2);
-  scene.add(layer);
+export async function addSky(scene){
+  const sky=await new THREE.TextureLoader().loadAsync(new URL('../../vendor/textures/day-sky.webp',import.meta.url).href);
+  sky.mapping=THREE.EquirectangularReflectionMapping;
+  sky.colorSpace=THREE.SRGBColorSpace;
+  scene.background=sky;scene.environment=sky;
+  scene.backgroundRotation.y=scene.environmentRotation.y=1.98;
+  scene.environmentIntensity=.75;
+  scene.fog=new THREE.FogExp2('#bbd0da',.000155);
+  const sun=new THREE.DirectionalLight('#fff2d9',2.15);
+  sun.position.set(-900,1220,-670);
+  sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+  Object.assign(sun.shadow.camera,{left:-1220,right:1220,top:1250,bottom:-1250,near:60,far:3600});
+  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00009;sun.shadow.normalBias=.35;
+  scene.add(sun,new THREE.HemisphereLight('#e2eef9','#b7a18a',1.32));
 }

@@ -50,7 +50,7 @@ export class SignAtlas {
     if(this.cards.size>=512)return null;
     const i=this.cards.size, x=(i%8)*256, y=Math.floor(i/8)*64;
     const ctx=this.ctx;
-    const dark={road:'#14696a',shop:'#724e42',building:'#324c53'};
+    const dark={road:'#14696a',shop:'#724e42',building:'#324c53',metro:'#075b8f'};
     ctx.fillStyle=dark[kind];ctx.fillRect(x+1,y+1,254,62);
     ctx.strokeStyle=kind==='road'?'#c9e3d4':'#b2b5a7';
     ctx.lineWidth=1.7;ctx.strokeRect(x+3,y+4,250,56);
@@ -80,7 +80,8 @@ export function makeStreets(world,ground,solid,signs) {
   const random=rng(8042), trees=[], segments=[], junctions=new Map(), namedSigns=[];
   const obstacles=[...world.buildings,...world.landmarks].map(x=>x.footprint)
     .concat(world.water.flatMap(w=>w.polygons)).filter(p=>p?.length>=3).map(ring=>({ring,box:bounds(ring)}));
-  const streets=world.roads.filter(r=>r.points.length>1);
+  const bridges=new Set(world.walkways.map(way=>way.id));
+  const streets=world.roads.filter(r=>r.points.length>1&&!bridges.has(r.id));
   const major=streets.filter(r=>driveable(r)&&r.width>=7);
   // 路段按地图元素分开保存；同一条双向道路可能有两条相邻中心线，所有车道需一起避让。
   const blocks=[];
@@ -107,6 +108,7 @@ export function makeStreets(world,ground,solid,signs) {
     if(contains(obstacles,x,z)||onRoad(x,z,.8))return;
     trees.push([x,z,r]);occupied.add(cellX+','+cellZ);
   };
+  for(const f of world.fixtures||[])if(f.kind==='tree')placeTree(...f.p,2.6);
   for(const road of major) {
     for(const p of road.points) {
       const key=p.join(',');
@@ -116,6 +118,8 @@ export function makeStreets(world,ground,solid,signs) {
   }
   for(const road of streets) {
     const pts=road.points, normals=offsets(pts), w=road.width/2;
+    const cls=world.roadAttributes?.[road.id.split(':')[0]]||{};
+    const divided=cls.oneway==='yes'||cls.oneway==='-1'||cls.junction==='roundabout';
     const street=driveable(road), arterial=street&&road.width>=7;
     let phase=0;
     for(let i=1;i<pts.length;i++) {
@@ -127,11 +131,11 @@ export function makeStreets(world,ground,solid,signs) {
       if(arterial){
         band(ground,p,q,u,v,-w+.24,-w+.37,.115,'#d2cbb6');
         band(ground,p,q,u,v,w-.37,w-.24,.115,'#d2cbb6');
-        if(w>=5.5)band(ground,p,q,u,v,-.09,.09,.118,'#d8b264');
-        const laneCount=Math.max(2,Math.round(road.width/3.5));
+        if(w>=5.5&&!divided)band(ground,p,q,u,v,-.09,.09,.118,'#d8b264');
+        const laneCount=Math.max(1,Number.parseInt(cls.lanes)||Math.round(road.width/3.5));
         for(let lane=1;lane<laneCount;lane++){
           const offset=-w+2*w*lane/laneCount;
-          if(Math.abs(offset)<.2&&w>=5.5)continue;
+          if(Math.abs(offset)<.2&&w>=5.5&&!divided)continue;
           for(let j=(7-(phase%7))%7;j+2.8<len;j+=7){
             mark(ground,p[0]+dx*(j+1.4)-dz*offset,p[1]+dz*(j+1.4)+dx*offset,dx,dz,.13,2.8,'#d9d7c8');
           }
@@ -154,7 +158,7 @@ export function makeStreets(world,ground,solid,signs) {
         const junction=junctions.get(p.join(','));
         if(len>13&&junction?.size>1){
           const cx=p[0]+dx*7,cz=p[1]+dz*7;
-          for(let k=-w+.75;k<w-.4;k+=1.15)mark(ground,cx-dz*k,cz+dx*k,dx,dz,.51,3.25,'#dedaca',.128);
+
           if(road.name&&!namedSigns.some(s=>s[0]===road.name&&Math.hypot(s[1]-cx,s[2]-cz)<125)){
             const x=cx-dz*(w+1.1),z=cz+dx*(w+1.1);
             beam(solid,[x,0,z],[x,3.7,z],.07,'#959a8b',6);

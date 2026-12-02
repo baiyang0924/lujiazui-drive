@@ -1,0 +1,212 @@
+[
+  {
+    "name": "aurora-plaza",
+    "title": "Aurora Plaza - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2446",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/aurora-plaza.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "bank-of-shanghai-headquarters",
+    "title": "Bank of Shanghai Headquarters - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2447",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/bank-of-shanghai-headquarters.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "bea-financial-tower",
+    "title": "BEA Financial Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2695",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/bea-financial-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "bocom-financial-towers",
+    "title": "Bocom Financial Towers - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2378",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/bocom-financial-towers.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "china-development-bank-tower",
+    "title": "China Development Bank Tower",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/3032",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/china-development-bank-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "china-insurance-building-shanghai",
+    "title": "China Insurance Building - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2637",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/china-insurance-building-shanghai.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "china-merchants-bank-mansion",
+    "title": "China Merchants Bank Mansion - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2638",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/china-merchants-bank-mansion.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "china-merchants-tower",
+    "title": "China Merchants Tower",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2640",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/china-merchants-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "china-ping-an-financial-tower",
+    "title": "China Ping An Financial Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2644",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/china-ping-an-financial-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "golden-landmark-tower",
+    "title": "Golden Landmark Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2677",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/golden-landmark-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "hang-seng-bank-tower",
+    "title": "Hang Seng Bank Tower",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2660",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/hang-seng-bank-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "huaneng-union-tower",
+    "title": "Huaneng Union Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2657",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/huaneng-union-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "huaxia-bank-tower",
+    "title": "Huaxia Bank Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2833",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/huaxia-bank-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "jin-mao-tower",
+    "title": "Jin Mao Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2085",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/jin-mao-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "pudong-international-information-port",
+    "title": "Pudong International Information Port",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2652",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/pudong-international-information-port.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "pudong-shangri-la-hotel-extension",
+    "title": "Pudong Shangri La Hotel Extension - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2659",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/pudong-shangri-la-hotel-extension.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "shanghai-bank-of-china-tower",
+    "title": "Shanghai Bank of China Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2424",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/shanghai-bank-of-china-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "shanghai-ifc",
+    "title": "Shanghai IFC - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2641",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/shanghai-ifc.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "shanghai-pudong-customs-building",
+    "title": "Shanghai Pudong Customs Building",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2661",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/shanghai-pudong-customs-building.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "shanghai-stock-exchange-building",
+    "title": "Shanghai Stock Exchange Building - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2459",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/shanghai-stock-exchange-building.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "world-finance-tower",
+    "title": "World Finance Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2646",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/world-finance-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "name": "zhongrong-jasper-tower",
+    "title": "Zhongrong Jasper Tower - Shanghai - China",
+    "author": "Julien Nguyen",
+    "source": "https://scenery.flightgear.org/models/2643",
+    "file": "https://flightgear.sourceforge.net/scenery/Objects/e120n30/e121n31/zhongrong-jasper-tower.ac",
+    "license": "GPL-2.0"
+  },
+  {
+    "title": "Shanghai Tower",
+    "author": "NanoRay (https://sketchfab.com/NanoRay)",
+    "source": "https://sketchfab.com/3d-models/shanghai-tower-e24fd5a66bbb4faaa7a8e26d3e7478fa",
+    "file": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-138/e24fd5a66bbb4faaa7a8e26d3e7478fa.glb",
+    "license": "CC BY 4.0",
+    "changes": "调整米制尺度、表面和地理朝向"
+  },
+  {
+    "title": "Shanghai WFC",
+    "author": "NanoRay (https://sketchfab.com/NanoRay)",
+    "source": "https://sketchfab.com/3d-models/shanghai-wfc-ce4389da68b54732b216fc04f765d4db",
+    "file": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-148/ce4389da68b54732b216fc04f765d4db.glb",
+    "license": "CC BY 4.0",
+    "changes": "调整米制尺度、表面和地理朝向"
+  },
+  {
+    "title": "The Lujiazui Financial District",
+    "author": "jingjing-haili (https://sketchfab.com/jingjing-haili) / 张祥",
+    "source": "https://sketchfab.com/3d-models/the-lujiazui-financial-district-5b886f70b79e497ebe1834017866472e",
+    "file": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-059/5b886f70b79e497ebe1834017866472e.glb",
+    "license": "CC BY 4.0",
+    "changes": "提取东方明珠，校正塔足方位、半径和球体层高，以配准广场替代原作入口的重叠低层几何"
+  },
+  {
+    "name": "plaza-display",
+    "title": "东方明珠城市广场展示柱面",
+    "author": "© Grab and KartaView Contributors",
+    "source": "https://kartaview.org/details/3278921/1",
+    "file": "plaza-display.webp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "自 7776 × 3888 全景原片按四角进行透视裁切，调整对比度"
+  }
+]

@@ -10,7 +10,7 @@ const canvas=$('scene'), modal=$('dialog'), body=$('modalBody');
 let world, renderer, scene, camera, controller, namedRoads, targets;
 let settings={photos:[],panoKey:''}, view='title', panel='', objective=null, filter='all', nearby=[], currentBuilding=null;
 let lastFrame=0, lastHud=0, elapsed=0, toastTimer, cleanupPanel=()=>{}, goals={};
-let guide, aerial, landmarkPhotos=[];
+let guide, aerial, river, streetCatalog, landmarkPhotos=[];
 const activeTags=new Map();
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const order=['pearl','jinmao','swfc','shanghai'];
@@ -26,7 +26,7 @@ function open(title,key,kicker=''){
 }
 function close(){
   if(!modal.open)return;cleanupPanel();cleanupPanel=()=>{};modal.close();panel='';
-  if(view==='play'){controller.setActive(true);canvas.focus({preventScroll:true});}
+  if(view==='play'&&controller){controller.setActive(true);canvas.focus({preventScroll:true});}
 }
 $('closeBtn').onclick=close;
 modal.addEventListener('cancel',e=>{e.preventDefault();close();});
@@ -35,19 +35,83 @@ function play(){
   if(!controller)return;
   close();view='play';document.body.dataset.view=view;controller.setActive(true);canvas.focus();lastHud=-1000;
 }
-function explore(){play();toast('按 W A S D 移动，拖动画面看四周。车就在身边，按 F 上车。');}
+function explore(){play();toast(controller.getState().canInteract?'按 W A S D 移动，拖动画面看四周。在车旁按 F 上车。':'按 W A S D 移动。按 R 可回到安全街道并找到你的车。');}
 function toggleAerial(){
   if(view==='air'){aerial.stop();play();return;}
   if(view!=='play')return;
   close();if(objective)objective.usedHint=true;controller.setActive(false);view='air';document.body.dataset.view='air';aerial.start(controller.getState());canvas.focus();lastHud=-1000;
 }
 $('backToStreet').onclick=toggleAerial;
-function title(){close();objective=null;controller.setActive(false);view='title';document.body.dataset.view=view;lastHud=-1000;camera.fov=44;resize();}
+function title(){close();objective=null;controller.setActive(false);view='title';document.body.dataset.view=view;lastHud=-1000;resize();}
+const viewpoints=[
+  {name:'滨江步道',hint:'面向黄浦江和对岸的海关钟楼',x:-681.8,z:118,heading:-1.744,level:0,tilt:-.022,fov:54},
+  {name:'明珠环桥面',hint:'俯看环岛，再沿楼梯走到街面',x:-163.11,z:93.11,heading:-.39,level:7.2,tilt:-.24},
+  {name:'东金线渡口附近',hint:'从浦东岸看渡船沿航道驶向外滩',x:-366,z:529,heading:-2.708,level:0,tilt:-.018,fov:51},
+  {name:'花园石桥路',hint:'在东泰路口抬头辨认三件套',x:399.4,z:467,heading:-.81,level:0,tilt:-.52},
+];
+function visitSpot(spot){
+  if(!controller){toast('三维城区仍在载入，请稍候。');return false;}
+  if(objective)objective.usedHint=true;
+  let found=null;
+  // 街景定位可能在楼内或江面边缘。只在机位附近校正，超出范围清楚提示。
+  for(const radius of [0,1.8,4,8,12]){
+    const count=radius?12:1;
+    for(let i=0;i<count&&!found;i++){
+      const angle=2*Math.PI*i/count;
+      const x=spot.x+Math.sin(angle)*radius,z=spot.z+Math.cos(angle)*radius;
+      found=controller.locate(x,z,spot.heading??0,spot.level??0,spot.tilt??0,spot.fov);
+    }
+    if(found)break;
+  }
+  if(!found){toast('这个拍摄位置位于当前步行范围外，可继续查看实景。');return false;}
+  if(view==='air')aerial.stop();play();hud();return true;
+}
+function viewpointsMenu(){
+  open('选择街面机位','viewpoints');
+  for(const spot of viewpoints){
+    const b=button('',()=>visitSpot(spot),'choice');
+    const label=el('span');label.append(el('strong','',spot.name),el('small','',spot.hint));b.append(label,el('b','action-text','到这里'));body.append(b);
+  }
+}
+const comparisonCamera=new THREE.PerspectiveCamera();
+function renderComparison(output,pose){
+  if(!controller||!scene||!output.isConnected)return false;
+  const rect=output.getBoundingClientRect();if(rect.width<1||rect.height<1)return false;
+  const width=Math.round(rect.width*Math.min(devicePixelRatio,1.5)),height=Math.round(rect.height*Math.min(devicePixelRatio,1.5));
+  if(output.width!==width||output.height!==height){output.width=width;output.height=height;}
+  comparisonCamera.aspect=width/height;
+  comparisonCamera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(pose.hfov/2)/comparisonCamera.aspect));
+  comparisonCamera.near=.12;comparisonCamera.far=9000;
+  comparisonCamera.position.set(pose.x,pose.eyeY,pose.z);
+  comparisonCamera.rotation.set(pose.pitch,-pose.heading,0,'YXZ');
+  comparisonCamera.updateProjectionMatrix();
+  river?.update(0,comparisonCamera);renderer.render(scene,comparisonCamera);
+  // 三维投影的宽高比与最终的面板一致。将整张绘图缓冲区缩放到右侧，保持两边视场相同。
+  output.getContext('2d').drawImage(canvas,0,0,width,height);
+  return true;
+}
+async function realStreets(initialId,startComparing=false){
+  if(objective)objective.usedHint=true;
+  open('实景认路','streets');modal.className='streets';const box=el('div');body.append(box);
+  try{
+    const mod=await import('./ui/streetview.js');if(!box.isConnected)return;
+    const dispose=await mod.showStreetView(box,{world,state:view==='title'?null:controller?.getState(),initialId,renderComparison,startComparing,
+      onLocate:p=>{
+        const section=streetCatalog?.points?.find(i=>Math.hypot(p.x-i.x,p.z-i.z)<.2);
+        const fov=p.hfov?THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(p.hfov/2)/(innerWidth/innerHeight))):undefined;
+        return visitSpot({...p,level:p.level==='bridge'||section?.kind==='sphere'?7.2:0,tilt:-(p.pitch||0),fov});
+      }});
+    if(!box.isConnected){dispose?.();return;}cleanupPanel=dispose||(()=>{});
+  }catch(error){if(box.isConnected)box.append(el('p','dialog-text','未能加载本地实拍资料。'),el('p','muted',error.message));}
+}
+$('realBtn').onclick=()=>realStreets('kv-1188115489');$('realNearbyBtn').onclick=()=>realStreets();$('viewpointsBtn').onclick=viewpointsMenu;
+$('eyeBtn').onclick=()=>controller.toggleEye();
 function help(){
   open('操作帮助','help','城市漫游');
   const dl=el('dl','keytable');
   const rows=[['W A S D / 方向键','步行移动，驾驶时前进、倒车或转向'],['拖动画面','转动视角，抬头看地标'],['Shift / 空格','步行时奔跑或跳跃，车内按空格手刹'],['F','在车旁上车，或从车内下车'],['M / E','查看城区地图，或查看附近地点'],['Tab','切换地点标签类别，可隐藏标签'],['R','回到最近的安全道路，车停在身旁'],['P','从上空观察整片街区，再按一次回到原位'],['Esc / F1','暂停、关闭面板或查看操作帮助']];
-  if(settings.panoKey)rows.push(['V','对照当前位置的真实街景']);
+  rows.push(['C','步行时切换平视与第三人称视角'],['街面机位','直接站上明珠环，或到黄浦江边看外滩']);
+  rows.push(['V','打开附近已收录的路口实拍']);
   if(settings.photos.length||world?.pois.some(p=>p.photo))rows.push(['Q','查看附近地点有来源的照片']);
   for(const [a,b] of rows)dl.append(el('dt','',a),el('dd','',b));body.append(dl);
 }
@@ -56,13 +120,19 @@ function pause(){
   actions.append(button('继续漫游',close,'primary'),button('街区俯瞰',toggleAerial),button('认路练习',chooser),button('回到全景',title));body.append(actions);
 }
 function mapPanel(){
-  if(!world)return;
+  if(!controller)return;
   if(panel==='map'){close();return;}
   open('城区地图','map','上海 · 陆家嘴');const map=el('canvas','map-full');
   map.setAttribute('aria-label','真实城区道路、当前位置及地标示意图');
   const legend=el('div','map-legend');legend.append(el('span','legend-dot','▲ 你的位置'),el('span','legend-place','● 地标'),el('span','legend-car','■ 车辆'));
   if(objective?.hint)legend.append(el('span','legend-dot','◎ 目标路段'));
-  body.append(map,legend);const draw=()=>drawMap(map,world,controller.getState(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null});
+  legend.append(el('span','photo-legend','● 点击蓝点看实景'));body.append(map,legend);
+  let markers=[];
+  const draw=()=>{markers=drawMap(map,world,controller.getState(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null,photoPoints:world.streetPhotos})||[];};
+  map.onclick=e=>{const r=map.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];let best=null,min=14;
+    for(const m of markers){const d=dist(m.screen,p);if(d<min){min=d;best=m;}}
+    if(best)realStreets(best.id);
+  };
   if(objective){objective.usedHint=true;if(objective.guide)body.append(el('p','muted','示范路线 · '+guide.streets.join(' → ')+' · 约 1 公里'));}
   const observer=new ResizeObserver(draw);observer.observe(map);cleanupPanel=()=>observer.disconnect();draw();
 }
@@ -149,8 +219,9 @@ function filterLabel(){return filter==='all'?'全部':filter==='none'?'关闭':c
 function hud(){
   const s=controller.getState(), p=[s.x,s.z], road=nearestRoad(p,namedRoads);
   $('roadName').textContent=road.distance>road.road.width*.6+5?road.road.name+'附近':road.road.name;
-  $('mode').textContent=s.mode==='drive'?'驾驶':'步行';
+  $('mode').textContent=s.mode==='drive'?'驾驶':s.elevation>6?'步行 · 天桥上层':'步行';
   $('speed').textContent=s.mode==='drive'?' · '+Math.round(s.speed*3.6)+' 公里/小时':'';
+  $('eyeBtn').hidden=s.mode==='drive';$('eyeBtn').textContent=s.eyeView?'第三人称 C':'平视 C';
   $('carBtn').textContent=s.mode==='drive'?'下车 F':'上车 F';$('carBtn').hidden=!s.canInteract;
   const radius=180;
   nearby=world.pois.map(poi=>({p:poi,d:dist(p,poi.position)})).filter(e=>e.d<radius).sort((a,b)=>a.d-b.d);
@@ -204,22 +275,23 @@ function tick(now){
   const dt=Math.min(.12,(now-lastFrame)/1000||0);lastFrame=now;
   if(view==='title'){
     if(!modal.open&&!reducedMotion)elapsed+=dt;
-    const a=-1.24+Math.sin(elapsed*.033)*.055;
-    const distance=innerWidth/innerHeight<1.1?2050:1600;
-    camera.position.set(120+Math.sin(a)*distance,520,165+Math.cos(a)*distance);
-    camera.lookAt(-55,170,45);
+    const narrow=innerWidth/innerHeight<1.1;
+    const fov=narrow?83:60;
+    if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+    camera.position.set(-930,52,365+Math.sin(elapsed*.029)*9);
+    camera.lookAt(narrow?5:55,narrow?155:195,narrow?220:30);
     camera.updateMatrixWorld();
   }else if(view==='air')aerial.tick(dt);
   else controller.update(dt);
   if(!modal.open&&now-lastHud>170){lastHud=now;if(view==='play')hud();tags();}
-  renderer.render(scene,camera);
+  river?.update(dt,camera);renderer.render(scene,camera);
 }
 $('startBtn').onclick=explore;$('practiceBtn').onclick=chooser;$('mapBtn').onclick=mapPanel;$('miniBtn').onclick=mapPanel;$('helpBtn').onclick=help;$('pauseBtn').onclick=pause;$('carBtn').onclick=()=>controller.interact();$('nearBtn').onclick=info;$('panoBtn').onclick=panorama;$('photoBtn').onclick=photo;
 document.addEventListener('keydown',e=>{
   const k=e.code;if(e.repeat)return;
-  if(modal.open){if(k==='Escape'||(k==='KeyM'&&panel==='map')||(k==='F1'&&panel==='help')||(k==='KeyE'&&panel==='near')||(k==='KeyV'&&panel==='pano')||(k==='KeyQ'&&panel==='photo')){e.preventDefault();close();}return;}
+  if(modal.open){if(k==='Escape'||(k==='KeyM'&&panel==='map')||(k==='F1'&&panel==='help')||(k==='KeyE'&&panel==='near')||(k==='KeyV'&&(panel==='streets'||panel==='pano'))||(k==='KeyQ'&&panel==='photo')){e.preventDefault();close();}return;}
   if(k==='F1'){e.preventDefault();help();return;}if(k==='KeyM'){e.preventDefault();mapPanel();return;}if(view==='air'){if(k==='KeyP'||k==='Escape'){e.preventDefault();toggleAerial();}else aerial.key(e,true);return;}if(view!=='play')return;
-  const actions={KeyP:toggleAerial,KeyF:()=>controller.interact(), KeyR:()=>controller.reset(), Escape:pause, KeyE:info, KeyV:panorama, KeyQ:photo, Tab:filterNext};
+  const actions={KeyC:()=>controller.toggleEye(),KeyP:toggleAerial,KeyF:()=>controller.interact(), KeyR:()=>controller.reset(), Escape:pause, KeyE:info, KeyV:()=>realStreets(), KeyQ:photo, Tab:filterNext};
   if(actions[k]){e.preventDefault();actions[k]();}
 });
 for(const b of document.querySelectorAll('[data-key]')){
@@ -237,13 +309,20 @@ async function init(){
   if(Array.isArray(extra))for(const p of extra){const old=world.pois.find(o=>o.id===p.osmId||(o.name===p.name&&dist(o.position,p.position)<30));if(old){if(p.photo)old.photo=p.photo;}else world.pois.push(p);}
   world.landmarks.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));namedRoads=world.roads.filter(r=>r.name);
   const streets=namedRoads.filter(r=>r.width>=7&&!r.bridge);targets=new Map(world.landmarks.map(l=>[l.id,targetFor(l,streets)]));
+  streetCatalog=await fetch('./data/streetview/index.json').then(r=>r.json());
+  world.streetPhotos=streetCatalog.points;
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(44,1,.18,9000);resize();
-  await buildCity(scene,world);controller=createController({scene,camera,world,canvas,onMessage:toast});controller.setActive(false);aerial=createAerial(canvas,camera,world.meta.bounds);
+  river=await buildCity(scene,world);renderer.shadowMap.needsUpdate=true;controller=createController({scene,camera,world,canvas,onMessage:toast});controller.setActive(false);aerial=createAerial(canvas,camera,world.meta.bounds);
   for(const l of world.landmarks){
     const b=button('',()=>detail(l),'landmark');b.append(glyph(l.type));const t=el('span');t.append(el('strong','',profiles[l.type].short),el('small','',l.height+' m'));b.append(t);$('landmarkList').append(b);
   }
-  $('startBtn').textContent='开始自由漫游';$('startBtn').disabled=$('practiceBtn').disabled=false;
+  $('viewpointsBtn').disabled=false;$('startBtn').textContent='自由步行与驾驶';$('startBtn').disabled=$('practiceBtn').disabled=false;
   requestAnimationFrame(tick);
+  const entry=new URLSearchParams(location.search).get('view');
+  if(entry==='river')visitSpot(viewpoints[0]);else if(entry==='bridge')visitSpot(viewpoints[1]);else if(entry==='ferry')visitSpot(viewpoints[2]);
 }
-init().catch(e=>{console.error(e);$('startBtn').textContent='城区载入失败';open('无法载入三维城区','error','启动提示');body.append(el('p','dialog-text','请通过项目里的 start.bat 启动，并在已开启图形加速的 Chrome 或 Edge 浏览器中打开。'),el('p','muted',e.message),button('重新载入',()=>location.reload(),'primary'));});
+const entryMode=new URLSearchParams(location.search).get('view');
+if(entryMode==='real'||entryMode==='compare')realStreets('kv-1188115489',entryMode==='compare');
+init().catch(e=>{console.error(e);$('startBtn').textContent='三维城区载入失败';if(panel==='streets')return;open('无法载入三维城区','error','启动提示');body.append(el('p','dialog-text','请通过项目里的 start.bat 启动，并在已开启图形加速的 Chrome 或 Edge 浏览器中打开。'),el('p','muted',e.message),button('进入实景认路',()=>realStreets('kv-1188115489'),'primary'),button('重新载入',()=>location.reload(),'primary'));});
