@@ -1,0 +1,1 @@
+{"name":"lujiazui-map-builder","private":true,"type":"module","dependencies":{"@xmldom/xmldom":"0.9.12","gcoord":"1.0.8","polygon-clipping":"0.15.7"}}
