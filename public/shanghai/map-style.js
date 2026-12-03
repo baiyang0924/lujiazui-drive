@@ -18,7 +18,8 @@ const roof = layer => ({
   id:layer+'-roof',type:'fill-extrusion',source:'buildings','source-layer':layer,minzoom:14.35,
   paint:{'fill-extrusion-base':buildingHeight,'fill-extrusion-height':['+',buildingHeight,.15],
     'fill-extrusion-opacity':1,'fill-extrusion-color':['case',['boolean',['feature-state','selected'],false],'#e29c62',
-      ['interpolate',['linear'],buildingHeight,3,'#babdb2',18,'#bfbbb1',55,'#bab5a9',200,'#c4c2b5']]}
+      ['case',['has','roof_color'],['to-color',['get','roof_color']],
+      ['interpolate',['linear'],buildingHeight,3,'#babdb2',18,'#bfbbb1',55,'#bab5a9',200,'#c4c2b5']]]}
 })
 export function mapStyle(cityBoundary, cityMask) {
   const sources = {}

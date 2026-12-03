@@ -1,6 +1,8 @@
 import * as THREE from '../../vendor/three.module.js';
+import {hasJiufangScreen,terminalAnnexId} from './jiufang-streets.js';
 import {GeometryBatch, polygon, beam} from './geometry.js';
 import {SignAtlas} from './streets.js';
+import {insideRing} from '../player/collision.js';
 import {addFixtures} from './fixtures.js';
 import {facadeImage} from './facade-library.js';
 
@@ -89,6 +91,15 @@ function onSegment(s,d,offset,y){return [s.p[0]+d*s.dx-offset*s.dz,y,s.p[1]+d*s.
 function rect(batch,s,d1,d2,center,width,y,color){
   batch.quad(onSegment(s,d1,center-width/2,y),onSegment(s,d2,center-width/2,y),onSegment(s,d2,center+width/2,y),onSegment(s,d1,center+width/2,y),color);
 }
+function besideSurvey(p,ring){
+  if(!ring)return false;
+  if(insideRing(p[0],p[1],ring))return true;
+  return ring.some((a,i)=>{
+    const b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1];
+    const t=Math.min(1,Math.max(0,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1)));
+    return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz)<27;
+  });
+}
 function structures(group,world){
   const geom=world.districtGeometry,segments=[],nodes=new Map(),joins=[];
   const stripe=new GeometryBatch(),solid=new GeometryBatch(),boards=new GeometryBatch(),signs=new SignAtlas(boards);
@@ -130,7 +141,7 @@ function structures(group,world){
         }d=end;
       }
     }
-    if(!r.turnLanes&&r.oneway&&s.len>31&&r.width>=8&&nearby.some(j=>Math.hypot(s.q[0]-j.p[0],s.q[1]-j.p[1])<3)){
+    if(!r.turnLanes&&r.oneway&&!besideSurvey(s.q,world.jiufangSurvey?.ring)&&s.len>31&&r.width>=8&&nearby.some(j=>Math.hypot(s.q[0]-j.p[0],s.q[1]-j.p[1])<3)){
       const d=s.len-18;
       if(!trim(d))for(let lane=0;lane<lanes;lane++){
         const side=(lane+.5-lanes*.5)*(r.width-.5)/lanes;
@@ -151,7 +162,7 @@ function structures(group,world){
         }
       }
     }
-    if(!r.name||s.len<10||r.width<8||!nearby.some(j=>Math.hypot(s.p[0]-j.p[0],s.p[1]-j.p[1])<1))continue;
+    if(!r.name||s.len<10||r.width<8||besideSurvey(s.p,world.jiufangSurvey?.ring)||!nearby.some(j=>Math.hypot(s.p[0]-j.p[0],s.p[1]-j.p[1])<1))continue;
     const label=onSegment(s,7,s.w+.85,0);
     if(labelSpots.some(p=>p.name===r.name&&Math.hypot(p.x-label[0],p.z-label[2])<145))continue;
     labelSpots.push({x:label[0],z:label[2],name:r.name});
@@ -191,7 +202,7 @@ function bridgeGeometry(group,decks,roads){
           steel.quad(point(0,inner),point(s.len,inner),point(s.len,rail,.91),point(0,rail,.91),'#b8b7ad');
           steel.quad(point(0,rail,.91),point(s.len,rail,.91),point(s.len,rail-.16*side,.91),point(0,rail-.16*side,.91),'#cac6b8');
           // Screened outer parapets on the station approach are visible behind Exit 4.
-          if(r.name==='中环路'&&side<0&&Math.max(a[2],b[2])>5){
+          if(r.name==='中环路'&&side<0&&Math.max(a[2],b[2])>5&&!hasJiufangScreen(r.id,(a[0]+b[0])/2)){
             screens.quad(point(0,rail,.91),point(s.len,rail,.91),point(s.len,rail,2.42),point(0,rail,2.42),'#b5c0bd');
             for(const height of [.94,1.66,2.44])beam(steel,point(0,rail,height),point(s.len,rail,height),.038,'#919d99',5);
             for(let d=(3.0-chain%3.0)%3.0;d<s.len;d+=3.0)beam(steel,point(d,rail,.84),point(d,rail,2.46),.052,'#919c9c',5);
@@ -326,7 +337,7 @@ export async function loadJinyangWorld(){
 }
 export function buildJinyangGeometry(scene,world,options={}){
   const group=new THREE.Group();group.name='金桥路站—金杨第一商城实地图街区';scene.add(group);
-  const excluded=new Set(['w851967887',...(options.excludeBuildingIds||[])]);
+  const excluded=new Set(['w851967887',terminalAnnexId,...(options.excludeBuildingIds||[])]);
   land(group,world);buildings(group,world,excluded);structures(group,world);
   bridgeGeometry(group,world.districtGeometry.decks,world.roads);canopy(group,world.districtGeometry.canopy||[]);
   for(const mesh of group.children){

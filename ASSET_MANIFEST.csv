@@ -1,4 +1,9 @@
 文件或内容,内容类型,作者或提供方,来源,许可,本地处理
+public/data/jiufang-gate,757弄门口自建GLB与自绘材质,本项目,public/data/jiufang-gate/credits.html,原创模型及美术,按太平洋房屋发布的门口照片进行形体观察
+public/data/jiufang-survey,九街坊占地与围界审计,OpenStreetMap及公开建筑与遥感数据作者,public/data/jiufang-survey/credits.html,逐项见来源页,逐栋对照屋面门址与高度
+public/data/jiufang-facades,九街坊住宅与底商,本项目和引用数据作者,public/data/jiufang-facades/credits.html,逐项见来源页,照片观察与三期Sentinel-2屋顶色调
+public/data/jiufang-ground,九街坊庭院分类网格,SinoLC-1及Meta与WRI,docs/JIUFANG.md,依各原始数据许可,由1米地类与树冠推导庭院材质范围
+public/data/jiufang-streets,中环高架与金杨地面公交素材,Grab与KartaView Contributors,public/data/jiufang-streets/credits.html,逐图许可见来源页,定向原片与透视校正材质
 public/data/world.json,地图与地点,OpenStreetMap contributors,https://www.openstreetmap.org/copyright,ODbL 1.0,提取并裁剪到陆家嘴核心区
 public/data/pearl-shanghai-route.json,练习路线,根据 OpenStreetMap contributors 的路网生成,https://www.openstreetmap.org/copyright,ODbL 1.0,保留走通的拐点及街名
 public/vendor/three.module.js 和 three.core.js,三维引擎,three.js authors,https://github.com/mrdoob/three.js,MIT,0.187.0 本地模块

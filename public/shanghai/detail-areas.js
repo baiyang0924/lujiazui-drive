@@ -25,6 +25,8 @@ export function installDetailAreas(map,lib,{before,transition,onOverview}) {
     const a=document.createElement('a');a.href=new URL('../?view='+area.entry,location.href).href;
     a.textContent='进入'+area.name+'街面';links.append(a);
   }
+  const jiufang=document.createElement('a');
+  jiufang.href=new URL('../?view=jiufang',location.href).href;jiufang.textContent='进入金杨九街坊';links.append(jiufang);
   panel.append(overview,distance,links);before.replaceWith(panel);
   const labels=[];
   function syncLabels(){

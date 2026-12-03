@@ -55,16 +55,16 @@ function loadPlayer() {
 
 export function loadStreetCatalog() {
   if (!catalogRequest) {
-    catalogRequest = Promise.all(['streetview/index.json','jinyang-places/views.json'].map(async path=>{
+    catalogRequest = Promise.all(['streetview/index.json','jinyang-places/views.json','jiufang-streets/views.json'].map(async path=>{
       const response=await fetch('/data/'+path);
       if(!response.ok)throw Error('街景资料未能载入 · '+path);
       return response.json();
-    })).then(([base,local])=>{
+    })).then(([base,local,highway])=>{
       const track='jinyang-streets';
-      const points=local.points.map(p=>({...p,track,original:p.original||p.source,
+      const points=[...local.points.map(p=>({...p,track})),...highway.points.map(p=>({...p,track:p.comparison?.level>0?(p.direction==='northwest'?'jiufang-highway-nw':'jiufang-highway-se'):track}))].map(p=>({...p,original:p.original||p.source,
         travelHeading:Number.isFinite(p.travelHeading)?p.travelHeading*Math.PI/180:null,
         heading:Number.isFinite(p.headingDegrees??p.heading)?(p.headingDegrees??p.heading)*Math.PI/180:null}));
-      return {...base,tracks:[...base.tracks,{id:track,name:'金桥路地铁站与金杨街面'}],points:[...base.points,...points]};
+      return {...base,tracks:[...base.tracks,{id:track,name:'金桥路地铁站与金杨街面'},{id:'jiufang-highway-nw',name:'九街坊北侧 · 中环西北向'},{id:'jiufang-highway-se',name:'九街坊北侧 · 中环东南向'}],points:[...base.points,...points]};
     }).catch(error => {
       catalogRequest = null;
       throw error;
@@ -193,7 +193,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     viewer?.resize();
   }
   function startComparison() {
-    const fixed=current.kind==='photo'&&current.track==='jinyang-streets'&&getPhotoPose;
+    const fixed=current.kind==='photo'&&(current.track==='jinyang-streets'||current.comparison)&&getPhotoPose;
     if(!renderComparison||(!fixed&&(!viewer||!(current.calibration||current.comparisonPose))))return;
     comparison=element('div','sv-rebuild');
     if(fixed){comparison.classList.add('sv-static-rebuild');comparison.style.setProperty('--photo-aspect',current.width/current.height);}
@@ -242,7 +242,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
     const run = ++epoch;
     // 相邻球图的图像零度各不相同。转站先保存地理航向，再换成目标球图的本地角度。
     const sight=viewer&&current?.calibration&&p.calibration&&p.track===current.track?cameraPose():null;
-    const keepComparison=Boolean(comparison&&(sight||(p.track==='jinyang-streets'&&p.track===current?.track)));
+    const keepComparison=Boolean(comparison&&(sight||((p.track==='jinyang-streets'||p.comparison)&&p.track===current?.track)));
     stopComparison();compare.hidden=true;
     release();release=()=>{};
     if (viewer) {viewer.destroy();viewer = null;}
@@ -286,7 +286,7 @@ export async function showStreetView(container, {state, onLocate, initialId, ren
       if(p.kind==='sphere')badge.textContent='全景展开图 · '+p.date;
       const slot=element('div','sv-photo-slot');stage.append(slot);
       release=flatPhoto(slot,p.kind==='sphere'?{...p,url:p.smallUrl||p.url}:p,badge,warn);
-      compare.hidden=!(renderComparison&&getPhotoPose&&p.track==='jinyang-streets');
+      compare.hidden=!(renderComparison&&getPhotoPose&&(p.track==='jinyang-streets'||p.comparison));
       if(!compare.hidden&&(keepComparison||(startComparing&&run===1)))startComparison();return;
     }
     const pano=element('div','sv-sphere');stage.append(pano,badge);

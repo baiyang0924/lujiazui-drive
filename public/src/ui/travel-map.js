@@ -90,9 +90,9 @@ export function rememberTravelRequest(request,{history=globalThis.history,
   history.replaceState({...history.state,shanghaiTravel:href},'',href);
 }
 
-export function mapProjection(w, h, world, state, {full=false, photoPoints=[]}={}) {
-  const b = {...world.meta.bounds};
-  if (full) for (const p of photoPoints) {
+export function mapProjection(w, h, world, state, {full=false, photoPoints=[], bounds}={}) {
+  const b = {...(bounds||world.meta.bounds)};
+  if (full&&!bounds) for (const p of photoPoints) {
     b.minX = Math.min(b.minX,p.x); b.maxX = Math.max(b.maxX,p.x);
     b.minZ = Math.min(b.minZ,p.z); b.maxZ = Math.max(b.maxZ,p.z);
   }
@@ -215,10 +215,10 @@ function installControls({before, type, onPin, onArmed, onTravel, onFocus, getCe
   }};
 }
 
-export function installLocalTravel({canvas,world,getState,photoPoints=[],onTravel,redraw}) {
+export function installLocalTravel({canvas,world,getState,photoPoints=[],onTravel,redraw,getBounds}) {
   function resolve(x,y) {
     const r=canvas.getBoundingClientRect();
-    const project=mapProjection(r.width,r.height,world,getState(),{full:true,photoPoints});
+    const project=mapProjection(r.width,r.height,world,getState(),{full:true,photoPoints,bounds:getBounds?.()});
     const [lon,lat]=worldToWgs(...project.world(x??r.width/2,y??r.height/2));
     return {lon,lat};
   }

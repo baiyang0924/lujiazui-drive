@@ -29,9 +29,9 @@ function row(parent, title, detail) {
   field.textContent=title;value.textContent=detail;parent.append(field,value)
 }
 async function start() {
-  const [index,boundary,mask,districts]=await Promise.all([
-    json('./data/index.json'),json('./data/boundary.geojson'),json('./data/mask.geojson'),json('./data/districts.json')])
-  installLocalTiles(maplibregl,index)
+  const [index,boundary,mask,districts,corrections]=await Promise.all([
+    json('./data/index.json'),json('./data/boundary.geojson'),json('./data/mask.geojson'),json('./data/districts.json'),json('./data/jiufang/index.json')])
+  installLocalTiles(maplibregl,index,corrections.tiles)
   maplibregl.setWorkerUrl(new URL('./vendor/maplibre-worker.js',import.meta.url).href)
   const map=new maplibregl.Map({container:'map',style:mapStyle(boundary,mask),center:core,zoom:14.8,
     pitch:55,bearing:-23,minZoom:7,maxZoom:20,maxPitch:70,attributionControl:false,
@@ -107,7 +107,12 @@ async function start() {
     map.setFeatureState(current,{selected:true})
     $('pickName').textContent=p['@name'] || (f.sourceLayer==='building_part'?'建筑分体':'未命名建筑')
     const details=$('details');details.replaceChildren()
-    if(p.method==='cnbh') row(details,'楼高',meters+' · 2020 年遥感估高')
+    if(p.method==='district'){
+      const heightLabel={'estimate':'按建筑类型估算','levels':'按地图层数估算','CNBH 2020':'2020 年 CNBH 遥感估高'}
+      row(details,'楼高',meters+' · '+(heightLabel[p['@height_basis']]||p['@height_basis']))
+      if(p.num_floors)row(details,'地图记录层数',p.num_floors+' 层')
+    }
+    else if(p.method==='cnbh') row(details,'楼高',meters+' · 2020 年遥感估高')
     else if(p.method==='floors') row(details,'楼高',meters+' · '+p.num_floors+' 层 × 3.1 米估算')
     else if(p.method==='record') row(details,'楼高',meters+' · 上游记录')
     else row(details,'楼高','缺少可靠高度 · 地图以 3.2 米示意')
@@ -116,7 +121,12 @@ async function start() {
     row(details,'轮廓来源',provider(p['@geometry_source']))
     row(details,'近景外墙','按用途与楼高匹配的参考照片')
     row(details,'楼栋参考点 · WGS84',sitePoint[0].toFixed(5)+'° E, '+sitePoint[1].toFixed(5)+'° N')
-    row(details,'Overture GERS 编号',p.id)
+    if(p.district_id==='jiufang'){
+      row(details,'街区核查编号',p.id)
+      if(p.gers)row(details,'Overture GERS 编号',p.gers)
+      if(p.walk_facade)row(details,'步行街区外观',p.walk_facade)
+      const credit=document.createElement('a');credit.href='../data/jiufang-facades/credits.html';credit.textContent='逐栋核查与住宅建模依据';credit.target='_blank';credit.rel='noreferrer';details.append(credit)
+    }else row(details,'Overture GERS 编号',p.id)
     $('picked').hidden=false
     photos.selectSite(sitePoint,$('pickName').textContent)
   })

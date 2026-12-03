@@ -1,5 +1,5 @@
 const empty = new ArrayBuffer(0)
-export function installLocalTiles(library, index) {
+export function installLocalTiles(library, index, corrections = {}) {
   const cache = new Map()
   async function getPack(number) {
     if (cache.has(number)) {
@@ -21,6 +21,12 @@ export function installLocalTiles(library, index) {
   }
   library.addProtocol('atlas', async request => {
     const key = request.url.replace(/^atlas:\/\//, '').split('?')[0]
+    if(corrections[key]){
+      const response=await fetch(new URL('./data/jiufang/'+corrections[key],import.meta.url))
+      if(!response.ok)throw new Error('九街坊修订瓦片未能读取')
+      const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      return {data}
+    }
     const address = index.index[key]
     if (!address) return { data: empty.slice(0) }
     const [pack, start, size] = address

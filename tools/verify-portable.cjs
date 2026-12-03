@@ -39,7 +39,7 @@ async function main(){
       const bytes=await res.arrayBuffer();assert(bytes.byteLength>100,uri+' empty');
       report.checks[key]=bytes.byteLength;
     }
-    for(const asset of ['/data/jinyang/world.json','/data/jinyang/canopy.json','/data/jinyang-places/views.json','/data/jinyang-places/credits.html','/vendor/map-vector.js']){
+    for(const asset of ['/data/jinyang/world.json','/data/jinyang/canopy.json','/data/jinyang-places/views.json','/data/jinyang-places/credits.html','/vendor/map-vector.js','/data/jiufang-gate/gate757.glb','/data/jiufang-survey/survey.json','/data/jiufang-facades/facades.json','/data/jiufang-streets/views.json']){
       const r=await fetch(base+asset);
       assert(r.ok&&(await r.arrayBuffer()).byteLength>100,'Missing user-facing Jinyang or streamed map data '+asset);
     }
@@ -72,7 +72,15 @@ async function main(){
     await page.goto(base,{waitUntil:'domcontentloaded'});
     const blocked=await page.evaluate(async()=>{try{await fetch('https://example.invalid/offline-probe');return false;}catch{return true;}});
     assert(blocked,'Network filter failed');report.probeBlocked=report.blocked.includes('example.invalid');report.blocked=[];
-    await page.getByRole('button',{name:'走进东昌路'}).click();await page.waitForFunction(()=>document.body.dataset.view==='play');
+    await page.getByRole('button',{name:'走进金杨九街坊'}).click();
+    await page.waitForFunction(()=>document.body.dataset.view==='play');
+    await page.keyboard.press('v');await page.getByRole('link',{name:'打开门口实拍 ↗'}).waitFor();
+    report.checks.jiufangGate=await page.getByRole('link',{name:'打开门口实拍 ↗'}).getAttribute('href');
+    await page.keyboard.press('Escape');
+    await page.goto(base+'/?view=compare&point=jiufang-minxing-board');
+    await page.waitForFunction(()=>document.querySelector('.sv-flat')?.naturalWidth>=1280&&document.querySelector('.sv-rebuild-status')?.hidden);
+    report.checks.jiufangComparison=await page.locator('.sv-info').innerText();
+    await page.goto(base);await page.getByRole('button',{name:'走进东昌路'}).click();await page.waitForFunction(()=>document.body.dataset.view==='play');
     report.checks.dongchang=true;console.log('Dongchang normal HUD reached');
     await page.keyboard.press('v');await page.getByLabel('切换实拍街段').selectOption('dongchang');
     await page.getByLabel('跳到沿途认路点').selectOption({label:'东泰路路名牌'});await page.waitForFunction(()=>document.querySelector('.sv-flat')?.naturalWidth>=1280);

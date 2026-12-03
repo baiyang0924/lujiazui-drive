@@ -477,7 +477,7 @@ export async function addJinyangFurniture(scene,world,data) {
   const object=new THREE.Group();
   object.name='金桥路地铁站与金杨沿街实景';
   for(const exit of data.exits)station(object,exit);
-  for(const stop of data.stops)stopMarker(object,stop);
+  for(const stop of data.stops)if(stop.osm!=='n4923299043')stopMarker(object,stop);
   busTerminal(object,data.terminal);
   mall(object,data.mall);
   for(const item of data.gates)gate(object,item);

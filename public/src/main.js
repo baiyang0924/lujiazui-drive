@@ -12,6 +12,8 @@ import {installLocalTravel,readTravelRequest,rememberTravelRequest} from './ui/t
 import {wgsToWorld,worldToWgs} from './ui/coordinates.js';
 import {jinyangViewpoints} from './ui/jinyang-views.js';
 import {connectDistricts} from './world/travel-world.js';
+import {gateView,gatePhotos,gateAlbum} from './world/jiufang-gate.js';
+import {boundsOfParcel,inParcelMap,baiduPosition,externalLink,highwaySpot} from './ui/jiufang-guide.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene'), modal=$('dialog'), body=$('modalBody');
@@ -75,9 +77,9 @@ const viewpoints=[
   {id:'towers',name:'花园石桥路',hint:'在东泰路口抬头辨认三件套',x:399.4,z:467,heading:-.81,level:0,tilt:-.52},
 ];
 function place(lon,lat){const [x,z]=wgsToWorld(lon,lat);return {x,z};}
-function flyAt(x,z,heading,altitude){
+function flyAt(x,z,heading,altitude,tilt){
   close();controller.setActive(false);view='air';document.body.dataset.view=view;
-  aerial.start({x,z,heading,altitude});canvas.focus();lastHud=-1000;
+  aerial.start({x,z,heading,altitude,tilt});canvas.focus();lastHud=-1000;
 }
 async function travelTo({lon,lat,mode},heading=stateNow().heading){
   const task=++travelOrder,[x,z]=wgsToWorld(lon,lat);
@@ -109,8 +111,9 @@ function landDrone(){
 function visitSpot(spot){
   if(!controller){toast('三维城区仍在载入，请稍候。');return false;}
   if(objective)objective.usedHint=true;
+  if(spot.altitude){flyAt(spot.x,spot.z,spot.heading,spot.altitude,spot.tilt);return true;}
   if(spot.drive){
-    if(!controller.startRoadDrive(spot.x,spot.z,spot.heading,spot.level))return false;
+    if(!controller.startRoadDrive(spot.x,spot.z,spot.heading,spot.level)){toast('该机位未找到可停靠的高架车道。');return false;}
     if(view==='air')aerial.stop();
     if(spot.cleanView)filter='none';
     play();hud();return true;
@@ -163,20 +166,24 @@ async function realStreets(initialId,startComparing=false){
   try{
     const mod=await import('./ui/streetview.js');if(!box.isConnected)return;
     const dispose=await mod.showStreetView(box,{world,state:view==='title'?null:controller?.getState(),initialId,renderComparison,startComparing,cityTravel:true,
-      getPhotoPose:p=>{const spot=viewpoints.find(s=>s.id===p.id)||(p.id==='jinyang-exit-2'&&viewpoints[0]);
+      getPhotoPose:p=>{if(p.comparison){
+        const q=p.comparison,d=Math.PI/180;
+        return {x:q.x,z:q.z,eyeY:q.eyeY,heading:q.headingDegrees*d,pitch:q.pitchDegrees*d,hfov:q.hfovDegrees*d};
+      }const spot=viewpoints.find(s=>s.id===p.id)||(p.id==='jinyang-exit-2'&&viewpoints[0]);
         return spot?{x:spot.x,z:spot.z,eyeY:1.68,heading:spot.heading,pitch:-(spot.tilt??0),hfov:(spot.hfovDegrees??70)*Math.PI/180}:null;},
       onLocate:p=>{
         const section=streetCatalog?.points?.find(i=>i.id===p.id);
         if(section?.walkable===false){const [lon,lat]=worldToWgs(p.x,p.z);return travelTo({lon,lat,mode:'walk'},p.heading??0);}
         const fov=p.hfov?THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(p.hfov/2)/(innerWidth/innerHeight))):undefined;
         const facing=viewpoints.find(spot=>spot.id===p.id)||(p.id==='jinyang-exit-2'&&viewpoints[0]);
-        return visitSpot({...p,x:facing?.x??p.x,z:facing?.z??p.z,heading:facing?.heading??p.heading,level:p.level==='bridge'||section?.level==='bridge'?7.2:0,tilt:facing?.tilt??-(p.pitch||0),fov:facing?.fov??fov});
+        return visitSpot({...p,x:facing?.x??p.x,z:facing?.z??p.z,heading:facing?.heading??p.heading,drive:facing?.drive,level:facing?.level??(p.level==='bridge'||section?.level==='bridge'?7.2:0),tilt:facing?.tilt??-(p.pitch||0),fov:facing?.fov??fov});
       }});
     if(!box.isConnected){dispose?.();return;}cleanupPanel=dispose||(()=>{});
   }catch(error){if(box.isConnected)box.append(el('p','dialog-text','未能加载本地实拍资料。'),el('p','muted',error.message));}
 }
-$('realBtn').onclick=()=>realStreets('kv-1188115489');$('realNearbyBtn').onclick=()=>realStreets();$('viewpointsBtn').onclick=viewpointsMenu;
+$('realBtn').onclick=()=>realStreets('kv-1188115489');$('realNearbyBtn').onclick=nearbyStreets;$('viewpointsBtn').onclick=viewpointsMenu;
 $('jinyangBtn').onclick=()=>visitSpot(viewpoints[0]);
+$('jiufangBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='jiufang'));
 $('summonBtn').onclick=()=>{controller.summonCar();hud();};
 $('dongchangBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='dongchang'));
 $('facadesBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='facades'));
@@ -194,6 +201,22 @@ function pause(){
   open('已暂停','pause','街区探索');const actions=el('div','actions');
   actions.append(button('继续漫游',close,'primary'),button('街区俯瞰',toggleAerial),button('认路练习',chooser),button('回到全景',title));body.append(actions);
 }
+function nearbyStreets(){
+  const refs=gateReference(stateNow());
+  if(!refs)return realStreets();
+  open('门口实拍','streets');
+  body.append(refs,button('查看附近离线实拍',()=>realStreets(),'plain'));
+}
+function gateReference(current){
+  const gate=travelWorld?.jinyang.jiufangSurvey.gates.filter(g=>gatePhotos[g.id])
+    .map(g=>({g,d:dist(g.p,[current.x,current.z])})).sort((a,b)=>a.d-b.d)[0];
+  if(!gate||gate.d>48)return null;
+  const section=el('div','facade-references');
+  section.append(el('strong','','金杨路 '+gate.g.id+' 弄门口'),
+    externalLink('打开门口实拍 ↗',gatePhotos[gate.g.id]),externalLink('原相册 · 太平洋房屋 ↗',gateAlbum),
+    el('small','muted',gate.g.precision||'门口按实拍重建，构件尺寸为估算。'));
+  return section;
+}
 function mapPanel(initialCoverage=false){
   if(!controller)return;
   if(panel==='map'){close();return;}
@@ -203,13 +226,27 @@ function mapPanel(initialCoverage=false){
   const legend=el('div','map-legend');legend.append(el('span','legend-dot','▲ 你的位置'),el('span','legend-place','● 地标'),el('span','legend-car','■ 车辆'));
   if(objective?.hint)legend.append(el('span','legend-dot','◎ 目标路段'));
   legend.append(el('span','photo-legend','● 点击蓝点看实景'));body.append(map,legend);
+  const parcel=mapWorld.jiufangSurvey&&boundsOfParcel(mapWorld.jiufangSurvey.ring);
+  let focusParcel=Boolean(parcel&&inParcelMap(mapState,parcel));
   let markers=[],showCoverage=initialCoverage===true;
   const coverage=coverageIndex(mapWorld),summary=el('div','coverage-detail'),key=el('div','coverage-key');
   key.append(el('span','cv-photo','■ 含本楼实拍'),el('span','cv-standard','■ 轮廓与参考材质'),el('span','cv-survey','■ 遥感补录'),el('span','cv-review','┄ 待核轮廓'),el('span','cv-street','━ 本街路面取样'),el('span','cv-walk','━ 人行桥'),el('span','cv-tunnel','┄ 地下通道'));
-  const notes=()=>{summary.replaceChildren(el('strong','','当前街区 '+mapWorld.buildings.length+' 个建筑轮廓'),el('span','',mapPhotos.length+' 个实拍机位，其中 '+mapPhotos.filter(p=>p.kind==='sphere').length+' 个支持 360°。点楼查看高度和外墙依据。'));};
+  if(parcel)key.prepend(el('span','cv-gate-model','■ 门口实拍外形匹配'),el('span','cv-photo','━ 已建围墙'),el('span','cv-review','┄ 街坊用地边界'));
+  const notes=()=>{
+    const photos=focusParcel?mapPhotos.filter(p=>inParcelMap(p,parcel)):mapPhotos;
+    const buildings=focusParcel?mapWorld.buildings.filter(b=>mapWorld.jiufangBuildings.has(b.id)).length:mapWorld.buildings.length;
+    summary.replaceChildren(el('strong','',(focusParcel?'九街坊 · ':'当前街区 ')+buildings+' 个建筑轮廓'),
+      el('span','',photos.length+' 个离线实拍机位，其中 '+photos.filter(p=>p.kind==='sphere').length+' 个支持 360°。点楼查看高度和外墙依据。'));
+  };
   const toggle=button('查看资料覆盖',()=>{showCoverage=!showCoverage;refresh();});body.insertBefore(toggle,map);body.append(key,summary);
+  if(parcel){
+    const zoom=button(focusParcel?'查看整个金杨街区':'放大九街坊',()=>{
+      focusParcel=!focusParcel;zoom.textContent=focusParcel?'查看整个金杨街区':'放大九街坊';refresh();
+    });body.insertBefore(zoom,toggle);
+  }
+  const nearGate=gateReference(mapState);if(nearGate)body.append(nearGate);
   const refresh=()=>{key.hidden=summary.hidden=!showCoverage;toggle.textContent=showCoverage?'返回认路地图':'查看资料覆盖';toggle.setAttribute('aria-pressed',String(showCoverage));notes();draw();};
-  const draw=()=>{markers=drawMap(map,mapWorld,stateNow(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null,photoPoints:mapPhotos,coverage:showCoverage?coverage:null})||[];};
+  const draw=()=>{markers=drawMap(map,mapWorld,stateNow(),{full:true,target:objective?.hint?objective.target.point:null,route:objective?.hint&&objective.guide?guide.points:null,photoPoints:mapPhotos,coverage:showCoverage?coverage:null,bounds:focusParcel?parcel:null})||[];};
   map.onclick=e=>{const r=map.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];let best=null,min=14;
     for(const m of markers){if(!m.screen)continue;const d=dist(m.screen,p);if(d<min){min=d;best=m;}}
     const hit=showCoverage&&markers.find(m=>m.screenRing&&insideRing(...p,m.screenRing));
@@ -217,7 +254,7 @@ function mapPanel(initialCoverage=false){
     else if(best)realStreets(best.id);
   };
   if(objective){objective.usedHint=true;if(objective.guide)body.append(el('p','muted','示范路线 · '+guide.streets.join(' → ')+' · 约 1 公里'));}
-  const travel=installLocalTravel({canvas:map,world:mapWorld,getState:stateNow,photoPoints:mapPhotos,onTravel:travelTo,redraw:draw});
+  const travel=installLocalTravel({canvas:map,world:mapWorld,getState:stateNow,photoPoints:mapPhotos,onTravel:travelTo,redraw:draw,getBounds:()=>focusParcel?parcel:null});
   const observer=new ResizeObserver(draw);observer.observe(map);cleanupPanel=()=>{observer.disconnect();travel.dispose();};refresh();
 }
 function chooser(){
@@ -264,7 +301,11 @@ function finish(){
 function info(){
   if(panel==='near'){close();return;}if(view!=='play')return;
   const building=currentBuilding?.b;
-  open(building?.name||world.facadeInfo?.get(building?.id)?.estate||'附近地点','near', building?'楼内与周边':'街区探索');
+  const district=mapAt(stateNow());
+  const entry=district.jiufangBuildings?.get(building?.id);
+  open(building?.name||district.facadeInfo?.get(building?.id)?.estate||(entry?'金杨九街坊住宅':'附近地点'),'near', building?'楼内与周边':'街区探索');
+  const gate=gateReference(stateNow());if(gate)body.append(gate);
+  if(entry){const details=describeBuilding(district,building,coverageIndex(district));body.append(el('p','dialog-text',details[1]),el('p','muted',details[2]));}
   if(building){
     const shots=mapAt(stateNow()).photoFronts?.filter(m=>m.userData.building===building.id)||[];
     if(shots.length){
@@ -302,8 +343,13 @@ function photo(){
   const detail=photoFor(found.p);open(found.p.name,'photo',detail.source);const img=el('img','photo');img.alt=found.p.name;img.src=detail.url;img.onerror=()=>img.replaceWith(el('p','dialog-text','照片暂时无法载入。'));body.append(img);
 }
 async function panorama(){
-  if(panel==='pano'){close();return;}if(!settings.panoKey)return;
+  if(panel==='pano'){close();return;}
+  const position=stateNow();
   open('当前位置街景','pano','真实街景对照');const box=el('div','pano');body.append(box);
+  const refs=el('div','facade-references');
+  refs.append(externalLink('在百度地图打开这个位置 ↗',baiduPosition(position)),el('small','muted','地图的全景图层可查看当地已开放的机位。'));
+  body.append(refs);const gate=gateReference(position);if(gate)body.append(gate);
+  if(!settings.panoKey)return;
   try{const mod=await import('./ui/reality.js');if(!box.isConnected)return;cleanupPanel=mod.closePanorama;await mod.showPanorama(box,controller.getState(),settings.panoKey,world);}
   catch{if(box.isConnected)box.textContent='街景服务暂时无法连接。';}
 }
@@ -323,9 +369,9 @@ function hud(){
   $('carBtn').textContent=s.mode==='drive'?'下车 F':'上车 F';$('carBtn').hidden=!s.canInteract;
   const radius=180;
   nearby=here.pois.map(poi=>({p:poi,d:dist(p,poi.position)})).filter(e=>e.d<radius).sort((a,b)=>a.d-b.d);
-  currentBuilding=here.buildings.filter(b=>(b.name||world.facadeInfo?.get(b.id)?.estate)&&dist(p,b.position)<230).map(b=>({b,d:boundaryDistance(p,b.footprint)})).filter(item=>item.d<30).sort((a,b)=>a.d-b.d)[0];
+  currentBuilding=here.buildings.filter(b=>(b.name||here.facadeInfo?.get(b.id)?.estate||here.jiufangBuildings?.has(b.id))&&dist(p,b.position)<230).map(b=>({b,d:boundaryDistance(p,b.footprint)})).filter(item=>item.d<30).sort((a,b)=>a.d-b.d)[0];
   $('nearBtn').textContent=currentBuilding?'楼内地点 E':'附近地点 E';
-  $('photoBtn').hidden=!nearestPhoto();$('panoBtn').hidden=!settings.panoKey;$('filterStatus').textContent='地点标签 · '+(objective&&!objective.hint?'练习中隐藏':filterLabel());
+  $('photoBtn').hidden=!nearestPhoto();$('panoBtn').hidden=!(settings.panoKey||here.jiufangSurvey);$('filterStatus').textContent='地点标签 · '+(objective&&!objective.hint?'练习中隐藏':filterLabel());
   $('objective').hidden=!objective;$('miniBtn').hidden=!!objective&&!objective.hint;
   if(objective){
     const o=objective, goal=o.target.point;
@@ -376,9 +422,10 @@ function tick(now){
     const narrow=innerWidth/innerHeight<1.1;
     const fov=narrow?78:59;
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
-    const station=viewpoints[0],offset=Math.sin(elapsed*.04)*1.8;
-    camera.position.set(station.x-15+offset,4.7,station.z+12);
-    camera.lookAt(station.x+9,3.8,station.z-9);
+    const entrance=viewpoints.find(s=>s.id==='jiufang');
+    const dx=Math.sin(entrance.heading),dz=-Math.cos(entrance.heading),offset=Math.sin(elapsed*.06)*.5;
+    camera.position.set(entrance.x-2.1*dx+offset*dz,1.95,entrance.z-2.1*dz-offset*dx);
+    camera.lookAt(entrance.x+7*dx,1.63,entrance.z+7*dz);
     camera.updateMatrixWorld();
   }else if(view==='air')aerial.tick(dt);
   else controller.update(dt);
@@ -395,7 +442,7 @@ document.addEventListener('keydown',e=>{
   const k=e.code;if(e.repeat)return;
   if(modal.open){if(k==='Escape'||(k==='KeyM'&&panel==='map')||(k==='F1'&&panel==='help')||(k==='KeyE'&&panel==='near')||(k==='KeyV'&&(panel==='streets'||panel==='pano'))||(k==='KeyQ'&&panel==='photo')){e.preventDefault();close();}return;}
   if(k==='F1'){e.preventDefault();help();return;}if(k==='KeyM'){e.preventDefault();mapPanel();return;}if(view==='air'){if(k==='KeyL'){e.preventDefault();landDrone();}else if(k==='KeyP'||k==='Escape'){e.preventDefault();toggleAerial();}else aerial.key(e,true);return;}if(view!=='play')return;
-  const actions={KeyC:()=>controller.toggleEye(),KeyP:toggleAerial,KeyG:()=>$('summonBtn').click(),KeyF:()=>controller.interact(), KeyR:()=>controller.reset(), Escape:pause, KeyE:info, KeyV:()=>realStreets(), KeyQ:photo, Tab:filterNext};
+  const actions={KeyC:()=>controller.toggleEye(),KeyP:toggleAerial,KeyG:()=>$('summonBtn').click(),KeyF:()=>controller.interact(), KeyR:()=>controller.reset(), Escape:pause, KeyE:info, KeyV:nearbyStreets, KeyQ:photo, Tab:filterNext};
   if(actions[k]){e.preventDefault();actions[k]();}
 });
 for(const b of document.querySelectorAll('[data-key]')){
@@ -414,12 +461,13 @@ async function init(){
   world.landmarks.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));namedRoads=world.roads.filter(r=>r.name);
   const streets=namedRoads.filter(r=>r.width>=7&&!r.bridge);targets=new Map(world.landmarks.map(l=>[l.id,targetFor(l,streets)]));
   streetCatalog=await loadStreetCatalog();
-  world.streetPhotos=streetCatalog.points.filter(p=>p.track!=='jinyang-streets');
+  const inJinyang=p=>p.track==='jinyang-streets'||p.track.startsWith('jiufang-highway-');
+  world.streetPhotos=streetCatalog.points.filter(p=>!inJinyang(p));
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(44,1,.18,9000);resize();
   [river]=await Promise.all([buildCity(scene,world),preloadWalker().catch(()=>null)]);travelWorld=await connectDistricts(scene,world,toast);
-  travelWorld.jinyang.streetPhotos=streetCatalog.points.filter(p=>p.track==='jinyang-streets');
+  travelWorld.jinyang.streetPhotos=streetCatalog.points.filter(inJinyang);
   const localFurniture=travelWorld.furniture;
   travelWorld.jinyang.photoFronts=travelWorld.jinyang.streetPhotos.filter(p=>['jinyang-mall','jinyang-mall-door','jinyang-mall-arc','jinyang-post'].includes(p.id)).map(p=>({name:p.name,userData:{building:localFurniture.mall.osm,source:{url:p.source}}}));
   for(const stop of localFurniture.stops){
@@ -430,16 +478,18 @@ async function init(){
   if(bus){const front=bus.frontBearing*Math.PI/180;
     viewpoints.splice(1,0,{id:'jinyang-bus',name:'金杨路枣庄路公交站',hint:'读候车站名与线路方向',cleanView:true,
       x:bus.p[0]+Math.sin(front)*3.8,z:bus.p[1]-Math.cos(front)*3.8,heading:front+Math.PI,tilt:.01,fov:55});}
-  const streetSpots=jinyangViewpoints(travelWorld.jinyang.streetPhotos,localFurniture);
+  const streetSpots=jinyangViewpoints(travelWorld.jinyang.streetPhotos.filter(p=>p.track==='jinyang-streets'&&!p.comparison),localFurniture);
   const stationTwo=streetSpots.find(s=>s.id==='jinyang-exit-2');
   if(stationTwo)Object.assign(viewpoints[0],stationTwo,{id:'jinyang'});
   viewpoints.splice(1,0,...streetSpots.filter(s=>!s.id.startsWith('jinyang-exit')), ...streetSpots.filter(s=>s.id.startsWith('jinyang-exit')&&s.id!=='jinyang-exit-2'));
+  viewpoints.splice(1,0,...travelWorld.jinyang.jiufangSurvey.gates.filter(g=>gatePhotos[g.id]).map(gateView),...travelWorld.jinyang.jiufangFacadeViews,...travelWorld.jinyang.streetPhotos.filter(p=>p.comparison).map(highwaySpot));
+  viewpoints.splice(2,0,{id:'jiufang-air',name:'从运动场上空看九街坊',hint:'对照金杨路、两处弄口与成排屋脊的位置。',x:7285,z:-1300,altitude:191,heading:.62,tilt:.54});
   renderer.shadowMap.needsUpdate=true;controller=createController({scene,camera,world,canvas,onMessage:toast});controller.setActive(false);aerial=createAerial(canvas,camera,world.meta.bounds);
   namedRoads=namedRoads.filter(r=>!r.bridge&&!world.gradeRoads.ids.has(r.id.replace(/[:-]\d+$/,'')));
   for(const l of world.landmarks){
     const b=button('',()=>detail(l),'landmark');b.append(glyph(l.type));const t=el('span');t.append(el('strong','',profiles[l.type].short),el('small','',l.height+' m'));b.append(t);$('landmarkList').append(b);
   }
-  $('jinyangBtn').disabled=$('dongchangBtn').disabled=$('facadesBtn').disabled=$('viewpointsBtn').disabled=false;$('startBtn').textContent='自由步行与驾驶';$('startBtn').disabled=$('practiceBtn').disabled=false;
+  $('jiufangBtn').disabled=$('jinyangBtn').disabled=$('dongchangBtn').disabled=$('facadesBtn').disabled=$('viewpointsBtn').disabled=false;$('startBtn').textContent='自由步行与驾驶';$('startBtn').disabled=$('practiceBtn').disabled=false;
   requestAnimationFrame(tick);
   const entry=new URLSearchParams(location.search).get('view');
   const spot=viewpoints.find(p=>p.id===entry);
