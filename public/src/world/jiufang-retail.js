@@ -75,7 +75,9 @@ function photoMaterial(name){
   if(texCache.has(name))return texCache.get(name);
   const map=new THREE.TextureLoader().load(new URL(name+'.webp',base).href);
   map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
-  const material=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,toneMapped:false,alphaTest:.25});
+  const opaqueWall=['brick-end','market-wall','north-plaster','kfc-side','south-return','kfc-steps','sidewalk'].includes(name);
+  const material=opaqueWall?new THREE.MeshStandardMaterial({map,roughness:.89,side:THREE.DoubleSide}):
+    new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,toneMapped:false,alphaTest:.25});
   texCache.set(name,material);return material;
 }
 function painter(group){

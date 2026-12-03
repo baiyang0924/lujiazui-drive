@@ -136,5 +136,5 @@ export async function buildRiver(scene,world){
   const boats=data.ferries.slice(0,2).map((p,i)=>ferry(scene,p.points,i,knots));
   boats.forEach(step=>step(0));
   const photoBank=makePhotoBank(scene);
-  return {update(dt,camera){water.material.uniforms.time.value+=dt;for(const step of boats)step(dt);if(camera)photoBank(camera);}};
+  return {rings:data.river,visible:()=>water.parent?.visible,update(dt,camera){water.material.uniforms.time.value+=dt;for(const step of boats)step(dt);if(camera)photoBank(camera);}};
 }

@@ -81,10 +81,10 @@ def scan(asset):
     info=json.loads(request('https://api.polyhaven.com/info/'+asset))
     keys=['Diffuse','nor_gl','Rough']
     for name in keys:
-        jpg=data[name]['2k']['jpg']['url']
+        size='4k' if name=='Diffuse' else '2k'
+        jpg=data[name][size]['jpg']['url']
         im=Image.open(io.BytesIO(request(jpg)))
-        if name=='nor_gl':im=im.resize((1024,1024),Image.Resampling.LANCZOS)
-        im.save(out/(asset+'-'+name+'.webp'),quality=96 if name=='nor_gl' else 92,method=6)
+        im.save(out/(asset+'-'+name+'.webp'),quality=96 if name=='nor_gl' else 94,method=5)
     return asset,dict(source='https://polyhaven.com/a/'+asset,authors=info['authors'],license='CC0',repeatMeters=info['dimensions'][0]/1000)
 with ThreadPoolExecutor(2) as pool:
     sources.update(pool.map(scan,['asphalt_04','pavement_03']))

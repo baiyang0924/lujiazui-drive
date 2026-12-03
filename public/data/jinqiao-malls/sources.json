@@ -1,0 +1,912 @@
+{
+  "sources": {
+    "cc": {
+      "author": "日期20220626",
+      "date": "2026-10-17",
+      "source": "https://commons.wikimedia.org/wiki/File:金橋國際廣場.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/1/1a/%E9%87%91%E6%A9%8B%E5%9C%8B%E9%9A%9B%E5%BB%A3%E5%A0%B4.jpg",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "nativeSize": [
+        3024,
+        4032
+      ]
+    },
+    "327805597": {
+      "author": "VincentWaylens · © Grab and KartaView Contributors",
+      "date": "2018-09-21",
+      "source": "https://kartaview.org/details/1298871/2127/track-info",
+      "original": "https://api.kartaview.org/2.0/photo/327805597",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "nativeSize": [
+        3072,
+        1728
+      ]
+    },
+    "327798535": {
+      "author": "VincentWaylens · © Grab and KartaView Contributors",
+      "date": "2018-09-26",
+      "source": "https://kartaview.org/details/1298855/2040/track-info",
+      "original": "https://api.kartaview.org/2.0/photo/327798535",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "nativeSize": [
+        3072,
+        1728
+      ]
+    },
+    "327805577": {
+      "author": "VincentWaylens · © Grab and KartaView Contributors",
+      "date": "2018-09-21",
+      "source": "https://kartaview.org/details/1298871/2120/track-info",
+      "original": "https://api.kartaview.org/2.0/photo/327805577",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "nativeSize": [
+        3072,
+        1728
+      ]
+    }
+  },
+  "textures": {
+    "court-mauve-wall": {
+      "source": "cc",
+      "width": 110,
+      "height": 342,
+      "quad": [
+        [
+          2483,
+          1509
+        ],
+        [
+          2592,
+          1494
+        ],
+        [
+          2589,
+          1836
+        ],
+        [
+          2489,
+          1823
+        ]
+      ]
+    },
+    "court-ad-planter": {
+      "source": "cc",
+      "width": 440,
+      "height": 100,
+      "quad": [
+        [
+          2570,
+          1905
+        ],
+        [
+          3009,
+          1869
+        ],
+        [
+          3009,
+          1969
+        ],
+        [
+          2570,
+          1981
+        ]
+      ]
+    },
+    "court-white-fascia": {
+      "source": "cc",
+      "width": 733,
+      "height": 85,
+      "quad": [
+        [
+          1364,
+          1648
+        ],
+        [
+          2096,
+          1687
+        ],
+        [
+          2096,
+          1754
+        ],
+        [
+          1367,
+          1733
+        ]
+      ]
+    },
+    "court-white-fascia-side": {
+      "source": "cc",
+      "width": 332,
+      "height": 91,
+      "quad": [
+        [
+          1034,
+          1721
+        ],
+        [
+          1358,
+          1645
+        ],
+        [
+          1358,
+          1736
+        ],
+        [
+          1034,
+          1790
+        ]
+      ]
+    },
+    "court-coat-ad": {
+      "source": "cc",
+      "width": 252,
+      "height": 224,
+      "quad": [
+        [
+          1074,
+          1796
+        ],
+        [
+          1321,
+          1751
+        ],
+        [
+          1321,
+          1975
+        ],
+        [
+          1074,
+          1987
+        ]
+      ]
+    },
+    "court-shop-racks": {
+      "source": "cc",
+      "width": 239,
+      "height": 191,
+      "quad": [
+        [
+          1427,
+          1757
+        ],
+        [
+          1666,
+          1760
+        ],
+        [
+          1666,
+          1941
+        ],
+        [
+          1427,
+          1947
+        ]
+      ]
+    },
+    "court-shop-denim": {
+      "source": "cc",
+      "width": 76,
+      "height": 136,
+      "quad": [
+        [
+          1811,
+          1760
+        ],
+        [
+          1887,
+          1760
+        ],
+        [
+          1887,
+          1893
+        ],
+        [
+          1811,
+          1896
+        ]
+      ]
+    },
+    "court-shop-right": {
+      "source": "cc",
+      "width": 127,
+      "height": 91,
+      "quad": [
+        [
+          1960,
+          1760
+        ],
+        [
+          2087,
+          1760
+        ],
+        [
+          2087,
+          1842
+        ],
+        [
+          1960,
+          1851
+        ]
+      ]
+    },
+    "court-bay-left": {
+      "source": "cc",
+      "width": 115,
+      "height": 399,
+      "quad": [
+        [
+          1539,
+          1237
+        ],
+        [
+          1648,
+          1273
+        ],
+        [
+          1648,
+          1651
+        ],
+        [
+          1542,
+          1636
+        ]
+      ]
+    },
+    "court-bay-right": {
+      "source": "cc",
+      "width": 103,
+      "height": 369,
+      "quad": [
+        [
+          1669,
+          1279
+        ],
+        [
+          1769,
+          1303
+        ],
+        [
+          1769,
+          1648
+        ],
+        [
+          1672,
+          1648
+        ]
+      ]
+    },
+    "court-upper-colonnade": {
+      "source": "cc",
+      "width": 378,
+      "height": 118,
+      "quad": [
+        [
+          1793,
+          1458
+        ],
+        [
+          2168,
+          1503
+        ],
+        [
+          2168,
+          1618
+        ],
+        [
+          1793,
+          1576
+        ]
+      ]
+    },
+    "court-oppo": {
+      "source": "cc",
+      "width": 73,
+      "height": 121,
+      "quad": [
+        [
+          2271,
+          1648
+        ],
+        [
+          2344,
+          1651
+        ],
+        [
+          2344,
+          1766
+        ],
+        [
+          2271,
+          1769
+        ]
+      ]
+    },
+    "court-boot-decal": {
+      "source": "cc",
+      "width": 59,
+      "height": 74,
+      "quad": [
+        [
+          1321,
+          1805
+        ],
+        [
+          1379,
+          1793
+        ],
+        [
+          1400,
+          1857
+        ],
+        [
+          1346,
+          1875
+        ]
+      ]
+    },
+    "court-stage-display": {
+      "source": "cc",
+      "width": 61,
+      "height": 269,
+      "quad": [
+        [
+          735,
+          1645
+        ],
+        [
+          786,
+          1648
+        ],
+        [
+          804,
+          1905
+        ],
+        [
+          744,
+          1914
+        ]
+      ]
+    },
+    "court-stage-edge": {
+      "source": "cc",
+      "width": 285,
+      "height": 91,
+      "quad": [
+        [
+          18,
+          2017
+        ],
+        [
+          296,
+          1972
+        ],
+        [
+          296,
+          2062
+        ],
+        [
+          15,
+          2108
+        ]
+      ]
+    },
+    "court-side-led": {
+      "source": "cc",
+      "width": 86,
+      "height": 285,
+      "quad": [
+        [
+          692,
+          1034
+        ],
+        [
+          741,
+          965
+        ],
+        [
+          786,
+          1246
+        ],
+        [
+          723,
+          1303
+        ]
+      ]
+    },
+    "court-tent-fabric": {
+      "source": "cc",
+      "width": 322,
+      "height": 276,
+      "quad": [
+        [
+          22,
+          1006
+        ],
+        [
+          304,
+          1084
+        ],
+        [
+          343,
+          1310
+        ],
+        [
+          22,
+          1283
+        ]
+      ]
+    },
+    "clock-lower-display": {
+      "source": "cc",
+      "width": 362,
+      "height": 304,
+      "quad": [
+        [
+          1155,
+          1327
+        ],
+        [
+          1515,
+          1371
+        ],
+        [
+          1515,
+          1647
+        ],
+        [
+          1161,
+          1631
+        ]
+      ]
+    },
+    "clock-gallery": {
+      "source": "cc",
+      "width": 243,
+      "height": 398,
+      "quad": [
+        [
+          1553,
+          1249
+        ],
+        [
+          1780,
+          1288
+        ],
+        [
+          1786,
+          1653
+        ],
+        [
+          1542,
+          1647
+        ]
+      ]
+    },
+    "clock-gallery-shop": {
+      "source": "cc",
+      "width": 157,
+      "height": 171,
+      "quad": [
+        [
+          1039,
+          1791
+        ],
+        [
+          1194,
+          1764
+        ],
+        [
+          1200,
+          1935
+        ],
+        [
+          1045,
+          1963
+        ]
+      ]
+    },
+    "court-cycling-ad": {
+      "source": "cc",
+      "width": 427,
+      "height": 365,
+      "quad": [
+        [
+          2604,
+          1565
+        ],
+        [
+          3018,
+          1520
+        ],
+        [
+          3018,
+          1885
+        ],
+        [
+          2593,
+          1918
+        ]
+      ]
+    },
+    "lifehub-6-band": {
+      "source": "327798535",
+      "width": 253,
+      "height": 56,
+      "quad": [
+        [
+          2419,
+          609
+        ],
+        [
+          2670,
+          609
+        ],
+        [
+          2673,
+          666
+        ],
+        [
+          2419,
+          666
+        ]
+      ]
+    },
+    "clock-face": {
+      "source": "cc",
+      "width": 304,
+      "height": 310,
+      "quad": [
+        [
+          868,
+          481
+        ],
+        [
+          1144,
+          608
+        ],
+        [
+          1150,
+          879
+        ],
+        [
+          873,
+          791
+        ]
+      ]
+    },
+    "clock-led": {
+      "source": "cc",
+      "width": 260,
+      "height": 254,
+      "quad": [
+        [
+          1172,
+          967
+        ],
+        [
+          1421,
+          1039
+        ],
+        [
+          1421,
+          1277
+        ],
+        [
+          1166,
+          1222
+        ]
+      ]
+    },
+    "clock-poster": {
+      "source": "cc",
+      "width": 93,
+      "height": 133,
+      "quad": [
+        [
+          951,
+          912
+        ],
+        [
+          1034,
+          951
+        ],
+        [
+          1039,
+          1072
+        ],
+        [
+          951,
+          1045
+        ]
+      ]
+    },
+    "clock-blue-shop": {
+      "source": "cc",
+      "width": 72,
+      "height": 144,
+      "quad": [
+        [
+          1686,
+          1465
+        ],
+        [
+          1758,
+          1465
+        ],
+        [
+          1758,
+          1603
+        ],
+        [
+          1686,
+          1609
+        ]
+      ]
+    },
+    "clock-portrait": {
+      "source": "cc",
+      "width": 72,
+      "height": 149,
+      "quad": [
+        [
+          1354,
+          1454
+        ],
+        [
+          1415,
+          1465
+        ],
+        [
+          1421,
+          1609
+        ],
+        [
+          1349,
+          1603
+        ]
+      ]
+    },
+    "clock-retail": {
+      "source": "cc",
+      "width": 299,
+      "height": 100,
+      "quad": [
+        [
+          1459,
+          1752
+        ],
+        [
+          1758,
+          1747
+        ],
+        [
+          1758,
+          1846
+        ],
+        [
+          1459,
+          1852
+        ]
+      ]
+    },
+    "clock-retail-right": {
+      "source": "cc",
+      "width": 210,
+      "height": 127,
+      "quad": [
+        [
+          1863,
+          1747
+        ],
+        [
+          2073,
+          1741
+        ],
+        [
+          2073,
+          1869
+        ],
+        [
+          1863,
+          1874
+        ]
+      ]
+    },
+    "court-bricks": {
+      "source": "cc",
+      "width": 1214,
+      "height": 655,
+      "quad": [
+        [
+          1592,
+          2792
+        ],
+        [
+          2493,
+          2471
+        ],
+        [
+          2985,
+          2864
+        ],
+        [
+          1885,
+          3378
+        ]
+      ]
+    },
+    "court-granite": {
+      "source": "cc",
+      "width": 584,
+      "height": 404,
+      "quad": [
+        [
+          354,
+          2482
+        ],
+        [
+          785,
+          2294
+        ],
+        [
+          1183,
+          2366
+        ],
+        [
+          674,
+          2654
+        ]
+      ]
+    },
+    "jiujin-window": {
+      "source": "327805597",
+      "width": 197,
+      "height": 123,
+      "quad": [
+        [
+          2642,
+          264
+        ],
+        [
+          2834,
+          220
+        ],
+        [
+          2844,
+          340
+        ],
+        [
+          2652,
+          387
+        ]
+      ]
+    },
+    "jiujin-upper": {
+      "source": "327805597",
+      "width": 210,
+      "height": 101,
+      "quad": [
+        [
+          2624,
+          169
+        ],
+        [
+          2829,
+          120
+        ],
+        [
+          2836,
+          220
+        ],
+        [
+          2639,
+          269
+        ]
+      ]
+    },
+    "jiujin-crown": {
+      "source": "327805597",
+      "width": 65,
+      "height": 62,
+      "quad": [
+        [
+          2647,
+          87
+        ],
+        [
+          2711,
+          74
+        ],
+        [
+          2719,
+          136
+        ],
+        [
+          2655,
+          148
+        ]
+      ]
+    },
+    "lifehub-2-street": {
+      "source": "327798535",
+      "width": 202,
+      "height": 136,
+      "quad": [
+        [
+          2419,
+          794
+        ],
+        [
+          2616,
+          748
+        ],
+        [
+          2616,
+          883
+        ],
+        [
+          2419,
+          927
+        ]
+      ]
+    },
+    "lifehub-3-street": {
+      "source": "327805577",
+      "width": 261,
+      "height": 179,
+      "quad": [
+        [
+          2455,
+          799
+        ],
+        [
+          2708,
+          735
+        ],
+        [
+          2711,
+          914
+        ],
+        [
+          2455,
+          957
+        ]
+      ]
+    },
+    "court-floor-photo": {
+      "source": "cc",
+      "width": 1536,
+      "height": 1536,
+      "worldBounds": [
+        7320.0,
+        -2005.0,
+        7338.0,
+        -1987.0
+      ],
+      "projection": "horizontal plane at 0.224 m",
+      "quad": [
+        [
+          0,
+          2065
+        ],
+        [
+          3023,
+          2065
+        ],
+        [
+          3023,
+          4031
+        ],
+        [
+          0,
+          4031
+        ]
+      ]
+    }
+  }
+}

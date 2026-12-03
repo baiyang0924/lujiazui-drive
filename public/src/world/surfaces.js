@@ -126,9 +126,14 @@ export async function addSky(scene){
   const sky=await new THREE.TextureLoader().loadAsync(new URL('../../vendor/textures/day-sky.webp',import.meta.url).href);
   sky.mapping=THREE.EquirectangularReflectionMapping;
   sky.colorSpace=THREE.SRGBColorSpace;
-  scene.background=sky;scene.environment=sky;
+  const response=await fetch(new URL('../../vendor/textures/daylight-rgba16.bin',import.meta.url));
+  if(!response.ok)throw Error('日光反射材质读取失败');
+  const light=new THREE.DataTexture(new Uint16Array(await response.arrayBuffer()),512,256,THREE.RGBAFormat,THREE.HalfFloatType);
+  light.mapping=THREE.EquirectangularReflectionMapping;
+  light.colorSpace=THREE.LinearSRGBColorSpace;light.magFilter=light.minFilter=THREE.LinearFilter;light.needsUpdate=true;
+  scene.background=sky;scene.environment=light;
   scene.backgroundRotation.y=scene.environmentRotation.y=1.98;
-  scene.environmentIntensity=.75;
+  scene.environmentIntensity=.42;
   scene.fog=new THREE.FogExp2('#bbd0da',.000155);
   const sun=new THREE.DirectionalLight('#fff2d9',2.15);
   sun.position.set(-900,1220,-670);

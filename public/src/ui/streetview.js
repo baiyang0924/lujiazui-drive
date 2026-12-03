@@ -55,13 +55,13 @@ function loadPlayer() {
 
 export function loadStreetCatalog() {
   if (!catalogRequest) {
-    catalogRequest = Promise.all(['streetview/index.json','jinyang-places/views.json','jiufang-streets/views.json','jiufang-roadfix/views.json','jiufang-retail/views.json'].map(async path=>{
+    catalogRequest = Promise.all(['streetview/index.json','jinyang-places/views.json','jiufang-streets/views.json','jiufang-roadfix/views.json','jiufang-retail/views.json','jinqiao-malls/views.json'].map(async path=>{
       const response=await fetch('/data/'+path);
       if(!response.ok)throw Error('街景资料未能载入 · '+path);
       return response.json();
-    })).then(([base,local,highway,atGrade,retail])=>{
+    })).then(([base,local,highway,atGrade,retail,malls])=>{
       const track='jinyang-streets';
-      const points=[...[...local.points,...atGrade.points,...retail.points].map(p=>({...p,track})),...highway.points.map(p=>({...p,track:p.comparison?.level>0?(p.direction==='northwest'?'jiufang-highway-nw':'jiufang-highway-se'):track}))].map(p=>({...p,original:p.original||p.source,
+      const points=[...[...local.points,...atGrade.points,...retail.points,...malls.points].map(p=>({...p,track})),...highway.points.map(p=>({...p,track:p.comparison?.level>0?(p.direction==='northwest'?'jiufang-highway-nw':'jiufang-highway-se'):track}))].map(p=>({...p,original:p.original||p.source,
         travelHeading:Number.isFinite(p.travelHeading)?p.travelHeading*Math.PI/180:null,
         heading:Number.isFinite(p.headingDegrees??p.heading)?(p.headingDegrees??p.heading)*Math.PI/180:null}));
       return {...base,tracks:[...base.tracks,{id:track,name:'金桥路地铁站与金杨街面'},{id:'jiufang-highway-nw',name:'九街坊北侧 · 中环西北向'},{id:'jiufang-highway-se',name:'九街坊北侧 · 中环东南向'}],points:[...base.points,...points]};

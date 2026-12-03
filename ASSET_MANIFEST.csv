@@ -1,4 +1,16 @@
 文件或内容,内容类型,作者或提供方,来源,许可,本地处理
+public/data/aerial-ground/2026-*.jpg,地区正射影像,上海市测绘院（引自天地图·上海 · shanghai.tianditu.gov.cn）,public/data/aerial-ground/credits.html,上海平台版权声明,按地理坐标裁切并保留相邻边缘
+public/data/aerial-ground/sentinel-*.jpg,市域卫星底图与总览,EOX IT Services GmbH / Copernicus Sentinel 2025,public/data/aerial-ground/credits.html,CC BY-NC-SA 4.0,年度影像重投影和缩略图
+public/data/jiufang-roofs,住宅单栋屋顶,上海市测绘院（引自天地图·上海 · shanghai.tianditu.gov.cn）,public/data/jiufang-roofs/credits.html,上海平台版权声明,53栋逐栋配准与树冠遮罩
+public/data/jinyang-rooftops,金杨一般建筑屋面,上海市测绘院（引自天地图·上海 · shanghai.tianditu.gov.cn）,public/data/aerial-ground/credits.html,上海平台版权声明,原址檐口匹配和屋顶取样
+public/data/jinqiao-malls,金桥国际与久金广场的模型及照片,日期20220626 / VincentWaylens / 上海市测绘院等,public/data/jinqiao-malls/credits.html,逐项许可及署名见来源,原片透视校正及逐栋屋面设备
+public/data/player/car-458.glb,可驾驶的458敞篷跑车,vicent091036 / Three.js,public/data/player/credits.html,CC BY 4.0,材质重建及方向盘轮胎制动灯动画
+public/data/player/car-shadow.png,车底接触阴影,vicent091036 / Three.js,public/data/player/credits.html,随车辆模型署名,用于跟随车身的柔和接地阴影
+public/data/player/walker-scan.glb,扫描人物与驾驶姿态,Renderpeople GmbH / 动作作者详见记录,public/data/player/credits.html,CC BY 4.0 及动作 MIT,扫描网格与4K材质和骨骼重定向
+public/data/jiufang-survey/barrier-evidence.json,街侧围护与人行栏杆实景机位,百度地图 / 街景来源页,public/data/jiufang-survey/credits.html,链接至在线官网,按实景估配的原创模型
+public/data/jiufang-survey/*-normal.webp,围墙实物表面参考,Poly Haven 创作者,public/data/jiufang-survey/credits.html,CC0,2K色彩与法线
+public/data/jinyang/canopy-*.webp,立体树冠顶色和叶缘,上海市测绘院 / Supanut Arunoprayote,public/data/jinyang/credits.html,上海平台版权声明及叶片 CC BY 4.0,本址取色和叶片摄影图集
+public/vendor/textures/daylight-rgba16.bin,天空线性环境光,Greg Zaal / Jarod Guest（Poly Haven）,https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky,CC0,从原始HDR生成半精度日光与4K天空
 public/data/jiufang-corner,商城路口住宅凸窗和弧形底商,Grab 与 KartaView Contributors,public/data/jiufang-corner/credits.html,CC BY-SA 4.0 及原创模型,按本址两次独立街拍取样并重建可见外墙
 public/data/jiufang-online.json,官网全景机位与带朝向的网页链接,百度地图,docs/REALITY_MODE.md,照片由官网在线展示,本地仅存机位与链接
 public/data/jiufang-retail,肯德基金杨店及商业街面实拍和构件,Grab 与 KartaView Contributors 及本项目,public/data/jiufang-retail/credits.html,开放摄影与原创模型逐项列示,对街摄影透视校正及按门照建模

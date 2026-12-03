@@ -47,6 +47,8 @@ async function main(){
     for(const file of [c.packs[0],c.packs[Math.floor(c.packs.length/2)],c.packs.at(-1)]){
       const r=await fetch(base+'/shanghai/data/packs/'+file);assert(r.ok&&r.headers.get('content-type').includes('application/octet-stream'),'Pack MIME '+file);assert((await r.arrayBuffer()).byteLength>100,'Empty pack');
     }
+    const daylight=await fetch(base+'/vendor/textures/daylight-rgba16.bin');
+    assert(daylight.ok&&(await daylight.arrayBuffer()).byteLength===512*256*8,'Missing HDR daylight binary');
     console.log('PowerShell-only start.bat and binary resources passed');
     browser=await chromium.launch({executablePath:process.env.TRAVEL_CHROMIUM||undefined,headless:true,args:[
       '--use-angle=d3d11','--disable-background-networking','--disable-quic','--proxy-server=http://127.0.0.1:9',

@@ -61,6 +61,7 @@ export function drawMap(canvas, world, state, {full=false, target=null, route=nu
   if(full&&world.jiufangSurvey){
     const {ring,gates}=world.jiufangSurvey;
     ctx.setLineDash([3,3]);path([...ring,ring[0]],null,'#93b9a3',bounds?1.6:1);ctx.setLineDash([]);
+    for(const rail of world.jiufangSurvey.curbRails||[])path(rail.p,null,'#78cecd',bounds?2:1.4);
     if(bounds)for(const wall of world.jiufangSurvey.walls||[])path(wall.p,null,'#e4bd85',2);
     if(bounds)for(const gate of gates){
       const [x,y]=xy(gate.p);

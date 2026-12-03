@@ -15,14 +15,15 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
   let deckHeight=0, carFloor=0, carPitch=0, eyeView=false, eyeFov=69
   let carWay=null,walkWay=null
   const walker = createWalker(scene)
-  const car = createCar(scene)
+  const vehicle = createCar(scene)
+  const car = vehicle.root
   const keys = new Set()
   const tower = world.landmarks?.find(feature => /东方明珠/.test(feature.name))
   const skyline = world.landmarks?.find(feature => /上海中心/.test(feature.name))
   const [baseX, baseZ] = tower?.position ?? [0, 0]
   const [skyX, skyZ] = skyline?.position ?? [baseX + 1, baseZ]
   const target = new THREE.Vector3(), boom = new THREE.Vector3(), lookTarget = new THREE.Vector3()
-  let active = false, mode = 'walk', followDistance = 4.55
+  let active = false, mode = 'walk', followDistance = 4.55, chaseDistance = 5.75
   let x = 0, z = 0, carX = 0, carZ = 0, carHeading = 0, yaw = 0, pitch = 0.08
   let face = 0, velocity = 0, walkingSpeed = 0, jump = 0, jumpSpeed = 0, stride = 0
   let drag = null, jumpQueued = false, cameraReady = false, orbitDelay = 0
@@ -152,7 +153,7 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
       velocity = clamp(velocity + forward * rate * dt, -8, 25)
     }
     const turnAngle = THREE.MathUtils.degToRad(35 - 27 * Math.abs(velocity) / 25)
-    const nextHeading = carHeading + steer * velocity * Math.tan(turnAngle) / 2.78 * dt
+    const nextHeading = carHeading + steer * velocity * Math.tan(turnAngle) / 2.65 * dt
     const dx = Math.sin(nextHeading) * velocity * dt, dz = -Math.cos(nextHeading) * velocity * dt
     const level=driveLevel(carX+dx,carZ+dz,carFloor)
     const nextLevel=level?.y??null
@@ -167,6 +168,7 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
       const nose=driveLevel(carX+Math.sin(carHeading),carZ-Math.cos(carHeading),carFloor)?.y
       if(nose!=null)carPitch+=((Math.atan(nose-carFloor))-carPitch)*(1-Math.exp(-8*dt))
     }
+    vehicle.pose(velocity*dt,steer*turnAngle,braking || forward*velocity<0,dt)
     deckHeight=carFloor
     x = carX
     z = carZ
@@ -176,12 +178,21 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     }
   }
   function pose(dt = 0) {
-    car.position.set(carX, floorY+carFloor, carZ)
+    car.position.set(carX, .101+carFloor, carZ)
+    if(mode==='walk')vehicle.pose(0,0,false,dt)
     car.rotation.set(carPitch,-carHeading,0,'YXZ')
-    walker.root.visible = mode === 'walk' && !eyeView
-    walker.root.position.set(x, floorY+deckHeight, z)
-    walker.root.rotation.y = -face
-    walker.animate(stride, walkingSpeed / 2.5, jump, dt, jumpSpeed)
+    const seated = mode === 'drive'
+    walker.root.visible = seated || !eyeView
+    if (seated) {
+      if (walker.root.parent !== car) car.add(walker.root)
+      walker.root.position.set(-.345, -.62, .15)
+      walker.root.rotation.y = 0
+    } else {
+      if (walker.root.parent !== scene) scene.add(walker.root)
+      walker.root.position.set(x, floorY + deckHeight, z)
+      walker.root.rotation.y = -face
+    }
+    walker.animate(stride, walkingSpeed / 2.5, jump, dt, jumpSpeed, seated, vehicle.steeringAngle)
   }
   function updateCamera(dt, snap = false) {
     const driving = mode === 'drive'
@@ -190,13 +201,13 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
       camera.rotation.set(-pitch, -yaw, 0, 'YXZ');
       if(Math.abs(camera.fov-eyeFov)>.001){camera.fov=eyeFov;camera.updateProjectionMatrix();}cameraReady=false;return;
     }
-    const distance = driving ? 8.2 + Math.abs(velocity) * 0.065 : followDistance
-    const height = driving ? 1.42 : 1.32 + jump * 0.8
+    const distance = driving ? chaseDistance + Math.abs(velocity) * 0.073 : followDistance
+    const height = driving ? .76 : 1.32 + jump * 0.8
     target.set(x, floorY + deckHeight + height, z)
     // 摄像机从肩部向后探测。视线遇到墙就缩短镜臂，同时保持镜头在地面上方。
     const azimuthX = Math.sin(yaw), azimuthZ = -Math.cos(yaw)
     const horizontal = Math.cos(pitch) * distance
-    boom.set(-azimuthX * horizontal, Math.sin(pitch) * distance + (driving ? 1.31 : 0.34), -azimuthZ * horizontal)
+    boom.set(-azimuthX * horizontal, Math.sin(pitch) * distance + (driving ? 1.08 : .34), -azimuthZ * horizontal)
     if (target.y + boom.y < deckHeight+.55) boom.y = deckHeight+.55 - target.y
     let fraction = 1
     const samples = Math.ceil(boom.length() / 0.27)
@@ -214,8 +225,9 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     cameraReady = true
     // 俯仰控制也作用于注视点；仰视高楼时即使镜头降到地面附近仍能看到楼顶。
     lookTarget.copy(target)
-    lookTarget.x += azimuthX * 1.35
-    lookTarget.z += azimuthZ * 1.35
+    const lookAhead = driving ? Math.min(1.35, distance * .14) : 1.35
+    lookTarget.x += azimuthX * lookAhead
+    lookTarget.z += azimuthZ * lookAhead
     lookTarget.y += Math.max(0, -pitch) * 10 - Math.max(0, pitch) * 0.28
     camera.lookAt(lookTarget)
     const fov = driving ? 68 + Math.abs(velocity) * 0.28 : 63
@@ -250,14 +262,15 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     x=nx;z=nz;deckHeight=actual;walkWay=world.gradeRoads?.advance(x,z,actual,'walk',.32)?.id??null;yaw=face=heading;pitch=tilt;eyeView=true;eyeFov=clamp(fov,32,120);
     pose();if(active)updateCamera(0,true);return getState();
   }
-  function zoomWalk(event) {
-    if (!active || mode !== 'walk') return
+  function zoomCamera(event) {
+    if (!active) return
     event.preventDefault()
     const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1)
-    if (eyeView) eyeFov = clamp(eyeFov + pixels * .035, 32, 100)
+    if (mode === 'drive') chaseDistance = clamp(chaseDistance * Math.exp(pixels * .0012), 3.65, 10)
+    else if (eyeView) eyeFov = clamp(eyeFov + pixels * .035, 32, 100)
     else followDistance = clamp(followDistance * Math.exp(pixels * .0012), 1.55, 7)
   }
-  canvas.addEventListener('wheel', zoomWalk, { passive: false })
+  canvas.addEventListener('wheel', zoomCamera, { passive: false })
   function toggleEye(){
     if(mode==='drive')return;
     eyeView=!eyeView;pitch=.03;pose();if(active)updateCamera(0,true);
@@ -349,14 +362,14 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     win?.removeEventListener('keydown', keyboard)
     win?.removeEventListener('keyup', keyboard)
     win?.removeEventListener('blur', clearInput)
-    canvas.removeEventListener('wheel', zoomWalk)
+    canvas.removeEventListener('wheel', zoomCamera)
     canvas.removeEventListener('pointerdown', pointerDown)
     canvas.removeEventListener('pointermove', pointerMove)
     canvas.removeEventListener('pointerup', pointerEnd)
     canvas.removeEventListener('pointercancel', pointerEnd)
     canvas.removeEventListener('lostpointercapture', pointerEnd)
     walker.dispose()
-    scene.remove(car)
+    vehicle.dispose()
   }
   teleport(baseX, baseZ + 60, Math.atan2(skyX - baseX, -(skyZ - baseZ - 60)))
   return { update, reset, interact, summonCar, setActive, getState, teleport, locate, startRoadDrive, toggleEye, look, setKey, dispose }

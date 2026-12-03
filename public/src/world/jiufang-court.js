@@ -1,16 +1,15 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch} from './geometry.js';
 
-// 校园位于街坊西南边界外。三期 Sentinel-2 春季影像的绿色场芯聚类中心为
-// [7376.6,-1477.4]，球场的长轴平行于现有校园边界。尺寸按影像比例估计。
-const center=[7376.6,-1477.4],along=[.7978,.6030],side=[-.6030,.7978];
+// 2026 年正射影像上按红色跑道中线拟合两段直线和两段圆弧。详见 check-aerial-ground.py。
+const center=[7371.85,-1474.65],along=[.766044,.642788],side=[-.642788,.766044];
 export const obsoleteCourtBuilding='jy-a05438d7-2fd6-457b-abce-180e956508ad';
 function at(u,v,h){
   return [center[0]+along[0]*u+side[0]*v,h,center[1]+along[1]*u+side[1]*v];
 }
 export function addJiufangCourt(group){
   const ground=new GeometryBatch(),paint=new GeometryBatch();
-  const grass='#506c47',rubber='#ac6051',lines='#d5d1bb',straight=23.2,outer=22.2,lanes=4;
+  const grass='#506c47',rubber='#ac6051',lines='#d5d1bb',straight=21.7,outer=22.2,lanes=4;
   function loop(radius){
     const result=[];
     for(const end of [1,-1])for(let i=0;i<=48;i++){

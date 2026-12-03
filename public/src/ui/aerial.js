@@ -11,6 +11,7 @@ export function createAerial(canvas,camera){
     active=true;keys.clear();velocity=0;x=s.x;z=s.z;y=Math.max(1,s.altitude??((s.elevation||0)+16));
     yaw=s.viewHeading??s.heading??0;pitch=s.tilt??.22;camera.fov=72;camera.updateProjectionMatrix();pose();
   }
+  function toggleNadir(){if(!active)return false;pitch=pitch>1.5?.62:1.535;pose();return pitch>1.5;}
   function setKey(code,down){
     if(!active||!accepted.has(code))return false;
     if(down)keys.add(code);else keys.delete(code);return true;
@@ -38,6 +39,6 @@ export function createAerial(canvas,camera){
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,release);
   canvas.addEventListener('wheel',e=>{if(active){e.preventDefault();speed=Math.max(5,Math.min(250,speed*Math.exp(-e.deltaY*.0018)));}},{passive:false});
   win?.addEventListener('keyup',e=>key(e,false));win?.addEventListener('blur',()=>keys.clear());
-  return {start,tick,key,setKey,clear:()=>keys.clear(),stop:()=>{active=false;keys.clear();pointer=null;},
+  return {start,tick,key,toggleNadir,setKey,clear:()=>keys.clear(),stop:()=>{active=false;keys.clear();pointer=null;},
     getState:()=>({x,z,elevation:y,altitude:y,speed:velocity,baseSpeed:speed,heading:yaw,viewHeading:yaw,mode:'drone'})};
 }

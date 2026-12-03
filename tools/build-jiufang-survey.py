@@ -225,12 +225,7 @@ rows.append(dict(id=restored['id'],geometrySource=restored['geometrySource'],hei
 # The 2025 public orthophoto lets us independently check the separating lines behind
 # the school playing field and along selected estate/service-road interfaces. Geometry
 # comes from OSM's existing parcel vertices, clipped well away from all mapped openings.
-selections=[(17,0,.23,.93,'sports','学校操场的连续网状围界'),
-            (16,17,.15,.78,'estate','西北侧平行道路与住区之间的连续分隔'),
-            (14,13,.14,.85,'estate','北侧沿公共铺装的分隔'),
-            (13,12,.17,.88,'estate','北侧沿公共铺装的分隔'),
-            (12,11,.12,.85,'estate','北侧沿公共铺装的分隔'),
-            (11,10,.11,.86,'estate','北侧沿公共铺装的分隔')]
+selections=[(17,0,.23,.93,'sports','学校操场的连续网状围界')]
 blocked=unary_union([streets.buffer(.80),built.buffer(.26),*[Point(v['p']).buffer(13) for v in gates]])
 walls=[]
 for a,b,t0,t1,kind,label in selections:
@@ -276,6 +271,9 @@ walls.append(dict(id='west-courtyard',kind='west-courtyard',p=pts,height=2.06,le
     label='685弄内路西端·住宅组团的砖柱与黑铁尖栏',
     source='https://map.baidu.com/@13535028.94,3644131.21,21z#panoid=09000300001503280559088955R&panotype=street&heading=203&pitch=4&pid=09000300001503280559088955R',
     precision='位置按内部支路内侧路肩配准，取实拍可见的一段；砌柱、铁栏的间距和高度按照片估算。'))
+from jiufang_barriers import registered_barriers
+field_walls,curb_rails,wall_views=registered_barriers(world)
+walls.extend(field_walls)
 # 审计里补的道路中心线也要形成可见的面。切开原先横穿支路口的人行道和路缘石，
 # 避免只加一条导航线、游戏里依旧是满地砖。新铺装沿已有的 OSM 入口延到门房。
 drive=LineString(accessRoads[0]['points']).buffer(2.90,cap_style=2,join_style=2)
@@ -299,8 +297,8 @@ surfaceChanges.setdefault('walkLocal',{})['add']=polygons(pavers)
 xmin,zmin,xmax,zmax=outline.bounds
 bbox=[*lonlat((xmin,zmax)),*lonlat((xmax,zmin))]
 out=dict(id=estate['id'],name=estate['name'],ring=estate['footprint'],gates=gates,accessRoads=accessRoads,surfaceChanges=surfaceChanges,addresses=['685','757','785'],
-         bbox=bbox,areaM2=round(outline.area,1),perimeterM=round(outline.length,1),buildings=[r for r in rows if r['id'] not in removals],walls=walls,
-         wallLengthM=round(sum(v['length'] for v in walls),1),unmodeledPerimeterM=round(outline.length-sum(v['length'] for v in walls if v['kind'] in ('estate','sports','lattice785')),1),
+         bbox=bbox,areaM2=round(outline.area,1),perimeterM=round(outline.length,1),buildings=[r for r in rows if r['id'] not in removals],walls=walls,curbRails=curb_rails,wallViews=wall_views,
+         wallLengthM=round(sum(v['length'] for v in walls),1),unmodeledPerimeterM=round(outline.length-sum(v['length'] for v in walls if v.get('exterior') or v['kind'] in ('sports','lattice785')),1),
          removals=removals,removedAudit=[r for r in rows if r['id'] in removals],additions=additions,unmatched=unmatched,sources=sources,sourceYears={'height':2020,'sino':2020,'gateAlbum':2025},
          method='以世界坐标的建筑代表点归属用地；单独保留屋顶类别、树冠、高度像元和两份矢量匹配。')
 (OUT/'survey.json').write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')),'utf8')

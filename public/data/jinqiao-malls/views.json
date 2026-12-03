@@ -1,0 +1,68 @@
+{
+  "headingUnit": "degrees",
+  "points": [
+    {
+      "author": "日期20220626",
+      "date": "2026-10-17",
+      "source": "https://commons.wikimedia.org/wiki/File:金橋國際廣場.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/1/1a/%E9%87%91%E6%A9%8B%E5%9C%8B%E9%9A%9B%E5%BB%A3%E5%A0%B4.jpg",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "nativeSize": [
+        3024,
+        4032
+      ],
+      "id": "jinqiao-mall-cc",
+      "url": "/data/jinqiao-malls/jinqiao-mall-cc.webp",
+      "name": "金桥国际 · 七座钟楼广场",
+      "title": "金桥国际 · 七座钟楼广场",
+      "width": 2304,
+      "height": 3072,
+      "kind": "photo",
+      "lon": 121.575067,
+      "lat": 31.258567,
+      "x": 7335.111,
+      "z": -1997.126,
+      "heading": 256.25693,
+      "headingDegrees": 256.25693,
+      "headingSource": "相机 EXIF",
+      "caption": "2026年10月内街同机位。地面铺装、钟面、绿色展架和屏幕均取自这张原图。",
+      "comparison": {
+        "x": 7335.111,
+        "z": -1997.126,
+        "eyeY": 1.68,
+        "headingDegrees": 267.4,
+        "pitchDegrees": -5.0,
+        "hfovDegrees": 84.0,
+        "source": "原照片 GPS 机位、钟塔双面与门楣消失方向校准；相机 EXIF 航向另存。"
+      }
+    },
+    {
+      "author": "VincentWaylens · © Grab and KartaView Contributors",
+      "date": "2018-09-21",
+      "source": "https://kartaview.org/details/1298871/2127/track-info",
+      "original": "https://api.kartaview.org/2.0/photo/327805597",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "nativeSize": [
+        3072,
+        1728
+      ],
+      "id": "jinqiao-mall-327805597",
+      "url": "/data/jinqiao-malls/jinqiao-mall-327805597.webp",
+      "name": "久金广场 · 高架上的楼冠实拍",
+      "title": "久金广场 · 高架上的楼冠实拍",
+      "width": 2304,
+      "height": 1296,
+      "kind": "photo",
+      "lon": 121.576764,
+      "lat": 31.258657,
+      "x": 7496.629,
+      "z": -2007.075,
+      "heading": 114,
+      "headingDegrees": 114,
+      "headingSource": "KartaView 行车航向",
+      "caption": "2018年9月车载视角。可看楼冠的石饰、竖窗和中间逐级升起的檐口。"
+    }
+  ]
+}

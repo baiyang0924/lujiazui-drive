@@ -48,7 +48,7 @@ function queueRail(batch,x,start,end) {
   beam(batch,[x,h,end-.09],[x,h-.08,end],r,silver,10);
   for (const y of [.36,.64]) beam(batch,[x,y,start],[x,y,end],r*.55,silver,8);
 }
-function parkedBicycle(g,x,z,angle,color){
+export function parkedBicycle(g,x,z,angle,color){
   const orient=(d,y,w=0)=>[x+Math.sin(angle)*d+Math.cos(angle)*w,y,z+Math.cos(angle)*d-Math.sin(angle)*w];
   for(const hub of [-.52,.51]) {
     const center=orient(hub,.48);
@@ -74,7 +74,7 @@ function parkedBicycle(g,x,z,angle,color){
   }
   frame([.74,1,-.15],[.74,1,.15],.013,color);
 }
-function scooter(g,x,z,angle,color){
+export function scooter(g,x,z,angle,color){
   const point=(d,h,w=0)=>[x+d*Math.sin(angle)+w*Math.cos(angle),h,z+d*Math.cos(angle)-w*Math.sin(angle)];
   const tube=(a,b,r,col)=>beam(g,point(...a),point(...b),r,col,7);
   // Rings along the vehicle axis give the battery box, rear storage and saddle their rounded profiles.

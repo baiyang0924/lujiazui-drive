@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {applyJiufangSurvey} from '../public/src/world/jiufang-boundary.js';
 import {createCollisionMap} from '../public/src/player/collision.js';
+import {barrierFootprints} from '../public/src/world/jiufang-barriers.js';
 import {gatePoint} from '../public/src/world/jiufang-gate.js';
 
 async function input(){
@@ -32,10 +33,11 @@ test('建筑审计同时修改地图、三维与碰撞使用的同一组建筑�
   const c=createCollisionMap(world,{openEdges:true});
   assert(c.blocked(...active.get('shi-jiufang-1416057').position,.3,1.6,0));
 });
-test('七段围界与三座门的位置相符，车辆和行人可沿入口轴线进入',async()=>{
+test('围界与三座门的位置相符，车辆和行人可沿入口轴线进入',async()=>{
   const {world,survey}=await input();
-  assert.equal(survey.walls.length,7);
-  assert.equal(survey.wallLengthM,311.1);
+  assert(survey.wallLengthM>800);
+  assert(survey.walls.filter(w=>w.kind==='ashlar-grille').length>=3);
+  world.landmarkObstacles=survey.walls.filter(w=>w.construction==='street-observed').flatMap(barrierFootprints);
   assert.equal(survey.addresses.join('/'),'685/757/785');
   applyJiufangSurvey(world,survey);
   const c=createCollisionMap(world,{openEdges:true});
@@ -44,8 +46,8 @@ test('七段围界与三座门的位置相符，车辆和行人可沿入口轴�
     for(let meter=-3;meter<=3;meter+=.4){
       const [x,z]=gatePoint(gate,gate.id==='785'?-1:0,meter);
       assert.equal(c.blocked(x,z,.28,.8,0),false);
-      for(const wall of survey.walls){
-        const [[ax,az],[bx,bz]]=wall.p,dx=bx-ax,dz=bz-az;
+      for(const wall of survey.walls)for(let i=1;i<wall.p.length;i++){
+        const [ax,az]=wall.p[i-1],[bx,bz]=wall.p[i],dx=bx-ax,dz=bz-az;
         const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
         assert(Math.hypot(x-ax-dx*t,z-az-dz*t)>3.1,gate.id+' / '+wall.id);
       }
@@ -53,3 +55,29 @@ test('七段围界与三座门的位置相符，车辆和行人可沿入口轴�
   }
 });
 
+
+test('逐折线实墙和实体人行栏保留平行车道、商场斑马线与检视点的通行空间',async()=>{
+  const {world,survey}=await input();
+  applyJiufangSurvey(world,survey);
+  const field=[...survey.walls.filter(w=>w.construction==='street-observed'),...survey.curbRails];
+  world.landmarkObstacles=field.flatMap(barrierFootprints);
+  const c=createCollisionMap(world,{openEdges:true});
+  for(const f of field){
+    for(const obstacle of barrierFootprints(f)){
+      const [x,z]=obstacle.footprint.reduce(([x,z],[px,pz])=>[x+px/4,z+pz/4],[0,0]);
+      assert(c.blocked(x,z,.2,.45,0),f.id+' 实体不应可穿过');
+    }
+  }
+  for(const spot of survey.wallViews)assert(!c.blocked(spot.x,spot.z,.28,.4,0),spot.id+' 检视点应可站立');
+  for(const id of ['w1174263096','w759951873']){
+    const way=world.roads.find(r=>r.id===id);
+    for(const [x,z] of way.points)for(const f of field.filter(r=>r.kind==='ashlar-grille')){
+      const railWorld={meta:world.meta,landmarkObstacles:barrierFootprints(f)};
+      assert(!createCollisionMap(railWorld,{openEdges:true}).blocked(x,z,1,.13,0),f.id+' 侵入平行车道中心');
+    }
+  }
+  // 685弄西侧门房通道及久金广场人行横道的路缘落点。
+  for(const [x,z] of [[7342.75,-1669.05],[7502.69,-1958.22]]){
+    assert(!c.blocked(x,z,1.04,.3,0),'门口或过街坡道被封住 '+[x,z]);
+  }
+});

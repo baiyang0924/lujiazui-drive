@@ -2,23 +2,23 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>街头人物 · 模型与动作署名</title>
+<title>人物、动作与车辆 · 素材署名</title>
 <style>
   :root{color-scheme:dark;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;background:#142621;color:#e9f0e9}
   body{max-width:44rem;margin:auto;padding:clamp(1.25rem,5vw,4rem)}
-  h1{line-height:1.3}h2{font-size:1.15rem;margin:2rem 0 .3rem}p{margin:.6rem 0}
+  h1{line-height:1.3}h2{font-size:1.2rem;margin:2rem 0 .3rem}p{margin:.6rem 0}
   a{color:#a9ded1;text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 <main>
-  <h1>街头人物的模型与动作</h1>
-  <h2>微软 Rocketbox 人物库</h2>
-  <p>步行角色采用 Female Adult 03 的原装上衣、长裤、皮肤和头发。人物、贴图及站立、走路、跑步的动作捕捉数据来自 Microsoft Rocketbox Avatar Library，版权归 Microsoft（2020），按 MIT 许可发布。</p>
-  <p><a href="https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Female_Adult_03">原始人物与贴图</a> · <a href="https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations">原始动作库</a> · <a href="LICENSE-microsoft.txt">微软 MIT 许可全文</a></p>
-  <h2>Avatar Studio 转换</h2>
-  <p>Rohit Biradar 将原始素材转成可在浏览器显示的 Mei Casual 模型，包含材质、骨骼以及站立和行走动作。转换项目版权归 Rohit Biradar（2026），按 MIT 许可发布。</p>
-  <p><a href="https://github.com/memoriesrohit/avatar-studio/blob/2fd9ec82fbe1613d40ae38aadcca3f410725f740/models/mei_casual.glb">Mei Casual 模型</a> · <a href="https://github.com/memoriesrohit/avatar-studio/blob/2fd9ec82fbe1613d40ae38aadcca3f410725f740/THIRD_PARTY_NOTICES.md">转换项目的来源说明</a> · <a href="LICENSE-avatar-studio.txt">转换项目 MIT 许可全文</a></p>
-  <h2>游戏内版本</h2>
-  <p>项目保留原装服装和七张 2048 像素贴图，移除额外换装，使用 80 根骨骼驱动 9,208 个三角面。奔跑使用微软的 f_run_neutral_01 动作，跳跃姿态由本项目制作。游戏按碰撞检测结果控制移动距离，并把原地播放的步态与位移同步。</p>
-  <p><a href="https://github.com/microsoft/Microsoft-Rocketbox/blob/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_xy/f_run_neutral_01.max.fbx">奔跑动作源文件</a></p>
+  <h1>人物、动作与车辆</h1>
+  <h2>Nathan 扫描人物</h2>
+  <p>步行与驾驶使用 Renderpeople GmbH 的 Nathan Animated 003 Walking。面部、头发、衣料和手表来自同一人的三维扫描。源文件含 8192 × 8192 的颜色、法线和光泽贴图。本项目保留原模型的 21,506 个三角面和 88 根骨骼，离线封装 4096 × 4096 的颜色和法线、2048 × 2048 的粗糙度。步行使用作者提供的动作，已移除根骨的前进位移。项目为驾驶位制作了坐姿。</p>
+  <p><a href="https://sketchfab.com/3d-models/nathan-animated-003-walking-3d-man-143a2b1ea5eb4385ae90a73657aca3bc">Renderpeople 作者发布页</a> · <a href="https://api.sketchfab.com/v3/models/143a2b1ea5eb4385ae90a73657aca3bc">作者与许可记录</a> · <a href="https://github.com/bog-unifloral/VRMeetingAgent/tree/3676e3e0748a669aedc71f9d2000c6ed420cf220/Assets/assets%20for%20build/55-rp_nathan_animated_003_walking_fbx">本版采用的扫描文件</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <h2>站立、跑步和跳跃</h2>
+  <p>站立和跑步来自动作捕捉库 Microsoft Rocketbox（© Microsoft 2020，MIT）。动作的中间骨架来自 Rohit Biradar 的 Avatar Studio 转换版 Mei Casual（© Rohit Biradar 2026，MIT）。本项目保留原素材作为可重建的动作来源，将动作和本项目原有的跳跃姿态重新定位到 Nathan 骨骼。</p>
+  <p><a href="https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations">Rocketbox 动作库</a> · <a href="https://github.com/memoriesrohit/avatar-studio/blob/2fd9ec82fbe1613d40ae38aadcca3f410725f740/models/mei_casual.glb">Avatar Studio 模型</a> · <a href="LICENSE-microsoft.txt">微软 MIT 许可</a> · <a href="LICENSE-avatar-studio.txt">Avatar Studio MIT 许可</a></p>
+  <h2>Ferrari 458 敞篷跑车</h2>
+  <p>车辆模型由 vicent091036 制作，由 Three.js 的车辆材质示例整理发布。本项目采用 r181 版本的模型和随附的车底阴影，保留车轮、制动盘、方向盘、座舱及引擎盖等原模型部件，重制车漆、玻璃、皮革与灯光材质，将车轮转向、滚动及后制动灯接入驾驶控制。</p>
+  <p><a href="https://threejs.org/examples/webgl_materials_car.html">Three.js 作者署名和车辆示例</a> · <a href="https://github.com/mrdoob/three.js/tree/r181/examples/models/gltf">r181 源文件</a> · <a href="https://github.com/mrdoob/three.js/issues/23089">Three.js 示例资产许可清单</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="LICENSE-CC-BY-4.0.txt">许可全文</a></p>
 </main>
 </html>

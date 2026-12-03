@@ -144,7 +144,7 @@ def verify_tiles(tiles,homes,estate,removed_ids):
                 if id in removed_ids or props.get("building_id") in removed_ids:
                     raise ValueError(f"Obsolete building in {key}: {id}")
                 polys=[Polygon(local_ring(r,z,tx,ty,layer.extent)).buffer(0) for r in rings(feature)]
-                if props.get("district_id") in ("jiufang","jinyang-retail"):
+                if props.get("district_id") in ("jiufang","jinyang-retail","jinqiao-malls"):
                     if id not in expected or abs(expected[id]["height"]-props["height"])>.001:
                         raise ValueError(f"Unknown building or height in {key}: {id}")
                     if z==14:pieces[id].extend(polys)
@@ -168,21 +168,24 @@ def main():
     export_retail = """
 import fs from 'node:fs';
 import {prepareJiufangRetail} from './public/src/world/jiufang-retail.js';
+import {prepareJinqiaoMalls,jinqiaoMallRetiredIds} from './public/src/world/jinqiao-mall-sites.js';
 import {prepareCornerBlock} from './public/src/world/jiufang-corner-block.js';
 const world=JSON.parse(fs.readFileSync('public/data/jinyang/world.json','utf8'));
 const ids=new Set(prepareJiufangRetail(world));
+const mallIds=new Set(prepareJinqiaoMalls(world));
 const corner=prepareCornerBlock(world);
-console.log(JSON.stringify({retail:world.buildings.filter(b=>ids.has(b.id)),corner:[corner.block,corner.podium]}));
+console.log(JSON.stringify({retail:world.buildings.filter(b=>ids.has(b.id)),corner:[corner.block,corner.podium],malls:world.buildings.filter(b=>mallIds.has(b.id)),retired:jinqiaoMallRetiredIds}));
 """
     street=json.loads(subprocess.check_output(["node","--input-type=module","-e",export_retail],cwd=ROOT))
     retail=street["retail"]+street["corner"]
     corner_ids={b["id"] for b in street["corner"]}
     court=Polygon(world[COURT]["footprint"]);estate=Polygon(survey["ring"])
     world.update({b["id"]:b for b in survey.get("additions",[])})
+    malls={b["id"] for b in street["malls"]}
     homes=[]
     surveyed=[{**world[row["id"]],**row.get("patch",{})} for row in survey["buildings"]]
     retail_ids={b["id"] for b in retail}
-    for b in surveyed+retail:
+    for b in surveyed+retail+street["malls"]:
         if b["id"] in survey["removals"]:raise ValueError("Inactive id remained in survey")
         label=b.get("name") or ("金杨九街坊住宅" if b["type"]=="apartments" else "九街坊未命名建筑")
         attr={"id":b["id"],"@name":label,"district_id":"jiufang","height":b["height"],"method":"district",
@@ -193,13 +196,18 @@ console.log(JSON.stringify({retail:world.buildings.filter(b=>ids.has(b.id)),corn
             if b["id"] in corner_ids:
                 attr.update(walk_facade="金杨路枣庄路转角的住宅与弧形店铺",walk_view="jiufang-roadfix-mall-crossing")
             if not b.get("name"):attr["@name"]="金杨路沿街住宅" if b["type"]=="apartments" else "金杨路沿街商铺"
+        if b["id"] in malls:
+            entry="jinqiao-jiujin" if "久金" in b["name"] else "jinqiao-lifehub"
+            attr.update(district_id="jinqiao-malls",walk_view=entry,walk_facade="对应商场实拍与场地方楼号示意图，证据按楼面区分")
+            if b.get("minHeight"):attr["min_height"]=b["minHeight"]
         if b.get("gers"):attr["gers"]=b["gers"]
         if b.get("levels"):attr["num_floors"]=b["levels"]
         desc=facades.get(b["id"])
         if desc:attr.update(roof_color=f"#{desc['roofColor']:06x}",walk_facade=desc["modelLabel"])
         homes.append((b,attr))
-    removed_ids={id.removeprefix("jy-") for id in [*survey["removals"],COURT]}
-    zones=[estate,*[Polygon(b["footprint"]) for b in retail]]
+    removed_ids={id.removeprefix("jy-") for id in [*survey["removals"],*street["retired"],COURT]}
+    zones=[estate,*[Polygon(b["footprint"]) for b in retail+street["malls"]],
+           *[Polygon(world[id]["footprint"]) for id in street["retired"] if id in world]]
     scope=unary_union(zones)
     region=scope.union(court);xmin,ymin,xmax,ymax=region.bounds
     OUT.mkdir(exist_ok=True)
@@ -213,8 +221,8 @@ console.log(JSON.stringify({retail:world.buildings.filter(b=>ids.has(b.id)),corn
                 tiles[key]=name;inventory[key]=summary
     deviation=verify_tiles(tiles,homes,scope,removed_ids)
     result=dict(tiles=tiles,overview=inventory,footprints=len(surveyed),retailFootprints=len(retail),nativeMaxDeviationMeters=deviation,
-                removed=survey["removals"],schoolCorrection=COURT,
-                sources=["../../../data/jiufang-survey/survey.json","../../../data/jiufang-facades/facades.json","../../../src/world/jiufang-retail.js","../../../src/world/jiufang-corner-block.js"])
+                removed=survey["removals"],mallFootprints=len(malls),retiredMallIds=street["retired"],schoolCorrection=COURT,
+                sources=["../../../data/jiufang-survey/survey.json","../../../data/jiufang-facades/facades.json","../../../src/world/jiufang-retail.js","../../../src/world/jiufang-corner-block.js","../../../src/world/jinqiao-mall-sites.js"])
     (OUT/"index.json").write_text(json.dumps(result,ensure_ascii=False,separators=(",",":")),encoding="utf8")
     print(len(homes),"surveyed footprints",inventory)
 

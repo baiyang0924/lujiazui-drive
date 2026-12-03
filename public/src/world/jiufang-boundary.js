@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch,box,beam} from './geometry.js';
+import {addFieldBarriers} from './jiufang-barriers.js';
 import {gatePoint} from './jiufang-gate.js';
 import {addGate685,add757Approach,add785Booth,addLattice785,addWave757,addWestCourtyardFence} from './jiufang-housing-gates.js';
 
@@ -239,7 +240,8 @@ function addDividers(scene,world,walls){
 }
 export function addJiufangBoundary(scene,world,survey){
   world.landmarkObstacles??=[];
-  addDividers(scene,world,survey.walls);
+  addDividers(scene,world,survey.walls.filter(w=>w.construction!=='street-observed'));
+  addFieldBarriers(scene,world,survey);
   const gate685=survey.gates.find(v=>v.id==='685');
   if(gate685)addGate685(scene,world,gate685);
   const gate757=survey.gates.find(v=>v.id==='757');

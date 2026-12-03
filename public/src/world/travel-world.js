@@ -8,6 +8,7 @@ import {addJiufangFacades} from './jiufang-facades.js';
 import {addJiufangStreets} from './jiufang-streets.js';
 import {addJiufangCourt,obsoleteCourtBuilding} from './jiufang-court.js';
 import {prepareJiufangRetail,addJiufangRetail} from './jiufang-retail.js';
+import {prepareJinqiaoMalls,addJinqiaoMalls} from './jinqiao-malls.js';
 import {addJiufangGround} from './jiufang-ground.js';
 import {addGate757} from './jiufang-gate.js';
 
@@ -30,11 +31,13 @@ export async function connectDistricts(scene,core,onError){
   jinyang.jiufangFacadeViews=facades.views;
   jinyang.jiufangFacades=new Map(facades.buildings.map(b=>[b.id,b]));
   const retailIds=prepareJiufangRetail(jinyang);
+  const mallIds=prepareJinqiaoMalls(jinyang);
   const group=new Group();group.name='金桥路站与金杨新村';scene.add(group);
   jinyang.openRoofs=new Set([furniture.terminal.id]);
-  jinyang.travelFloors=await buildJinyangGeometry(group,jinyang,{excludeBuildingIds:[...jinyang.openRoofs,...jinyang.jiufangFacades.keys(),...(facades.commercial||[]).map(b=>b.id),...retailIds]});
+  jinyang.travelFloors=await buildJinyangGeometry(group,jinyang,{excludeBuildingIds:[...jinyang.openRoofs,...jinyang.jiufangFacades.keys(),...(facades.commercial||[]).map(b=>b.id),...retailIds,...mallIds]});
   await addJinyangFurniture(group,jinyang,furniture);
   addJiufangRetail(group,jinyang);
+  await addJinqiaoMalls(group,jinyang);
   await addJiufangGround(group);
   addJiufangCourt(group);
   await addJiufangBoundary(group,jinyang,survey);
@@ -49,9 +52,7 @@ export async function connectDistricts(scene,core,onError){
   const detailAt=(x,z)=>districts.find(d=>inBounds({x,z},d.world.meta.bounds));
   const stream=createCityStream(scene,districts.map(d=>d.world),onError);
   const sun=scene.children.find(s=>s.isDirectionalLight);if(sun)scene.add(sun.target);
-  const xs=survey.ring.map(p=>p[0]),zs=survey.ring.map(p=>p[1]);
-  const parcelBounds={minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)};
-  let shadowArea=null;
+  let shadowKey='',lastShadowTime=-1000,shadowX=Infinity,shadowZ=Infinity;
   const empty=new Map();
   function districtAt(x,z){
     const d=detailAt(x,z)||stream.at(x,z);
@@ -69,21 +70,18 @@ export async function connectDistricts(scene,core,onError){
     findParking:(x,z,...args)=>districtAt(x,z).collision.findParking(x,z,...args)
   };
   core.floorsAt=(x,z)=>detailAt(x,z)?.world.travelFloors;
-  function update(x,z,renderer){
-    let area=null;
-    for(const d of districts){
-      const b=d.world.meta.bounds;d.group.visible=inBounds({x,z},b,4600);
-      if(inBounds({x,z},b,300))area=d;
-    }
-    const focus=area?.world===jinyang&&inBounds({x,z},parcelBounds,65)?parcelBounds:area?.world.meta.bounds;
-    if(sun&&shadowArea!==focus){
-      shadowArea=focus;const b=focus;
-      // 小区近景单独取景，门柱和栏杆能在同一张阴影图里留下细小投影。
-      const close=focus===parcelBounds;
-      Object.assign(sun.shadow.camera,{left:close?-485:-1220,right:close?485:1220,top:close?485:1250,bottom:close?-485:-1250});
-      sun.shadow.normalBias=close ? .065 : .35;
+  function update(x,z,renderer,height=0){
+    for(const d of districts)d.group.visible=inBounds({x,z},d.world.meta.bounds,4600);
+    // 街面上的细栏杆需要厘米级的阴影纹素；升空后再扩大覆盖范围。
+    const radius=height<38?142:height<125?300:height<350?660:1500;
+    const grid=Math.round(radius/3),cx=Math.round(x/grid)*grid,cz=Math.round(z/grid)*grid;
+    const key=cx+'/'+cz+'/'+radius,now=performance.now();
+    const moved=Math.hypot(x-shadowX,z-shadowZ)>.65;
+    if(sun&&(shadowKey!==key || (height<38&&moved&&now-lastShadowTime>180))){
+      shadowKey=key;lastShadowTime=now;shadowX=x;shadowZ=z;
+      Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius});
+      sun.shadow.normalBias=radius<300?.027:.15;
       sun.shadow.camera.updateProjectionMatrix();
-      const cx=b?(b.minX+b.maxX)/2:x,cz=b?(b.minZ+b.maxZ)/2:z;
       sun.target.position.set(cx,0,cz);sun.position.set(cx-900,1220,cz-670);renderer.shadowMap.needsUpdate=true;
     }
     stream.update(x,z);

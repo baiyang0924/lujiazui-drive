@@ -22,6 +22,12 @@ dialog.streets{width:min(1240px,97vw);max-height:96dvh;padding:16px 20px;backgro
 #aerialBar strong{color:#dffb87}#aerialBar small{display:block;color:#d1e1db;font-size:11px}#touch .air-touch{display:none}
 @media(pointer:coarse){body[data-view=air] #touch.playing{display:block!important;position:fixed;right:12px;bottom:120px;text-align:center}body[data-view=air] #touch .air-touch{display:block}}
 @media(max-width:760px){#aerialBar{bottom:36px;gap:7px;max-width:96vw;font-size:12px}#aerialBar kbd{display:none}#aerialBar small{max-width:180px}#hud .hud-controls{max-width:min(420px,70vw);flex-wrap:wrap}}
+@media(max-width:760px){
+  body[data-view=air] #aerialBar{display:grid;grid-template-columns:repeat(4,auto);gap:5px;bottom:60px;padding:7px}
+  #aerialBar>div{grid-column:1/-1}#aerialBar small{display:none}
+  body[data-view=air] footer{font-size:10px;line-height:1.25;bottom:5px}
+  body[data-view=air] #touch.playing{bottom:146px}
+}
 .city-atlas-entry{display:inline-block;color:#e2f5c6;font-size:14px;font-weight:650;text-underline-offset:4px}.intro .actions{max-width:680px;flex-wrap:wrap}
 
 @media(max-width:760px) and (max-height:460px) and (orientation:landscape){#landmarkList{grid-template-columns:repeat(4,minmax(0,1fr))}.gallery{bottom:29px}.landmark canvas{width:22px;height:28px}}

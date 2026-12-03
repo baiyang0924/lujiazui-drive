@@ -4,7 +4,9 @@ import {GeometryBatch, polygon, beam} from './geometry.js';
 import {SignAtlas} from './streets.js';
 import {insideRing} from '../player/collision.js';
 import {addFixtures} from './fixtures.js';
-import {addJiufangRoadfix,hasRoadfixCrossing,hasRoadfixJunction,onPhotographedKfcStreet,hasShopTree} from './jiufang-roadfix.js';
+import {addJiufangRoadfix,hasRoadfixCrossing,hasRoadfixJunction,onPhotographedKfcStreet} from './jiufang-roadfix.js';
+import {buildJinyangCanopy} from './jinyang-canopy.js';
+import {streetSurface} from './street-materials.js';
 import {facadeImage} from './facade-library.js';
 import {prepareCornerBlock,addCornerBlock} from './jiufang-corner-block.js';
 
@@ -49,7 +51,7 @@ function wallStyle(b){
   return 'concrete-ribbon';
 }
 function buildings(group,world,excluded){
-  const batches=new Map(),roofs=new GeometryBatch(), parapet=new GeometryBatch();
+  const batches=new Map(),roofPages=new Map(),roofs=new GeometryBatch(), parapet=new GeometryBatch();
   function wall(key){if(!batches.has(key))batches.set(key,new GeometryBatch());return batches.get(key);}
   function face(key,a,b,base,top,along,len,floor,phase,color){
     const [span,levels]=sheet[key],u=along/span+phase,v=base/(levels*floor);
@@ -75,9 +77,22 @@ function buildings(group,world,excluded){
         along+=len;
       }
     }
-    planar(roofs,b.footprint,b.holes,h+.10,'#c4beb0',8.2);
+    const coverage=world.roofPhotos,record=coverage?.buildings[b.id];
+    if(record){
+      (world.aerialRoofIds??=new Set()).add(b.id);
+      const [page,u,v,x0,z0]=record;
+      if(!roofPages.has(page))roofPages.set(page,new GeometryBatch());
+      const batch=roofPages.get(page),start=batch.uv.length;
+      polygon(batch,b.footprint,b.holes,h+.10,'#ffffff');
+      for(let i=start;i<batch.uv.length;i+=2){
+        const pos=i/2*3;
+        batch.uv[i]=(u+(batch.xyz[pos]-x0)/coverage.metresPerPixel)/coverage.pageSize;
+        batch.uv[i+1]=1-(v+(batch.xyz[pos+2]-z0)/coverage.metresPerPixel)/coverage.pageSize;
+      }
+    }else planar(roofs,b.footprint,b.holes,h+.10,'#c4beb0',8.2);
   }
   for(const [key,batch] of batches)batch.finish(group,material({map:facadeImage(key)}),'金杨建筑立面 · '+key);
+  for(const [page,batch] of roofPages)batch.finish(group,new THREE.MeshBasicMaterial({map:texture('jinyang-rooftops/roofs-'+page+'.webp',false),side:THREE.DoubleSide,toneMapped:false}),'金杨建筑本址正射屋面');
   roofs.finish(group,material({map:texture('road-surfaces/pavement_03-Diffuse.webp')}),'金杨建筑屋面');
   parapet.finish(group,material(),'金杨屋檐');
 }
@@ -242,7 +257,7 @@ function bridgeGeometry(group,decks,roads){
     }
   }
   screens.finish(group,new THREE.MeshPhongMaterial({vertexColors:true,transparent:true,opacity:.74,shininess:34,side:THREE.DoubleSide}), '金桥路中环高架隔音屏');
-  asphalt.finish(group,material({map:texture('road-surfaces/asphalt_04-Diffuse.webp')}),'金杨跨河桥与中环分层路面');
+  asphalt.finish(group,streetSurface(texture('road-surfaces/asphalt_04-Diffuse.webp')),'金杨跨河桥与中环分层路面');
   steel.finish(group,material(),'金杨桥梁箱梁、桥栏');columns.finish(group,material(),'金杨中环与匝道桥墩');marks.finish(group,material(),'金杨高架车道线');
 }
 
@@ -313,33 +328,19 @@ function land(group,world){
     }
     const photo=local?'jinyang-pavement/'+(walk?'station-pavers':'zaozhuang-asphalt')+'.webp':
       'road-surfaces/'+(walk?'pavement_03':'asphalt_04')+'-Diffuse.webp';
-    b.finish(group,material({map:texture(photo)}),'金杨'+({road:'实际车行道',walk:'人行道',cycle:'自行车道',roadLocal:'枣庄路实拍沥青',walkLocal:'张杨北路实拍铺地'}[kind]));
+    b.finish(group,streetSurface(texture(photo),walk),'金杨'+({road:'实际车行道',walk:'人行道',cycle:'自行车道',roadLocal:'枣庄路实拍沥青',walkLocal:'张杨北路实拍铺地'}[kind]));
     curb.finish(group,material(),'金杨路缘石');
   }
-}
-function canopy(group,points){
-  const crowns=new GeometryBatch(),trunks=new GeometryBatch();
-  for(const [x,z,h,w] of points){
-    if(hasShopTree(x,z))continue;
-    const seed=hash(x+'/'+z),angle=seed*.0001283;
-    const base=h*.24,crown=h-base,width=Math.max(3,w);
-    beam(trunks,[x,.06,z],[x,base+crown*.34,z],Math.min(.36,.07+h*.011),'#766853',5,.055);
-    for(let i=0;i<3;i++){
-      const a=angle+i*Math.PI/3,wx=Math.cos(a)*width*.5,wz=Math.sin(a)*width*.5;
-      const p=[[x-wx,base,z-wz],[x+wx,base,z+wz],[x+wx,h,z+wz],[x-wx,h,z-wz]];
-      crowns.quad(...p,['#c2c59e','#e4e0bf','#cdd3bc'][seed%3]);
-    }
-  }
-  trunks.finish(group,material(),'金杨树干');
-  crowns.finish(group,material({map:texture('city-models/pudong-ilex.webp',false),alphaTest:.42}),'金杨遥感树冠');
 }
 async function json(name){
   const response=await fetch(new URL('jinyang/'+name,folder));if(!response.ok)throw Error('金杨街区数据 '+response.status);
   return response.json();
 }
 export async function loadJinyangWorld(){
-  const [world,canopyData]=await Promise.all([json('world.json'),json('canopy.json')]);
-  world.districtGeometry.canopy=canopyData.trees;return world;
+  const [world,canopyData,roofPhotos]=await Promise.all([json('world.json'),json('canopy.json'),
+    fetch(new URL('jinyang-rooftops/index.json',folder)).then(r=>{if(!r.ok)throw Error('屋顶航片索引读取失败');return r.json();})]);
+  world.roofPhotos=roofPhotos;
+  world.districtGeometry.canopy=canopyData.trees.map((tree,slot)=>[...tree,slot]);return world;
 }
 export function buildJinyangGeometry(scene,world,options={}){
   const group=new THREE.Group();group.name='金桥路站—金杨第一商城实地图街区';scene.add(group);
@@ -350,7 +351,7 @@ export function buildJinyangGeometry(scene,world,options={}){
     addCornerBlock(group,corner);
   }
   land(group,world);buildings(group,world,excluded);structures(group,world);
-  bridgeGeometry(group,world.districtGeometry.decks,world.roads);canopy(group,world.districtGeometry.canopy||[]);
+  bridgeGeometry(group,world.districtGeometry.decks,world.roads);buildJinyangCanopy(group,world.districtGeometry.canopy||[]);
   for(const mesh of group.children){
     mesh.receiveShadow=true;
     if(/立面|屋面|屋檐|箱梁|隔音屏|桥墩|树冠$|树干/.test(mesh.name))mesh.castShadow=true;

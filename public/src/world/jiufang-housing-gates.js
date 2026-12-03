@@ -84,7 +84,7 @@ function bush(batch,cx,cz,w,d,lift=0){
 }
 
 // 现场的树种未经鉴定。树冠使用已有的浦东实拍透明材质，枝干和冠幅按机位近似。
-function plantings(root,wood,trees){
+export function plantings(root,wood,trees){
   const leaves=new GeometryBatch();
   const tex=new THREE.TextureLoader().load(new URL('../../data/city-models/pudong-ilex.webp',import.meta.url).href);
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;

@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch} from './geometry.js';
+import {roofUV,loadRoofImagery,aerialRoofMaterial} from './jiufang-roof-imagery.js';
 import {addHousingShops,addArchBalcony,stairArch} from './jiufang-housing-fronts.js';
 import {addLaneCommercialHall} from './jiufang-housing-hall.js';
 
@@ -13,7 +14,7 @@ function seed(id) {
   return h >>> 0;
 }
 function newBatch() {
-  return Object.fromEntries(['stucco','paint','windows','roof','sign','observed','observedRoof'].map(k=>[k,new GeometryBatch()]));
+  return Object.fromEntries(['stucco','paint','windows','roof','sign','observed','observedRoof','aerialRoof','aerialObservedRoof'].map(k=>[k,new GeometryBatch()]));
 }
 function makeWall(a,b) {
   const length = Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -177,14 +178,20 @@ function shop(batch,w) {
   panel(batch.paint,w,x0,x1,2.25,2.37,.88,0xb66b6b);
   uvQuad(batch.sign,[w.p(x0,2.67,.2),w.p(x1,2.67,.2),w.p(x1,3.51,.2),w.p(x0,3.51,.2)],0,0,1,1);
 }
-function roof(batch,record,eave) {
+function roof(batch,record,eave,imagery) {
+  const house=imagery?.index.buildings[record.id];
   const [dx,dz]=record.axis;
   for(const ring of record.roofPlanes){
     const points=ring.map(p=>new THREE.Vector2(p[0],p[1]));
     const ids=THREE.ShapeUtils.triangulateShape(points,[]);
     for(const tri of ids)for(const i of [tri[0],tri[2],tri[1]]){
       const [x,z,f]=ring[i];
-      if(record.photoSurface){
+      if(house){
+        const part=record.photoSurface?batch.aerialObservedRoof:batch.aerialRoof;
+        const scale=record.photoSurface?[2.2,1.06]:[3.9,3.2];
+        part.vertex([x,eave+record.roofRise*f,z],house.tint,(x*dx+z*dz)/scale[0],(z*dx-x*dz)/scale[1]);
+        (part.roofCoords??=[]).push(...roofUV(x,z,house,imagery.index));
+      }else if(record.photoSurface){
         batch.observedRoof.vertex([x,eave+record.roofRise*f,z],0xffffff,(x*dx+z*dz)/2.2,(z*dx-x*dz)/1.06);
       }else batch.roof.vertex([x,eave+record.roofRise*f,z],record.roofColor,(x*dx+z*dz)/3.9,(z*dx-x*dz)/3.2);
     }
@@ -234,7 +241,7 @@ function canopyDoor(batch,w,c){
   batch.paint.quad(w.p(a,2.13,.88),w.p(b,2.13,.88),w.p(b,2.45,.06),w.p(a,2.45,.06),0x587f9c);
   panel(batch.paint,w,a,b,2.07,2.13,.88,0x7693a5);
 }
-function buildOne(batch,b,record,group,world,shopMaterial) {
+function buildOne(batch,b,record,group,world,shopMaterial,imagery) {
   const id=seed(b.id),poly=b.footprint.slice();
   if(poly[0][0]===poly.at(-1)[0]&&poly[0][1]===poly.at(-1)[1])poly.pop();
   const area=poly.reduce((s,p,i)=>{const n=poly[(i+1)%poly.length];return s+p[0]*n[1]-p[1]*n[0];},0);
@@ -369,10 +376,10 @@ function buildOne(batch,b,record,group,world,shopMaterial) {
       const vertices=tri.map(i=>[poly[i][0],eave+.06,poly[i][1]]);
       batch.paint.triangle(...vertices,0x8b8980);
     }
-  }else roof(batch,record,eave);
+  }else roof(batch,record,eave,imagery);
 }
 
-export async function addJiufangFacades(group,world,data) {
+export async function addJiufangFacades(group,world,data,roofImages) {
   if(!data){
     const res=await fetch(source('facades.json'));
     if(!res.ok)throw Error('九街坊住宅占地资料未能载入');
@@ -380,6 +387,9 @@ export async function addJiufangFacades(group,world,data) {
   }
   const files={stucco:'stucco.webp',windows:'windows.webp',roof:'roof.webp',sign:'shop-sign.webp',housingSigns:'housing-shop-signs.webp',observed:'housing-876-eave.webp',observedRoof:'housing-876-roof.webp'};
   const loader=new THREE.TextureLoader(),materials={};
+  // 本地航片不可用时继续显示原有瓦面，保留整个住宅场景。
+  const imagePromise=roofImages??(typeof document==='undefined'?null:
+    loadRoofImagery(loader).catch(error=>{console.warn(error);return null;}));
   await Promise.all(Object.entries(files).map(async([key,file])=>{
     const tex=await loader.loadAsync(source(file));tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
     if(key==='roof'||key==='stucco'||key==='observedRoof')tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
@@ -387,8 +397,14 @@ export async function addJiufangFacades(group,world,data) {
     materials[key]=new THREE.MeshStandardMaterial({map:tex,vertexColors:true,side:THREE.DoubleSide,
       roughness:key==='windows'?.52:.88,metalness:key==='windows'?.10:0});
   }));
+  const imagery=await imagePromise;
+  if(imagery){
+    materials.aerialRoof=aerialRoofMaterial(materials.roof,imagery.texture,false);
+    materials.aerialObservedRoof=aerialRoofMaterial(materials.observedRoof,imagery.texture,true);
+  }
   materials.paint=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.87});
   const result=new THREE.Group();result.name='金杨九街坊住宅 · 门口实物特征与组团估配';
+  if(imagery)world.jiufangRoofImagery=imagery.index;
   const indexed=new Map(world.buildings.map(b=>[b.id,b]));
   // Spatial batches preserve frustum culling and avoid a draw call per household.
   const cells=new Map();
@@ -403,11 +419,15 @@ export async function addJiufangFacades(group,world,data) {
     }
     const key=record.photoMatch?record.id:Math.floor(b.position[0]/160)+'/'+Math.floor(b.position[1]/160);
     if(!cells.has(key))cells.set(key,newBatch());
-    buildOne(cells.get(key),b,record,result,world,materials.housingSigns);
+    buildOne(cells.get(key),b,record,result,world,materials.housingSigns,imagery);
   }
   for(const [cell,batch] of cells)for(const [name,part] of Object.entries(batch)){
     const mesh=part.finish(result,materials[name],'九街坊 '+cell+' '+name);
-    if(mesh){mesh.receiveShadow=true;mesh.castShadow=name==='stucco'||name==='roof';}
+    if(mesh){
+      if(part.roofCoords)mesh.geometry.setAttribute('roofCoord',new THREE.Float32BufferAttribute(part.roofCoords,2));
+      mesh.receiveShadow=true;
+      mesh.castShadow=name==='stucco'||name==='roof'||name.endsWith('Roof');
+    }
   }
   for(const item of data.commercial||[]){const b=indexed.get(item.id);if(b)addLaneCommercialHall(result,b,makeWall);}
   group.add(result);

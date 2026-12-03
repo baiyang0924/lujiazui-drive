@@ -1,6 +1,8 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch, beam, box, polygon} from './geometry.js';
 
+import {streetSurface} from './street-materials.js';
+
 const base=new URL('../../data/jiufang-roadfix/',import.meta.url);
 const white='#ffffff', tube='#acb2ae';
 const materials=new Map();
@@ -10,7 +12,8 @@ function surface(name,repeat=false,cutout=false){
     const map=new THREE.TextureLoader().load(new URL(file+'.webp',base).href);
     map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
     if(repeat)map.wrapS=map.wrapT=THREE.RepeatWrapping;
-    materials.set(name,new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,vertexColors:true,alphaTest:cutout?.28:0}));
+    const pavement=['asphalt','pavers','mall-pavers'].includes(name);
+    materials.set(name,pavement?streetSurface(map,name!=='asphalt'):new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,vertexColors:true,alphaTest:cutout?.28:0}));
   }
   return materials.get(name);
 }

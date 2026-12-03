@@ -2,7 +2,7 @@ import * as THREE from '../../vendor/three.module.js'
 import { GLTFLoader } from '../../vendor/model-loaders/GLTFLoader.js'
 import { clone } from '../../vendor/model-loaders/SkeletonUtils.js'
 
-const source = new URL('../../data/player/walker.glb', import.meta.url).href
+const source = new URL('../../data/player/walker-scan.glb', import.meta.url).href
 let asset
 
 export function preloadWalker() {
@@ -30,10 +30,18 @@ export function createWalker(scene) {
 
   let character, mixer, actions, disposed = false
   let idleTime = 0, walkWeight = 0, runWeight = 0
-  function animate(phase, moving, height, dt = 0, verticalSpeed = 0) {
+  function animate(phase, moving, height, dt = 0, verticalSpeed = 0, seated = false, steering = 0) {
     contact.material.opacity = .14 / (1 + height * 3)
     if (!character) return
     character.position.y = height
+    contact.visible = !seated
+    actions.Drive.weight = seated ? 1 : 0
+    if (seated) {
+      actions.Drive.time = THREE.MathUtils.clamp(.5 + steering / 2.28, .001, .999)
+      actions.Idle.weight = actions.Walk.weight = actions.Run.weight = actions.Jump.weight = 0
+      mixer.update(0)
+      return
+    }
     if (!root.visible) return
 
     const airborne = height > .002
@@ -43,9 +51,10 @@ export function createWalker(scene) {
     runWeight += ((run ? 1 : 0) - runWeight) * blend
     idleTime += dt
     actions.Idle.time = idleTime % actions.Idle.getClip().duration
-    // The controller accumulates 3.05 radians of stride per metre actually travelled.
+    // 碰撞后实际行进 1 米对应控制器中的 3.05 弧度步相位。
     const distance = phase / 3.05
-    actions.Walk.time = (distance * 1.37 / 2.5) % actions.Walk.getClip().duration
+    // 原始扫描动作第 2 到 69 帧的水平推进量是 2.866 米。
+    actions.Walk.time = (distance * (67 / 30) / 2.866) % actions.Walk.getClip().duration
     actions.Run.time = (distance * 1.48 / 6) % actions.Run.getClip().duration
     actions.Jump.time = THREE.MathUtils.clamp((5 - verticalSpeed) / 10, 0, .999)
     const jumpWeight = airborne ? Math.min(1, height * 12) : 0
@@ -59,15 +68,14 @@ export function createWalker(scene) {
   const ready = typeof document === 'undefined' ? Promise.resolve() : preloadWalker().then(gltf => {
     if (disposed) return
     character = clone(gltf.scene)
-    // glTF faces +Z. The controller uses -Z as the forward direction.
+    // 扫描人物朝 +Z，控制器和车头以 -Z 为行进方向。
     character.rotation.y = Math.PI
     character.traverse(part => {
       if (!part.isSkinnedMesh) return
       part.castShadow = true
       part.receiveShadow = true
-      if (part.name === 'Hair') {
-        part.material.alphaTest = .3
-        part.material.depthWrite = true
+      for (const map of [part.material.map,part.material.normalMap,part.material.roughnessMap]) {
+        if(map) map.anisotropy=8
       }
     })
     root.add(character)

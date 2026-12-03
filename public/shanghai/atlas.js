@@ -121,7 +121,10 @@ async function start() {
     row(details,'轮廓来源',provider(p['@geometry_source']))
     row(details,'近景外墙',p.walk_facade||'按用途与楼高匹配的参考照片')
     row(details,'楼栋参考点 · WGS84',sitePoint[0].toFixed(5)+'° E, '+sitePoint[1].toFixed(5)+'° N')
-    if(p.district_id==='jinyang-retail'){
+    if(p.district_id==='jinqiao-malls'){
+      const link=document.createElement('a');link.href='../?view='+p.walk_view
+      link.textContent='走到这座商场的街面';details.append(link)
+    }else if(p.district_id==='jinyang-retail'){
       const link=document.createElement('a');link.href='../?view='+(p.walk_view||'jiufang-kfc')
       link.textContent=p.walk_view?'走到金杨路枣庄路口':'走到金杨路524号看店面';details.append(link)
       if(p.gers)row(details,'Overture GERS 编号',p.gers)
