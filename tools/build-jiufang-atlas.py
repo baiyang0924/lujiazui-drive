@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import math
+import subprocess
 from pathlib import Path
 
 from mapbox_vector_tile import encode
@@ -64,7 +65,7 @@ def get_props(layer,feature):
     return {layer.keys[k]:layer.values[v].ListFields()[0][1] for k,v in zip(feature.tags[::2],feature.tags[1::2])}
 
 
-def atlas_build(index,z,tx,ty,estate,court,homes,removed_ids):
+def atlas_build(index,z,tx,ty,zones,court,homes,removed_ids):
     key=f"buildings/{z}/{tx}/{ty}"
     rec=index["index"].get(key)
     if not rec:raise ValueError("Expected original city coverage in "+key)
@@ -75,7 +76,7 @@ def atlas_build(index,z,tx,ty,estate,court,homes,removed_ids):
     def unit(p):
         a,b=grid(*p,z)
         return ((a-tx)*4096,(b-ty)*4096)
-    site=Polygon([unit(p) for p in estate.exterior.coords])
+    site=unary_union([Polygon([unit(p) for p in zone.exterior.coords]) for zone in zones])
     court_local=Polygon([unit(p) for p in court.exterior.coords])
     xmin,ymin,xmax,ymax=site.union(court_local).bounds
     cleared={};replacement=[]
@@ -143,7 +144,7 @@ def verify_tiles(tiles,homes,estate,removed_ids):
                 if id in removed_ids or props.get("building_id") in removed_ids:
                     raise ValueError(f"Obsolete building in {key}: {id}")
                 polys=[Polygon(local_ring(r,z,tx,ty,layer.extent)).buffer(0) for r in rings(feature)]
-                if props.get("district_id")=="jiufang":
+                if props.get("district_id") in ("jiufang","jinyang-retail"):
                     if id not in expected or abs(expected[id]["height"]-props["height"])>.001:
                         raise ValueError(f"Unknown building or height in {key}: {id}")
                     if z==14:pieces[id].extend(polys)
@@ -163,23 +164,44 @@ def main():
     survey=read(DIST/"jiufang-survey/survey.json")
     facades={b["id"]:b for b in read(DIST/"jiufang-facades/facades.json")["buildings"]}
     world={b["id"]:b for b in read(DIST/"jinyang/world.json")["buildings"]}
+    # 与步行场景复用相同的底商轮廓和住宅檐高，避免两张地图给出不同的答案。
+    export_retail = """
+import fs from 'node:fs';
+import {prepareJiufangRetail} from './public/src/world/jiufang-retail.js';
+import {prepareCornerBlock} from './public/src/world/jiufang-corner-block.js';
+const world=JSON.parse(fs.readFileSync('public/data/jinyang/world.json','utf8'));
+const ids=new Set(prepareJiufangRetail(world));
+const corner=prepareCornerBlock(world);
+console.log(JSON.stringify({retail:world.buildings.filter(b=>ids.has(b.id)),corner:[corner.block,corner.podium]}));
+"""
+    street=json.loads(subprocess.check_output(["node","--input-type=module","-e",export_retail],cwd=ROOT))
+    retail=street["retail"]+street["corner"]
+    corner_ids={b["id"] for b in street["corner"]}
     court=Polygon(world[COURT]["footprint"]);estate=Polygon(survey["ring"])
     world.update({b["id"]:b for b in survey.get("additions",[])})
     homes=[]
-    for row in survey["buildings"]:
-        b={**world[row["id"]],**row.get("patch",{})}
+    surveyed=[{**world[row["id"]],**row.get("patch",{})} for row in survey["buildings"]]
+    retail_ids={b["id"] for b in retail}
+    for b in surveyed+retail:
         if b["id"] in survey["removals"]:raise ValueError("Inactive id remained in survey")
         label=b.get("name") or ("金杨九街坊住宅" if b["type"]=="apartments" else "九街坊未命名建筑")
         attr={"id":b["id"],"@name":label,"district_id":"jiufang","height":b["height"],"method":"district",
               "@geometry_source":b.get("geometrySource",""),"@height_basis":b["heightSource"],
               "class":"residential" if b["type"]=="apartments" else b["type"]}
+        if b["id"] in retail_ids:
+            attr.update(district_id="jinyang-retail",walk_facade="金杨路524号及相邻商铺的街面核对")
+            if b["id"] in corner_ids:
+                attr.update(walk_facade="金杨路枣庄路转角的住宅与弧形店铺",walk_view="jiufang-roadfix-mall-crossing")
+            if not b.get("name"):attr["@name"]="金杨路沿街住宅" if b["type"]=="apartments" else "金杨路沿街商铺"
         if b.get("gers"):attr["gers"]=b["gers"]
         if b.get("levels"):attr["num_floors"]=b["levels"]
         desc=facades.get(b["id"])
         if desc:attr.update(roof_color=f"#{desc['roofColor']:06x}",walk_facade=desc["modelLabel"])
         homes.append((b,attr))
     removed_ids={id.removeprefix("jy-") for id in [*survey["removals"],COURT]}
-    region=estate.union(court);xmin,ymin,xmax,ymax=region.bounds
+    zones=[estate,*[Polygon(b["footprint"]) for b in retail]]
+    scope=unary_union(zones)
+    region=scope.union(court);xmin,ymin,xmax,ymax=region.bounds
     OUT.mkdir(exist_ok=True)
     tiles={};inventory={}
     for z in range(11,15):
@@ -187,12 +209,12 @@ def main():
         # Include the native tile's small geometry buffer when an outline crosses its border.
         for x in range(math.floor(a-8/4096),math.floor(c+8/4096)+1):
             for y in range(math.floor(b-8/4096),math.floor(d+8/4096)+1):
-                key,name,summary=atlas_build(index,z,x,y,estate,court,homes,removed_ids)
+                key,name,summary=atlas_build(index,z,x,y,zones,court,homes,removed_ids)
                 tiles[key]=name;inventory[key]=summary
-    deviation=verify_tiles(tiles,homes,estate,removed_ids)
-    result=dict(tiles=tiles,overview=inventory,footprints=len(homes),nativeMaxDeviationMeters=deviation,
+    deviation=verify_tiles(tiles,homes,scope,removed_ids)
+    result=dict(tiles=tiles,overview=inventory,footprints=len(surveyed),retailFootprints=len(retail),nativeMaxDeviationMeters=deviation,
                 removed=survey["removals"],schoolCorrection=COURT,
-                sources=["../../../data/jiufang-survey/survey.json","../../../data/jiufang-facades/facades.json"])
+                sources=["../../../data/jiufang-survey/survey.json","../../../data/jiufang-facades/facades.json","../../../src/world/jiufang-retail.js","../../../src/world/jiufang-corner-block.js"])
     (OUT/"index.json").write_text(json.dumps(result,ensure_ascii=False,separators=(",",":")),encoding="utf8")
     print(len(homes),"surveyed footprints",inventory)
 

@@ -9,6 +9,8 @@ async function main(){
   try{
     const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     page.setDefaultTimeout(80000);
+    // Simulate a computer without internet while allowing its loopback web server.
+    await page.addInitScript(()=>Object.defineProperty(navigator,'onLine',{get:()=>false}));
     const problems=[];
     page.on('pageerror',e=>problems.push(e.message));
     page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))problems.push(r.status()+' '+r.url());});
@@ -40,6 +42,25 @@ async function main(){
     const after=await position();assert.ok(depth(after)>1,'行人未能穿过757弄人行口 '+depth(after));
     await page.keyboard.press('m');await page.getByRole('button',{name:'查看整个金杨街区'}).waitFor();
     await page.getByRole('button',{name:'查看资料覆盖'}).click();await photograph('jiufang-survey-map');
+    const target = await page.evaluate(async () => {
+      const [{boundsOfParcel}, {mapProjection}, district, survey, facades] = await Promise.all([
+        import('/src/ui/jiufang-guide.js'), import('/src/ui/travel-map.js'),
+        ...['jinyang/world.json','jiufang-survey/survey.json','jiufang-facades/facades.json'].map(p=>fetch('/data/'+p).then(r=>r.json()))
+      ]);
+      const id = 'w742851914';
+      const {width,height} = document.querySelector('.map-full').getBoundingClientRect();
+      const {xy} = mapProjection(width,height,district,{}, {full:true,bounds:boundsOfParcel(survey.ring)});
+      const [x,y] = xy(district.buildings.find(b=>b.id===id).position);
+      return {x,y,url:facades.buildings.find(b=>b.id===id).onlineObservation.url};
+    });
+    await page.locator('.map-full').click({position:{x:target.x, y:target.y}});
+    assert.match(await page.getByRole('link',{name:/785 弄现场照片/}).getAttribute('href'),/785/);
+    await page.getByRole('button',{name:'在全景中朝向这栋楼'}).click();
+    const buildingUrl = await page.getByRole('link',{name:/在百度网页打开全景/}).getAttribute('href');
+    const panoField=(url,key)=>new URLSearchParams(new URL(url).hash.slice(1)).get(key);
+    assert.equal(panoField(buildingUrl,'panoid'),panoField(target.url,'panoid'));
+    assert.ok(Math.abs(Number(panoField(buildingUrl,'heading'))-Number(panoField(target.url,'heading')))<.02);
+    await page.keyboard.press('Escape');await page.keyboard.press('m');
     await page.getByRole('button',{name:'查看整个金杨街区'}).click();await page.getByRole('button',{name:'放大九街坊'}).click();
     await page.keyboard.press('Escape');await page.keyboard.press('p');await page.waitForSelector('body[data-view="air"]');
     await page.keyboard.press('p');await page.waitForSelector('body[data-view="play"]');await page.keyboard.press('g');
@@ -47,6 +68,28 @@ async function main(){
     for(const [id,photo] of [['jiufang-785','jiufang-785-entrance'],['jiufang-shop','jiufang-shopfront']]){
       await page.goto(origin+'/?view='+id);await page.waitForSelector('body[data-view="play"]');await page.waitForTimeout(450);await photograph(photo,true);
     }
+    for (const [spot, photo] of [
+      ['jiufang-685','jiufang-685-entrance'],['jiufang-lattice','jiufang-785-wall'],['jiufang-hedge','jiufang-757-wall'],
+      ['jiufang-kfc','jiufang-kfc-store'],['jiufang-aldi','jiufang-aldi-store'],
+      ['jiufang-market','jiufang-market-lane'],['jiufang-roadfix-mall-crossing','jiufang-mall-crossing'],
+      ['jiufang-roadfix-jinkou','jiufang-jinkou-crossing']
+    ]) {
+      await page.goto(origin+'/?view='+spot);await page.waitForSelector('body[data-view="play"]');
+      await page.waitForTimeout(450);await photograph(photo,true);
+    }
+    await page.locator('#panoBtn').click();
+    assert.match(await page.locator('.pano-offline').innerText(),/离线/);
+    const official=await page.getByRole('link',{name:/在百度网页打开全景/}).getAttribute('href');
+    assert.ok(official.includes('panoid=') && official.includes('panotype=street'));
+    await page.getByRole('button',{name:'并排看三维'}).click();
+    await page.waitForFunction(()=>document.querySelector('.pano-model canvas').width>200);
+    await page.keyboard.press('Escape');
+    await page.goto(origin+'/?view=compare&point=jiufang-kfc-front');
+    await page.waitForFunction(()=>document.querySelector('.sv-flat')?.naturalWidth>=1280 && document.querySelector('.sv-rebuild-status')?.hidden);
+    await photograph('jiufang-kfc-front-comparison');
+    await page.goto(origin+'/?view=compare&point=jiufang-roadfix-mall-crossing');
+    await page.waitForFunction(()=>document.querySelector('.sv-flat')?.naturalWidth>=1280 && document.querySelector('.sv-rebuild-status')?.hidden);
+    await photograph('jiufang-crossing-comparison');
     await page.goto(origin+'/?view=jiufang-air');await page.waitForSelector('body[data-view="air"]');
     await page.waitForTimeout(500);await photograph('jiufang-parcel-overview',true);
     await page.goto(origin+'/?view=compare&point=jiufang-minxing-board');

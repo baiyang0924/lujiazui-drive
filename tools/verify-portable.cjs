@@ -39,7 +39,7 @@ async function main(){
       const bytes=await res.arrayBuffer();assert(bytes.byteLength>100,uri+' empty');
       report.checks[key]=bytes.byteLength;
     }
-    for(const asset of ['/data/jinyang/world.json','/data/jinyang/canopy.json','/data/jinyang-places/views.json','/data/jinyang-places/credits.html','/vendor/map-vector.js','/data/jiufang-gate/gate757.glb','/data/jiufang-survey/survey.json','/data/jiufang-facades/facades.json','/data/jiufang-streets/views.json']){
+    for(const asset of ['/data/jinyang/world.json','/data/jinyang/canopy.json','/data/jinyang-places/views.json','/data/jinyang-places/credits.html','/vendor/map-vector.js','/data/jiufang-gate/gate757.glb','/data/jiufang-survey/survey.json','/data/jiufang-facades/facades.json','/data/jiufang-streets/views.json','/data/jiufang-online.json','/data/jiufang-roadfix/views.json','/data/jiufang-retail/views.json']){
       const r=await fetch(base+asset);
       assert(r.ok&&(await r.arrayBuffer()).byteLength>100,'Missing user-facing Jinyang or streamed map data '+asset);
     }
@@ -77,6 +77,9 @@ async function main(){
     await page.keyboard.press('v');await page.getByRole('link',{name:'打开门口实拍 ↗'}).waitFor();
     report.checks.jiufangGate=await page.getByRole('link',{name:'打开门口实拍 ↗'}).getAttribute('href');
     await page.keyboard.press('Escape');
+    await page.goto(base+'/?view=compare&point=jiufang-kfc-front');
+    await page.waitForFunction(()=>document.querySelector('.sv-flat')?.naturalWidth>=1280&&document.querySelector('.sv-rebuild-status')?.hidden);
+    report.checks.kfcComparison=await page.locator('.sv-info').innerText();
     await page.goto(base+'/?view=compare&point=jiufang-minxing-board');
     await page.waitForFunction(()=>document.querySelector('.sv-flat')?.naturalWidth>=1280&&document.querySelector('.sv-rebuild-status')?.hidden);
     report.checks.jiufangComparison=await page.locator('.sv-info').innerText();

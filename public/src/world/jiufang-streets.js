@@ -183,11 +183,10 @@ function terminalAnnex(parent,annex,p,steel,materials,world){
 }
 
 function groundFurniture(parent,data,materials,steel,world){
-  // The several tinted rings are visible in the 2019 frame of the Zaozhuang crossing.
+  // 红白挡车柱紧贴商城侧人行缘石，完成非机动车道宽度校正后避开横道。
   for(const [x,z] of data.bollards){
-    for(const [low,high,c] of [[.12,.43,'#a8a59c'],[.43,.56,'#9c3336'],[.56,.74,'#e0dacc'],[.74,.86,'#a03d3e'],[.86,1.02,'#dcd6cb']]){
-      beam(steel,[x,low,z],[x,high,z],.056,c,8);
-    }
+    for(const [low,high,color] of [[.20,.43,'#aaa69d'],[.43,.58,'#a04742'],[.58,.75,'#e2dccc'],[.75,.89,'#a04742'],[.89,1.03,'#dfdad2']])
+      beam(steel,[x,low,z],[x,high,z],.055,color,8);
   }
   if(!data.terminal)return;
   const b=data.terminal,p=worldFrame(b.start,b.inward,.145);

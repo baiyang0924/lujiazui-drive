@@ -11,6 +11,7 @@ export function jinyangViewpoints(points,features){
   }
   const shopTargets=new Map([['jinyang-mall',68],['jinyang-mall-door',90],['jinyang-mall-arc',101],['jinyang-post',117]]);
   return points.map(p=>{
+    if(p.gameCamera)return {...p,...p.gameCamera,cleanView:true,hint:p.caption};
     const destination=features.gates.find(g=>g.photo===p.id)?.p||(shopTargets.has(p.id)?storefront(shopTargets.get(p.id)):null);
     const heading=destination?Math.atan2(destination[0]-p.x,p.z-destination[1]):p.heading??p.travelHeading??0;
     const number=Number(p.id.match(/exit-(\d+)$/)?.[1]);

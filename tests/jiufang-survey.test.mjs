@@ -17,7 +17,10 @@ test('建筑审计同时修改地图、三维与碰撞使用的同一组建筑�
   applyJiufangSurvey(world,survey);
   const active=new Map(world.buildings.map(b=>[b.id,b]));
   assert.equal(active.size,old-survey.removals.length+survey.additions.length);
-  assert.equal(survey.buildings.length,92);
+  assert.equal(survey.buildings.length,88);
+  assert.equal(world.roads.filter(r=>r.id==='jy-access757').length,1);
+  assert.equal(survey.gates.find(g=>g.id==='757').roadId,'jy-access757');
+  assert.equal(active.get('jy-562dff7d-1942-4209-81a1-e9efab235b71').type,'retail');
   for(const id of survey.removals)assert.equal(active.has(id),false);
   for(const record of survey.buildings)assert(active.has(record.id));
   assert.equal(active.get('w759951875').height,17);
@@ -29,10 +32,10 @@ test('建筑审计同时修改地图、三维与碰撞使用的同一组建筑�
   const c=createCollisionMap(world,{openEdges:true});
   assert(c.blocked(...active.get('shi-jiufang-1416057').position,.3,1.6,0));
 });
-test('四段实物围界避开开放服务道路与757、785弄的通行轴',async()=>{
+test('七段围界与三座门的位置相符，车辆和行人可沿入口轴线进入',async()=>{
   const {world,survey}=await input();
-  assert.equal(survey.walls.length,4);
-  assert.equal(survey.wallLengthM,233.3);
+  assert.equal(survey.walls.length,7);
+  assert.equal(survey.wallLengthM,311.1);
   assert.equal(survey.addresses.join('/'),'685/757/785');
   applyJiufangSurvey(world,survey);
   const c=createCollisionMap(world,{openEdges:true});
@@ -41,7 +44,11 @@ test('四段实物围界避开开放服务道路与757、785弄的通行轴',asy
     for(let meter=-3;meter<=3;meter+=.4){
       const [x,z]=gatePoint(gate,gate.id==='785'?-1:0,meter);
       assert.equal(c.blocked(x,z,.28,.8,0),false);
-      for(const wall of survey.walls)for(const [wx,wz]of wall.p)assert(Math.hypot(wx-x,wz-z)>12);
+      for(const wall of survey.walls){
+        const [[ax,az],[bx,bz]]=wall.p,dx=bx-ax,dz=bz-az;
+        const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
+        assert(Math.hypot(x-ax-dx*t,z-az-dz*t)>3.1,gate.id+' / '+wall.id);
+      }
     }
   }
 });

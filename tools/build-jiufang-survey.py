@@ -75,14 +75,25 @@ sources={
     'height':'https://zenodo.org/records/7064268',
     'gateAlbum':'https://www.taiwu.com/xiaoqu/E00113983.html',
     'southGate':'https://poi.mapbar.com/shanghai/MAPISETAYPZWQATMZPSEC'}
+sources['estateGallery']='https://m.5i5j.com/sh/xiaoqu/406452.html'
+sources['panorama757']='https://map.baidu.com/@13535370.36,3644159.79,21z,87t,-318h#panoid=09000300121709141322548967G&panotype=street&heading=318&pitch=0&pid=09000300121709141322548967G'
+sources['panorama785']='https://map.baidu.com/@13535533.2,3644228.11,21z#panoid=09000300121905191328565188A&panotype=street&heading=345&pitch=0&pid=09000300121905191328565188A'
 gates=[]
-for key,way,width in [('757','w759951872',7),('785','w759951873',4.4)]:
+for key,way,width in [('685','w759951872',6.3),('785','w759951873',4.4)]:
     p,direction=line_direction(way)
-    gates.append(dict(id=key,p=p,inward=direction,width=width,roadId=way,source=sources['gateAlbum'],
+    gates.append(dict(id=key,p=p,inward=direction,width=width,roadId=way,
+        source=sources['estateGallery' if key=='685' else 'gateAlbum'],
         roadSource='https://www.openstreetmap.org/way/'+way[1:],
-        precision='门的外观有具名照片；位置按金杨路服务道路与用地交点配准，门柱位置、朝向及宽度未经现场测量。'))
+        precision='公开实景可辨同一门房、临街店面与弄号，中心按金杨路与内部道路配准。构件尺寸按照片比例估算。'))
+# 旧图将685弄入口误标为757弄。真正的757弄绕过商业楼，在退入金杨路的支路上。
+# 以门外两处与门内一处官方机位核对，再以门房和住宅的角度核实；米制尺寸为估计。
+gates.insert(0,dict(id='757',p=[7637.1,-1701.6],inward=[-.759257,-.650791],width=7,roadId='jy-access757',
+    source=sources['gateAlbum'],roadSource=sources['panorama757'],precision='退入金杨路的商业楼侧巷，门名与左侧门房由两家现场资料交叉确认，门轴约在最近街景机位前方7米。'))
+accessRoads=[dict(id='jy-access757',name='金杨路757弄入口通道',type='service',width=5.8,bridge=False,
+    points=[[7686.2,-1663.9],[7667.1,-1677.3],[7654.24,-1686.74],[7641.91,-1696.65],[7637.1,-1701.6],
+            [7630.5,-1708.0],[7625.3,-1714.1]],oneway=False,layer=0)]
 built=unary_union([g for b,g in records])
-streets=unary_union([LineString(r['points']).buffer(r['width']/2) for r in world['roads'] if not r.get('bridge')])
+streets=unary_union([LineString(r['points']).buffer(r['width']/2) for r in world['roads']+accessRoads if not r.get('bridge')])
 rows=[]
 for b,g in records:
     cov=sample(classes,g)
@@ -148,6 +159,40 @@ for fragment,roof in [('jy-aca0f8f8','jy-d03f0f20'),('jy-a0f77961','jy-7f7e0d98'
     by_id[main].update(patch=patch,area=round(merged.area,1),status='同一片红坡顶，两个开源源轮廓合并',action='修复连续楼体',related=small)
     by_id[small].update(status='附属于同一屋脊，旧体块为端部碎片',action='并入连续屋顶，移除独立建筑及其碰撞',related=main)
     removals.append(small)
+# 757 弄右侧两排住宅都有转角，开源轮廓把相连的楼翼切成数个小块。在相向的端边之间搭接，保留拐弯。
+for main_prefix,parts in [('jy-3cd23a3e',['jy-70ed4cb5']),('jy-df6cb843',['jy-2766e326','jy-87c98fe3'])]:
+    main=stable(main_prefix)
+    g=by_geom[main]
+    for prefix in parts:
+        tail=stable(prefix)
+        wing=by_geom[tail]
+        a=list(g.exterior.coords)
+        ends=[LineString([a[i],a[i+1]]) for i in range(len(a)-1)]
+        end=min(ends,key=lambda ln:ln.interpolate(.5,normalized=True).distance(wing.centroid))
+        g=g.union(end.union(wing).convex_hull).buffer(0)
+        by_id[tail].update(status='757弄巷口同一折线屋顶的端部',action='按相连的实景楼翼合并',related=main)
+        removals.append(tail)
+    by_id[main].update(patch=dict(**shape_patch(g),type='apartments'),area=round(g.area,1),
+        status='巷内街拍可见连续住宅，公开屋顶碎片在相向端边连通',action='补齐折转楼翼；端部的短小独立楼块撤销')
+# 街面相片显示两条开源屋顶碎片同属灰色商业楼。沿主片纵轴包络两块轮廓，收回误做的住宅。
+mall,annex=stable('jy-562dff7d'),stable('jy-f9836359')
+from shapely import affinity
+from math import atan2
+main_axis=by_geom[mall].minimum_rotated_rectangle.exterior.coords
+edges=[(q[0]-p[0],q[1]-p[1]) for p,q in zip(main_axis,main_axis[1:])]
+angle=degrees(atan2(*max(edges,key=lambda e:hypot(*e))[::-1]))
+both=unary_union([by_geom[mall],by_geom[annex]])
+square=affinity.rotate(both,-angle,origin=(0,0)).envelope
+new_mall=affinity.rotate(square,angle,origin=(0,0))
+by_id[mall].update(patch=dict(**shape_patch(new_mall),type='retail',height=13.6,levels=3,name='金杨路757弄口商业楼',
+    heightSource='临街实景可见商业楼层与顶层蓝玻璃带，檐高按层高约估'),
+    area=round(new_mall.area,1),status='金杨路与757弄侧巷之间的独立商业楼，临街与巷内两个角度相符',
+    action='合并附属屋顶碎片，撤回住宅窗排与坡屋顶')
+by_id[annex].update(status='同一商业屋顶的附属部分',action='合并入商业楼的开源包络',related=mall)
+removals.append(annex)
+low=by_id[stable('jy-ac6d06f5')]
+low.update(patch=dict(height=10.4,levels=3,heightSource='2017巷内实景的低层白框窗排，与相邻住楼相对檐高估计'),
+           status='巷道可见低层亮黄色平屋面建筑，横向窗带、白色窗框',action='收回按附近高住宅推定的檐高；用途待核')
 # No valid 10 m roof-height sample and no distinct roof in 2025. The old solid five-metre
 # barrier was standing on an exposed shop-side apron. Keep the original data in the audit.
 skinny=stable('jy-9bb61a75')
@@ -211,11 +256,51 @@ for a,b,t0,t1,kind,label in selections:
         walls.append(dict(id=f'edge-{a}-{b}-{i}',kind=kind,label=label,p=[[round(v,2) for v in p] for p in line.coords],
             length=round(line.length,1),insetM=setback,height=3.1 if kind=='sports' else 1.64,source=sources['boundary'],
             precision='2025年0.31米影像目视比对现有地块边线，线位按OSM，墙体高度及形式估计'))
+def relative(gate,right,inside):
+    x,z=gate['p']
+    dx,dz=gate['inward']
+    return [round(x-dz*right+dx*inside,2),round(z+dx*right+dz*inside,2)]
+for number,kind,start,end,h,label,ref in [
+    ('785','lattice785',(7.33,.7),(32.35,.70),1.90,'785弄名牌近公交亭侧的黄灰镂空花墙','panorama785'),
+    ('757','wave757',(6.8,-.65),(7.35,-24.50),.82,'757弄进门右手路旁的绿篱和波形矮栏','panorama757')
+]:
+    gate=next(g for g in gates if g['id']==number)
+    pts=[relative(gate,*k) for k in [start,end]]
+    walls.append(dict(id=kind,kind=kind,label=label,p=pts,length=round(LineString(pts).length,1),height=h,
+        source=sources[ref],insetM=0,precision='在线街拍可辨墙身、透空形式及与门牌左右关系。长度、详细柱距与高度按可见范围估算。'))
+# 685 弄内部西端，公开街拍同时能分辨黑栏、向街道外折的刺杆及成列的方形浅色砌筑柱。
+estate_road=next(r for r in world['roads'] if r['id']=='w759951872')
+run=LineString(estate_road['points'][-2:]).offset_curve(-3.8)
+pts=[[round(x,2),round(z,2)] for x,z in run.coords]
+walls.append(dict(id='west-courtyard',kind='west-courtyard',p=pts,height=2.06,length=round(run.length,1),insetM=3.8,
+    label='685弄内路西端·住宅组团的砖柱与黑铁尖栏',
+    source='https://map.baidu.com/@13535028.94,3644131.21,21z#panoid=09000300001503280559088955R&panotype=street&heading=203&pitch=4&pid=09000300001503280559088955R',
+    precision='位置按内部支路内侧路肩配准，取实拍可见的一段；砌柱、铁栏的间距和高度按照片估算。'))
+# 审计里补的道路中心线也要形成可见的面。切开原先横穿支路口的人行道和路缘石，
+# 避免只加一条导航线、游戏里依旧是满地砖。新铺装沿已有的 OSM 入口延到门房。
+drive=LineString(accessRoads[0]['points']).buffer(2.90,cap_style=2,join_style=2)
+front685=next(g for g in gates if g['id']=='685')
+approach=Polygon([relative(front685,x,z) for x,z in [(-3.46,-10.1),(3.1,-10.1),(3.1,12),(-3.46,12)]])
+pavers=Polygon([relative(front685,x,z) for x,z in [(-19,-3.1),(12,-3.1),(12,7.0),(-19,7.0)]]).difference(approach)
+cut_all=drive.union(approach).union(pavers)
+def polygons(g):
+    if g.is_empty:return []
+    parts=[g] if g.geom_type=='Polygon' else [p for p in g.geoms if p.geom_type=='Polygon']
+    return [dict(footprint=ring(v),holes=[[[round(x,2),round(z,2)] for x,z in list(inner.coords)[:-1]] for inner in v.interiors]) for v in parts if v.area>.035]
+surfaceChanges={}
+for key,values in world['districtGeometry']['surfaces'].items():
+    replaced={}
+    for i,v in enumerate(values):
+        old=polygon(v)
+        if old.intersection(cut_all).area>.025:replaced[str(i)]=polygons(old.difference(cut_all))
+    if replaced:surfaceChanges[key]=dict(replaced=replaced)
+surfaceChanges.setdefault('roadLocal',{})['add']=polygons(drive.union(approach))
+surfaceChanges.setdefault('walkLocal',{})['add']=polygons(pavers)
 xmin,zmin,xmax,zmax=outline.bounds
 bbox=[*lonlat((xmin,zmax)),*lonlat((xmax,zmin))]
-out=dict(id=estate['id'],name=estate['name'],ring=estate['footprint'],gates=gates,addresses=['685','757','785'],
+out=dict(id=estate['id'],name=estate['name'],ring=estate['footprint'],gates=gates,accessRoads=accessRoads,surfaceChanges=surfaceChanges,addresses=['685','757','785'],
          bbox=bbox,areaM2=round(outline.area,1),perimeterM=round(outline.length,1),buildings=[r for r in rows if r['id'] not in removals],walls=walls,
-         wallLengthM=round(sum(v['length'] for v in walls),1),unmodeledPerimeterM=round(outline.length-sum(v['length'] for v in walls),1),
+         wallLengthM=round(sum(v['length'] for v in walls),1),unmodeledPerimeterM=round(outline.length-sum(v['length'] for v in walls if v['kind'] in ('estate','sports','lattice785')),1),
          removals=removals,removedAudit=[r for r in rows if r['id'] in removals],additions=additions,unmatched=unmatched,sources=sources,sourceYears={'height':2020,'sino':2020,'gateAlbum':2025},
          method='以世界坐标的建筑代表点归属用地；单独保留屋顶类别、树冠、高度像元和两份矢量匹配。')
 (OUT/'survey.json').write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')),'utf8')

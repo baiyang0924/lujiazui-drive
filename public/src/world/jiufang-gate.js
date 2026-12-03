@@ -2,6 +2,7 @@ import {GLTFLoader} from '../../vendor/model-loaders/GLTFLoader.js';
 
 export const gateAlbum='https://www.taiwu.com/xiaoqu/E00113983.html';
 export const gatePhotos={
+  '685':'https://image2a.5i5j.com/bdir/section/40/406452/acpleiilcd945dea.jpg',
   '757':'https://minioread.taiwu.com/property/estate/estateFile/2025-5-8/九街坊757门_1746669333254.jpg',
   '785':'https://minioread.taiwu.com/property/estate/estateFile/2025-5-8/金杨路785弄门_1746669357824.jpg'
 };
@@ -13,10 +14,11 @@ export function gatePoint(gate,right,inside){
 }
 export function gateView(gate){
   const is757=gate.id==='757';
-  const [x,z]=gatePoint(gate,is757?2.60:1.4,is757?-5.2:-6.3);
-  const target=gatePoint(gate,is757?2.34:1.8,1.6);
+  const is685=gate.id==='685';
+  const [x,z]=gatePoint(gate,is757?2.60:is685?-1.8:1.4,is757?-5.2:is685?-11:-6.3);
+  const target=gatePoint(gate,is757?2.34:is685?-.4:1.8,1.6);
   return {id:is757?'jiufang':'jiufang-'+gate.id,name:'金杨路 '+gate.id+' 弄入口',
-    hint:is757?'沿金杨路找灰石金字的“九街坊”，从旁边的人行口进小区。':'沿金杨路辨认写有弄号的入口。',x,z,
+    hint:is757?'沿金杨路找灰石金字的“九街坊”，从旁边的人行口进小区。':is685?'看竖排弄号、左侧理发店和临街门房。':'看横排金字石墙，往右走可看镂空花栏。',x,z,
     heading:Math.atan2(target[0]-x,z-target[1]),tilt:.045,fov:66,cleanView:true};
 }
 export async function addGate757(group,world,gate){

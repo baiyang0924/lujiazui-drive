@@ -12,7 +12,9 @@ export function coverageIndex(world){
 }
 export function describeBuilding(world,b,index){
   const survey=world.jiufangBuildings?.get(b.id),facade=world.jiufangFacades?.get(b.id);
-  const material=facade?[facade.modelLabel,facade.evidence,facade.roofEvidence].filter(Boolean).join('。'):index.photographed.get(b.id)||world.facadeInfo?.get(b.id)?.source||'建筑模型或按类别匹配的外墙材料';
+  let material=facade?[facade.modelLabel,facade.evidence,facade.roofEvidence].filter(Boolean).join('。'):index.photographed.get(b.id)||world.facadeInfo?.get(b.id)?.source||'建筑模型或按类别匹配的外墙材料';
+  const observation = facade?.onlineObservation;
+  if (observation?.note && !material.includes(observation.note)) material += '。对应机位可见：' + observation.note;
   const geometry=survey?.geometrySource|| (b.geometrySource?.includes('8174931')?'Overture / 东亚建筑数据集的卫星轮廓':b.gers?'Overture 建筑轮廓':'OpenStreetMap 建筑轮廓');
   const height=({height:'地图高度记录',levels:'地图楼层数换算',estimate:'建筑类型估高','photo estimate':'现场照片估高','CNBH 2020':'2020 年 10 米栅格遥感估高'})[b.heightSource]||b.heightSource;
   const share=typeof survey?.roofShare==='number'?' · 1 米遥感建筑类别占比 '+Math.round(survey.roofShare*100)+'%':'';

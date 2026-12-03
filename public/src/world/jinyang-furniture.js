@@ -161,16 +161,23 @@ function forecourt(g,exit,object){
   }
   shadows.finish(object,contacts(),'停放非机动车接地阴影');
   if(exit.number===3){
-    for(let i=0;i<9;i++){
-      const x=3.21,z=-12.5+i*1.88,col='#bdc6c6';
-      beam(g,[x,.16,z],[x,.98,z],.039,col);beam(g,[x,.98,z],[x,1.04,z+.11],.037,col);
-      beam(g,[x,1.04,z+.11],[x,1.04,z+1.76],.037,col);
-      beam(g,[x,1.04,z+1.76],[x,.98,z+1.87],.037,col);beam(g,[x,.98,z+1.87],[x,.16,z+1.87],.039,col);
-      for(let s=.2;s<1.84;s+=.18)beam(g,[x,.32,z+s],[x,.9,z+s],.015,col,5);
-      for(const y of [.33,.90])beam(g,[x,y,z],[x,y,z+1.87],.023,col,5);
-      box(g,x,.16,z,.24,.055,.36,'#55585a');
+    // 2026 年 8 月 25 日实拍：竖向扁条、银色弓顶和分段的黑色槽脚，前端为红白柱。
+    const x=3.21,near=4.42,n=15,span=1.52,top=t=>.765+.205*Math.sin(Math.PI*t);
+    for(let j=0;j<n;j++){
+      const z=near-(j+1)*span;
+      box(g,x,.155,z,.24,.085,.34,'#303634');box(g,x,.24,z,.13,.095,.19,'#505851');
+      beam(g,[x,.27,z],[x,.78,z],.031,'#929f9c',7);
+      for(let k=0;k<7;k++){
+        const a=k/7,b=(k+1)/7;
+        beam(g,[x,top(a),z+span*a],[x,top(b),z+span*b],.025,'#b6c0bd',6);
+      }
+      beam(g,[x,.31,z],[x,.31,z+span],.025,'#9aa6a2',6);
+      for(let k=1;k<15;k++){
+        const t=k/15;box(g,x,.315,z+t*span,.017,top(t)-.33,.022,'#98a6a3');
+      }
     }
-    for(let j=0;j<6;j++)box(g,3.21,.215+j*.128,4.42,.081,.128,.078,j%2?'#d4d0be':'#a14e44');
+    box(g,x,.155,near,.25,.10,.35,'#353b37');
+    for(let j=0;j<5;j++)box(g,x,.255+j*.127,near,.081,.127,.078,j%2?'#dddacf':'#a44948');
   }
 }
 function exitTwoBoundary(g,art,exit){

@@ -1,0 +1,125 @@
+{
+  "w742851915": {
+    "url": "https://map.baidu.com/@13535499.93,3644265.5,21z,87t,-270.75h#panoid=09000300001503280608525005R&panotype=street&heading=270.75&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280608525005R",
+    "note": "从东侧内部巷道朝西看，近处是米黄色侧墙，山墙顶有蓝色小雨篷。树冠遮挡了大部分窗带。"
+  },
+  "w742851916": {
+    "url": "https://map.baidu.com/@13535460.06,3644306.89,21z,87t,-203.28h#panoid=09000300001503280608377675R&panotype=street&heading=203.28&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280608377675R",
+    "note": "从北侧巷道往西南看，前景公告栏后是浅黄侧墙，可见小窗与细水平分缝；中间被高大常绿树遮住。"
+  },
+  "jy-c81b2954-d016-4da2-9015-5c146148ef0f": {
+    "url": "https://map.baidu.com/@13535169.3,3644050.46,21z,87t,-342.23h#panoid=09000300001503280603097605R&panotype=street&heading=342.23&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280603097605R",
+    "note": "南侧巷道朝北可见连层的浅黄圆弧阳台。不同户有敞口和玻璃封闭两种，分隔处是窄竖窗，一楼有小雨棚和晾衣杆。",
+    "pattern": "enclosed",
+    "mainSide": "south"
+  },
+  "w759951875": {
+    "url": "https://map.baidu.com/@13535272.14,3643975.26,21z,87t,-159.97h#panoid=09000300001503280558060285R&panotype=street&heading=159.97&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280558060285R",
+    "note": "弄内北侧看向楼端，角部有深浅相间的方块饰边，后侧外墙有成列矩形窗和外凸楼梯间，与沿街曲面窗带有区别。"
+  },
+  "w759951876": {
+    "url": "https://map.baidu.com/@13535240.26,3643829.78,21z,87t,-346.26h#panoid=09000300121905191330041688A&panotype=street&heading=346.26&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300121905191330041688A",
+    "note": "金杨路街面可见首层连续门店及上方数列圆弧阳台、三角小山花和窗笼。阳台有敞口与封闭之分。",
+    "pattern": "round-ports"
+  },
+  "w742851914": {
+    "url": "https://map.baidu.com/@13535502.44,3644198.04,21z,87t,-327.03h#panoid=09000300121905191329016898A&panotype=street&heading=327.03&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300121905191329016898A",
+    "note": "从东南的金杨路朝西北看，住宅下是连续小商铺，上方可见浅黄凸窗、银色窗笼。树冠遮挡了部分墙面。",
+    "pattern": "enclosed"
+  },
+  "w759951885": {
+    "url": "https://map.baidu.com/@13535169.3,3644050.46,21z,87t,-217.03h#panoid=09000300001503280603097605R&panotype=street&heading=217.03&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280603097605R",
+    "note": "楼侧米黄色，有窄条窗和间隔错开的竖向窗列，转角的深浅饰边清晰。临街面下段被树叶和车辆遮住。"
+  },
+  "w1070831639": {
+    "url": "https://map.baidu.com/@13534959.82,3644071.49,21z,87t,-84.16h#panoid=09000300121905210943388948A&panotype=street&heading=84.16&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300121905210943388948A",
+    "note": "从西边巷道朝东看，铁栏后端墙几乎全白，无成排窗洞，边沿才能看到相邻一面的窗框。",
+    "blankGable": true
+  },
+  "jy-dc21320b-4fa4-4f5c-b426-20344348c6f3": {
+    "url": "https://map.baidu.com/@13535275.57,3644161.2,21z,87t,-308.36h#panoid=09000300001503280602367435R&panotype=street&heading=308.36&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280602367435R",
+    "note": "东南侧巷道可见浅黄外墙和圆弧阳台，下层有银灰防护窗笼、空调、管线及一楼蓝色晾衣杆。",
+    "pattern": "enclosed"
+  },
+  "jy-ac6d06f5-4f0c-4d3c-8b14-805a0026f4e7": {
+    "url": "https://map.baidu.com/@13535210.75,3644093.37,21z,87t,-97.21h#panoid=09000300001503280602568515R&panotype=street&heading=97.21&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280602568515R",
+    "note": "西侧巷道正对亮黄色低层立面，窗框白色、矩形大窗横向排布，前面是白柱金属围栏。此面没有住宅圆弧阳台。"
+  },
+  "jy-7f7e0d98-57e5-46f9-a619-9cbe3521f882": {
+    "url": "https://map.baidu.com/@13535328.16,3644211.55,21z,87t,-80.10h#panoid=09000300001503280602201895R&panotype=street&heading=80.10&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280602201895R",
+    "note": "巷道分叉处的米黄端墙每层只有一列窄窗，角部有竖向方块饰边。转到长面才看见窗笼和外挂机。",
+    "pattern": "narrow-gable"
+  },
+  "jy-3cd23a3e-1b41-44ae-8996-dfff0ff45214": {
+    "url": "https://map.baidu.com/@13535355.85,3644181.99,21z,87t,-100.52h#panoid=09000300001503280610004765R&panotype=street&heading=100.52&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280610004765R",
+    "note": "从近处看，米黄墙上是外凸的矩形窗笼与不等宽的窗列，首层绿门上方有蓝色小雨棚，角部有灰色方块线脚。",
+    "pattern": "blue-hoods"
+  },
+  "jy-4ce0235d-0b6a-4a45-9d77-9ed46683972a": {
+    "url": "https://map.baidu.com/@13535081.67,3644178,21z,87t,-181.38h#panoid=09000300001503280559546735R&panotype=street&heading=181.38&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280559546735R",
+    "note": "北侧内路看得见敞开的竖向楼梯间，两旁是浅米墙和矩形金属窗笼。多个住户窗上有小挑檐。",
+    "pattern": "stairwell"
+  },
+  "jy-d03f0f20-0764-484a-8b86-2331f1ac5e22": {
+    "url": "https://map.baidu.com/@13535272.14,3643975.26,21z,87t,-88.81h#panoid=09000300001503280558060285R&panotype=street&heading=88.81&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280558060285R",
+    "note": "从巷道向东可见一层连贯的低平附房和身后的浅黄楼，转角有纵排方块饰边，上方矩形窗带明显。"
+  },
+  "jy-643bfe15-d22a-4844-ad88-5d4aafb9f580": {
+    "url": "https://map.baidu.com/@13535254.33,3644140.39,21z,87t,-302.84h#panoid=09000300001503280602431855R&panotype=street&heading=302.84&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280602431855R",
+    "note": "巷子轴线尽头可见浅黄住宅的凸窗和竖列圆形小窗。近侧两排楼与树遮住了楼面两端。",
+    "pattern": "round-ports"
+  },
+  "jy-ea690ffb-e724-4b9d-b58c-f739a430e383": {
+    "url": "https://map.baidu.com/@13535113.4,3644219.67,21z,87t,-155.84h#panoid=09000300121905210946232188A&panotype=street&heading=155.84&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300121905210946232188A",
+    "note": "从西北侧巷道看，住宅侧面有两条竖向凹入楼梯间，两侧的外挂机和窗笼尺寸不一，地面临绿篱。",
+    "pattern": "stairwell"
+  },
+  "jy-dfd92a31-c540-4752-a3d3-5858f1baf628": {
+    "url": "https://map.baidu.com/@13535387.3,3644362.61,21z,87t,-230.03h#panoid=09000300001503280601160475R&panotype=street&heading=230.03&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280601160475R",
+    "note": "该端墙有两列错位的窄窗和连续水平分缝；灰色方石线脚沿转角到底，右转才看见长立面。",
+    "pattern": "narrow-gable"
+  },
+  "jy-788bd0f0-c96e-4b27-a42d-2d5dfd6cd2c9": {
+    "url": "https://map.baidu.com/@13535272.14,3643975.26,21z,87t,-9.24h#panoid=09000300001503280558060285R&panotype=street&heading=9.24&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280558060285R",
+    "note": "入口矮墙后方能看见浅黄矩形楼面、成组窗格、外挂机和角部交错色块，上方被树冠遮挡。"
+  },
+  "jy-bf104e3f-49d5-419d-8a24-133a9c889186": {
+    "url": "https://map.baidu.com/@13535028.94,3644131.21,21z,87t,-88.50h#panoid=09000300001503280559088955R&panotype=street&heading=88.50&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280559088955R",
+    "note": "沿支路朝东看，浅黄色楼端有双列窄窗。另一侧外墙分层后退，近地较大树冠遮住了一半楼面。",
+    "pattern": "narrow-gable"
+  },
+  "w759951883": {
+    "url": "https://map.baidu.com/@13535272.14,3643975.26,21z,87t,-250.14h#panoid=09000300001503280558060285R&panotype=street&heading=250.14&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280558060285R",
+    "note": "685 弄后侧看见米黄色实墙和纵排矩形窗，转角有灰色方块线脚，近地处设公告栏。旧版把带圆窗的杂货店住宅错放在了这里。"
+  },
+  "jy-69b8e8a3-7ea9-414f-a2e2-69f85989125d": {
+    "url": "https://map.baidu.com/@13535320.36,3644206.26,21z,87t,-299.71h#panoid=09000300001503280602224355R&panotype=street&heading=299.71&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280602224355R",
+    "note": "树下能看见浅米色端墙、水平接缝、少量窄窗和落水管，楼上部分被枝叶遮住。",
+    "pattern": "narrow-gable"
+  },
+  "jy-8acf37eb-5b31-4eba-826e-e5d6536f9535": {
+    "url": "https://map.baidu.com/@13535210.75,3644093.37,21z,87t,-0.62h#panoid=09000300001503280602568515R&panotype=street&heading=0.62&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280602568515R",
+    "note": "从南面巷道可见多列并排的圆弧凸阳台，一些装银色窗笼和玻璃，一些敞开；一楼有蓝色晾衣杆。",
+    "pattern": "enclosed",
+    "mainSide": "south"
+  },
+  "jy-a0bfcb68-5920-4523-8b1a-def9ea7d3452": {
+    "url": "https://map.baidu.com/@13535259.07,3644338.12,21z,87t,-123.84h#panoid=09000300001503280608007745R&panotype=street&heading=123.84&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300001503280608007745R",
+    "note": "近平墙为浅黄，能看见分层水平接缝、矩形窄窗、外置窗笼与外挂空调，近角处没有外凸圆阳台。"
+  },
+  "jy-47beedab-c125-43a4-a33a-8f49057d6f1f": {
+    "url": "https://map.baidu.com/@13535226.78,3644333.55,21z,87t,-196.70h#panoid=09000300121905211054199848A&panotype=street&heading=196.70&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300121905211054199848A",
+    "note": "沿路看向楼端，绿篱上方是浅色平墙，双列窄窗、外挑窗笼和灰色转角饰边清楚可辨。",
+    "pattern": "narrow-gable"
+  },
+  "jy-97a326b7-f634-4190-bd0d-b222b06d9ed9": {
+    "url": "https://map.baidu.com/@13535128.98,3644237.37,21z,87t,-85.84h#panoid=09000300121905210946257348A&panotype=street&heading=85.84&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300121905210946257348A",
+    "note": "绿篱后可见的长墙上有上下贯通的凹入楼梯间和矩形窗，外挂机位于窗边。此面没有整排圆弧阳台。",
+    "pattern": "stairwell"
+  },
+  "jy-b8707264-ebc9-4f18-b762-88cbdd040a84": {
+    "url": "https://map.baidu.com/@13535374.82,3644036.95,21z,87t,-311.62h#panoid=09000300122002201108318473K&panotype=street&heading=311.62&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09000300122002201108318473K",
+    "note": "从金杨路朝西北看，店招上方是浅黄住宅，弧形凸窗、封闭阳台、矩形窗笼穿插。树冠遮住部分高层。",
+    "pattern": "enclosed"
+  }
+}

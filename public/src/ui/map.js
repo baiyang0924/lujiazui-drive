@@ -41,7 +41,7 @@ export function drawMap(canvas, world, state, {full=false, target=null, route=nu
   for(const a of world.parks||[])path(a.footprint,'#3f6150');
   const polygons=[];
   for(const a of world.buildings){
-    const color=coverage?(coverage.photographed.has(a.id)?'#edad59':world.jiufangFacades?.get(a.id)?.photoMatch?'#a7d8ed':(a.gers||a.geometrySource?.includes('8174931'))?'#65a49e':'#6b7774'):'#324b50';
+    const color=coverage?(coverage.photographed.has(a.id)?'#edad59':world.jiufangFacades?.get(a.id)?.photoMatch?'#a7d8ed':world.jiufangFacades?.get(a.id)?.onlineObservation?'#a0d9be':(a.gers||a.geometrySource?.includes('8174931'))?'#65a49e':'#6b7774'):'#324b50';
     path(a.footprint,color);
     if(coverage)polygons.push({building:a,screenRing:a.footprint.map(xy)});
   }

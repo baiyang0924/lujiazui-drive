@@ -36,7 +36,7 @@ def font(size):
     except OSError:return ImageFont.load_default(size)
 def stroke(points,col,width,close=False):
     d.line([pt(p)for p in (points+[points[0]] if close else points)],fill=col,width=width)
-for road in world['roads']:
+for road in world['roads']+survey['accessRoads']:
     if road.get('bridge'):continue
     stroke(road['points'],'#f8f5ec',max(2,round(road['width']*k*.83)))
 for b in survey['buildings']:

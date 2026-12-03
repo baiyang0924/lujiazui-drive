@@ -1,9 +1,21 @@
 import * as THREE from '../../vendor/three.module.js';
 import {GeometryBatch,box,beam} from './geometry.js';
 import {gatePoint} from './jiufang-gate.js';
+import {addGate685,add757Approach,add785Booth,addLattice785,addWave757,addWestCourtyardFence} from './jiufang-housing-gates.js';
 
 // Apply the same audited records to the model, minimap and collision input.
 export function applyJiufangSurvey(world,survey){
+  if(survey.surfaceChanges && !world.jiufangSurfacePatch){
+    const surfaces=world.districtGeometry.surfaces;
+    for(const [kind,update] of Object.entries(survey.surfaceChanges)){
+      surfaces[kind]=surfaces[kind].flatMap((p,i)=>update.replaced?.[i]??[p]).concat(update.add||[]);
+    }
+    world.jiufangSurfacePatch=true;
+  }
+  if(survey.accessRoads?.length){
+    const ids=new Set(world.roads.map(road=>road.id));
+    for(const road of survey.accessRoads)if(!ids.has(road.id)){world.roads.push(road);ids.add(road.id);}
+  }
   if(survey.removals?.length){
     const removed=new Set(survey.removals);
     world.buildings=world.buildings.filter(b=>!removed.has(b.id));
@@ -191,6 +203,13 @@ function addDividers(scene,world,walls){
     const angle=Math.atan2(-dz,dx),sports=wall.kind==='sports',h=wall.height;
     const color=sports?'#537262':'#56635b',base=sports?.17:.44,spacing=sports?3.05:2.67;
     solid.origin(a[0],a[1],angle);net.origin(a[0],a[1],angle);
+    if(wall.kind==='west-courtyard'){
+      addWestCourtyardFence(solid,len,h);
+    }else if(wall.kind==='wave757'){
+      addWave757(solid,len,h);
+    }else if(wall.kind==='lattice785'){
+      addLattice785(solid,len,h);
+    }else{
     box(solid,len/2,.07,0,len,base,.27,sports?'#828779':'#a69f89');
     box(solid,len/2,base+.07,0,len,.07,.30,sports?'#818a7a':'#b8b09b');
     const bays=Math.ceil(len/spacing);
@@ -209,6 +228,7 @@ function addDividers(scene,world,walls){
       const bars=Math.ceil(len/.135);
       for(let i=1;i<bars;i++)box(solid,i*len/bars,base+.14,0,.024,h-base-.05,.033,color);
     }
+    }
     const thick=.14,rx=-dz/len*thick,rz=dx/len*thick;
     world.landmarkObstacles.push({id:'jiufang-wall-'+wall.id,height:h+.17,
       footprint:[[a[0]+rx,a[1]+rz],[b[0]+rx,b[1]+rz],[b[0]-rx,b[1]-rz],[a[0]-rx,a[1]-rz]]});
@@ -220,6 +240,13 @@ function addDividers(scene,world,walls){
 export function addJiufangBoundary(scene,world,survey){
   world.landmarkObstacles??=[];
   addDividers(scene,world,survey.walls);
+  const gate685=survey.gates.find(v=>v.id==='685');
+  if(gate685)addGate685(scene,world,gate685);
+  const gate757=survey.gates.find(v=>v.id==='757');
+  if(gate757)add757Approach(scene,world,gate757);
   const gate=survey.gates.find(v=>v.id==='785');
-  if(gate)return build785(scene,world,gate);
+  if(gate){
+    add785Booth(scene,world,gate);
+    return build785(scene,world,gate);
+  }
 }

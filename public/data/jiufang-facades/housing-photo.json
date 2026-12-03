@@ -1,0 +1,52 @@
+{
+  "building": "w759951876",
+  "surface": "西南端向枣庄路的外墙檐线与其上短坡",
+  "date": "2019-07-18",
+  "author": "© Grab and KartaView Contributors，供稿账户 45537",
+  "source": "https://kartaview.org/details/3389277/79",
+  "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI0L3Byb2MvMzM4OTI3N19iZGU4N182MDBkZWUzNjAwNmVkLmpwZw",
+  "crossCheck": "https://kartaview.org/details/3389917/120",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "quads": {
+    "eave": [
+      [
+        2534,
+        1199.9
+      ],
+      [
+        2582,
+        1196.7
+      ],
+      [
+        2582,
+        1220.2
+      ],
+      [
+        2534,
+        1223.4
+      ]
+    ],
+    "roof": [
+      [
+        2113,
+        1063.6
+      ],
+      [
+        2152,
+        1072.2
+      ],
+      [
+        2152,
+        1082
+      ],
+      [
+        2113,
+        1084.6
+      ]
+    ]
+  },
+  "placement": "两次街拍均可从枣庄路口认出灰白平顶街角楼后方的第一排红瓦浅檐，按相邻楼的前后关系、端头轮廓与2025年正射影像对应该栋西南端。8月1日原片截取浅色檐线，7月18日原片截取同一短坡的红瓦。檐线用在同一面短檐，瓦片仅用于该栋屋面；从小块照片向外延展的覆盖和屋面坡度均为估配。窗带被树冠遮挡。",
+  "eaveOriginal": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM4OTkxN18xMTY2Y182MDBlM2U4YzFhMGQ1LmpwZw",
+  "eaveDate": "2019-08-01"
+}

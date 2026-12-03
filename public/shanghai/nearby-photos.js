@@ -1,4 +1,5 @@
 import {loadStreetCatalog} from '../src/ui/streetview.js'
+import {nearestPanorama,panoramaUrl} from '../src/ui/online-street.js'
 import {closePanorama,showPanorama} from '../src/ui/reality.js'
 import {wgsToWorld} from '../src/ui/coordinates.js'
 import {nearby,searchKarta,baiduMarker,compassName} from './photo-geo.js'
@@ -13,7 +14,13 @@ function deepLink(p,mode) {
   return '/?'+new URLSearchParams({view:mode,point:p.id})
 }
 const scriptURL=new URL('../vendor/pannellum/pannellum.js',import.meta.url)
-let playerRequest,settingsRequest
+let playerRequest,settingsRequest,officialPlaces
+function officialCatalog() {
+  if(!officialPlaces)officialPlaces=Promise.all(['/data/jiufang-online.json','/data/jiufang-facades/facades.json'].map(async url=>{
+    const response=await fetch(url);if(!response.ok)throw Error('街景目录读取失败');return response.json()
+  })).catch(error=>{officialPlaces=null;throw error})
+  return officialPlaces
+}
 function panoLibrary() {
   if(window.pannellum)return Promise.resolve(window.pannellum)
   if(!playerRequest)playerRequest=new Promise((resolve,reject)=>{
@@ -120,8 +127,8 @@ export function installNearbyPhotos() {
       if(request===active){request=null;online.disabled=false}
     }
   }
-  async function selectSite(center,name){
-    stopSearch();stopViewer();const target={center,name};site=target;local=[];remote=[];localLoaded=false
+  async function selectSite(center,name,id){
+    stopSearch();stopViewer();const target={center,name,id};site=target;local=[];remote=[];localLoaded=false
     primary.disabled=true;primary.textContent='在这栋楼附近看实拍';summary.textContent='正在匹配本地机位…'
     let error=false
     try{const c=await loadStreetCatalog();if(site!==target)return;local=nearby(c.points,center,1000)}
@@ -134,9 +141,21 @@ export function installNearbyPhotos() {
   }
   primary.onclick=()=>{
     if(!site)return
-    $('photoTitle').textContent=site.name+'附近实拍';$('photoBaiduMap').href=baiduMarker(site.center,site.name)
+    $('photoTitle').textContent=site.name+'附近实拍'
+    const baiduLink=$('photoBaiduMap');baiduLink.textContent='百度地图标点（在线）↗';baiduLink.href=baiduMarker(site.center,site.name)
     remote=[];dropdown();dialog.showModal()
     const target=site
+    officialCatalog().then(([points,facades])=>{
+      if(target!==site||!dialog.open)return
+      const [x,z]=wgsToWorld(...site.center)
+      const note=facades.buildings.find(b=>b.id===site.id)?.onlineObservation
+      const match=nearestPanorama(points,{x,z})
+      if(note){baiduLink.href=note.url;baiduLink.textContent='在百度全景中朝向这栋楼 ↗'}
+      else if(match){
+        baiduLink.href=panoramaUrl(match.point,Math.atan2(x-match.point.x,match.point.z-z))
+        baiduLink.textContent='附近的百度全景 · 距楼栋约 '+Math.round(match.distance)+' 米 ↗'
+      }
+    }).catch(()=>{})
     $('photoBaidu').hidden=true
     localSettings().then(s=>{if(target===site&&dialog.open&&s.panoKey?.trim())$('photoBaidu').hidden=false})
     if(local.length)display(local[0])

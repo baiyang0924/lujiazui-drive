@@ -7,6 +7,7 @@ import {applyJiufangSurvey,addJiufangBoundary} from './jiufang-boundary.js';
 import {addJiufangFacades} from './jiufang-facades.js';
 import {addJiufangStreets} from './jiufang-streets.js';
 import {addJiufangCourt,obsoleteCourtBuilding} from './jiufang-court.js';
+import {prepareJiufangRetail,addJiufangRetail} from './jiufang-retail.js';
 import {addJiufangGround} from './jiufang-ground.js';
 import {addGate757} from './jiufang-gate.js';
 
@@ -28,10 +29,12 @@ export async function connectDistricts(scene,core,onError){
   jinyang.jiufangBuildings=new Map(survey.buildings.map(b=>[b.id,b]));
   jinyang.jiufangFacadeViews=facades.views;
   jinyang.jiufangFacades=new Map(facades.buildings.map(b=>[b.id,b]));
+  const retailIds=prepareJiufangRetail(jinyang);
   const group=new Group();group.name='金桥路站与金杨新村';scene.add(group);
   jinyang.openRoofs=new Set([furniture.terminal.id]);
-  jinyang.travelFloors=await buildJinyangGeometry(group,jinyang,{excludeBuildingIds:[...jinyang.openRoofs,...jinyang.jiufangFacades.keys()]});
+  jinyang.travelFloors=await buildJinyangGeometry(group,jinyang,{excludeBuildingIds:[...jinyang.openRoofs,...jinyang.jiufangFacades.keys(),...(facades.commercial||[]).map(b=>b.id),...retailIds]});
   await addJinyangFurniture(group,jinyang,furniture);
+  addJiufangRetail(group,jinyang);
   await addJiufangGround(group);
   addJiufangCourt(group);
   await addJiufangBoundary(group,jinyang,survey);

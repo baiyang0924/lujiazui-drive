@@ -119,16 +119,19 @@ async function start() {
     if(p.method==='cnbh')row(details,'估高依据','轮廓内 '+p.pixels+' 个有效的 10 米像元')
     if(p['@height_source']&&p.method==='record')row(details,'高度字段来源',provider(p['@height_source']))
     row(details,'轮廓来源',provider(p['@geometry_source']))
-    row(details,'近景外墙','按用途与楼高匹配的参考照片')
+    row(details,'近景外墙',p.walk_facade||'按用途与楼高匹配的参考照片')
     row(details,'楼栋参考点 · WGS84',sitePoint[0].toFixed(5)+'° E, '+sitePoint[1].toFixed(5)+'° N')
-    if(p.district_id==='jiufang'){
+    if(p.district_id==='jinyang-retail'){
+      const link=document.createElement('a');link.href='../?view='+(p.walk_view||'jiufang-kfc')
+      link.textContent=p.walk_view?'走到金杨路枣庄路口':'走到金杨路524号看店面';details.append(link)
+      if(p.gers)row(details,'Overture GERS 编号',p.gers)
+    }else if(p.district_id==='jiufang'){
       row(details,'街区核查编号',p.id)
       if(p.gers)row(details,'Overture GERS 编号',p.gers)
-      if(p.walk_facade)row(details,'步行街区外观',p.walk_facade)
       const credit=document.createElement('a');credit.href='../data/jiufang-facades/credits.html';credit.textContent='逐栋核查与住宅建模依据';credit.target='_blank';credit.rel='noreferrer';details.append(credit)
     }else row(details,'Overture GERS 编号',p.id)
     $('picked').hidden=false
-    photos.selectSite(sitePoint,$('pickName').textContent)
+    photos.selectSite(sitePoint,$('pickName').textContent,p.id)
   })
   map.on('mousemove',e=>{
     const picked=map.getZoom()>11.2&&map.queryRenderedFeatures(e.point,{layers:['parts-3d','buildings-3d']}).length

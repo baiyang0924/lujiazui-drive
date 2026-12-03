@@ -1,0 +1,169 @@
+{
+ "points": [
+  {
+   "id": "jiufang-roadfix-mall-crossing",
+   "name": "第一商城路口 · 红绿灯与违停提示",
+   "kind": "photo",
+   "date": "2019-08-01",
+   "width": 2048,
+   "height": 1536,
+   "x": 7478.57,
+   "z": -1304.81,
+   "lon": 121.57657426552838,
+   "lat": 31.252303962366565,
+   "originalGps": [
+    121.576628,
+    31.252353
+   ],
+   "url": "/data/jiufang-roadfix/mall-crossing.webp",
+   "source": "https://kartaview.org/details/3389917/120",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM4OTkxN18xMTY2Y182MDBlM2U4YzFhMGQ1LmpwZw",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "headingDegrees": 9.3,
+   "comparison": {
+    "x": 7478.57,
+    "z": -1304.81,
+    "eyeY": 1.72,
+    "level": 0,
+    "headingDegrees": 9.3,
+    "pitchDegrees": 2.09,
+    "hfovDegrees": 64.8
+   },
+   "caption": "第一商城路口 · 红绿灯与违停提示。2019 年街面定向实拍；机位及立杆位置依据道路和画面估计。"
+  },
+  {
+   "id": "jiufang-roadfix-mall-signals",
+   "name": "第一商城人行口 · 斑马线与行人灯",
+   "kind": "photo",
+   "date": "2019-08-01",
+   "width": 2048,
+   "height": 1536,
+   "x": 7486.09,
+   "z": -1304.66,
+   "lon": 121.57665327508192,
+   "lat": 31.252302605391716,
+   "originalGps": [
+    121.576722,
+    31.252311
+   ],
+   "url": "/data/jiufang-roadfix/mall-signals.webp",
+   "source": "https://kartaview.org/details/3389917/116",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM4OTkxN19iMjc5NV82MDBlM2U4MDg5NDA0LmpwZw",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "headingDegrees": 32,
+   "comparison": {
+    "x": 7486.09,
+    "z": -1304.66,
+    "eyeY": 1.7,
+    "level": 0,
+    "headingDegrees": 32,
+    "pitchDegrees": 1.63,
+    "hfovDegrees": 64.8
+   },
+   "caption": "第一商城人行口 · 斑马线与行人灯。2019 年街面定向实拍；机位及立杆位置依据道路和画面估计。"
+  },
+  {
+   "id": "jiufang-roadfix-zaozhuang-rail",
+   "name": "枣庄路 · 白色拱形分隔栏与分流牌",
+   "kind": "photo",
+   "date": "2019-07-30",
+   "width": 2048,
+   "height": 1536,
+   "x": 7467.03,
+   "z": -1310.55,
+   "lon": 121.5764530194848,
+   "lat": 31.252355889270852,
+   "originalGps": [
+    121.576413,
+    31.252285
+   ],
+   "url": "/data/jiufang-roadfix/zaozhuang-rail.webp",
+   "source": "https://kartaview.org/details/3389713/595",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM4OTcxM180YWM2OV82MDBlMmJmYTdhNjNhLmpwZw",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "headingDegrees": 139.2,
+   "comparison": {
+    "x": 7467.03,
+    "z": -1310.55,
+    "eyeY": 1.72,
+    "level": 0,
+    "headingDegrees": 139.2,
+    "pitchDegrees": 1.5,
+    "hfovDegrees": 65.1
+   },
+   "caption": "枣庄路 · 白色拱形分隔栏与分流牌。2019 年街面定向实拍；机位及立杆位置依据道路和画面估计。"
+  },
+  {
+   "id": "jiufang-roadfix-jinkou",
+   "name": "金杨路金口路 · 横道与公厕指向",
+   "kind": "photo",
+   "date": "2019-08-01",
+   "width": 2048,
+   "height": 1536,
+   "x": 7278.99,
+   "z": -1062.84,
+   "lon": 121.57447736038286,
+   "lat": 31.25011498100235,
+   "originalGps": [
+    121.574389,
+    31.250161
+   ],
+   "url": "/data/jiufang-roadfix/jinkou.webp",
+   "source": "https://kartaview.org/details/3389917/204",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM4OTkxN19kNTNlZV82MDBlM2Y2NzVkNGZhLmpwZw",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "headingDegrees": 331.9,
+   "comparison": {
+    "x": 7278.99,
+    "z": -1062.84,
+    "eyeY": 1.7,
+    "level": 0,
+    "headingDegrees": 331.9,
+    "pitchDegrees": 2.62,
+    "hfovDegrees": 64.8
+   },
+   "caption": "金杨路金口路 · 横道与公厕指向。2019 年街面定向实拍；机位及立杆位置依据道路和画面估计。"
+  },
+  {
+   "id": "jiufang-roadfix-park",
+   "name": "金杨花园 · 人行道内侧绿栏杆",
+   "kind": "photo",
+   "date": "2019-08-01",
+   "width": 2048,
+   "height": 1536,
+   "x": 7232.1,
+   "z": -1046.65,
+   "lon": 121.57398470639812,
+   "lat": 31.249968518183465,
+   "originalGps": [
+    121.573978,
+    31.249994
+   ],
+   "url": "/data/jiufang-roadfix/park.webp",
+   "source": "https://kartaview.org/details/3389917/212",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM4OTkxN19mMTMyYl82MDBlM2Y3ZWM2YTc3LmpwZw",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "headingDegrees": 346,
+   "comparison": {
+    "x": 7232.1,
+    "z": -1046.65,
+    "eyeY": 1.72,
+    "level": 0,
+    "headingDegrees": 346,
+    "pitchDegrees": 1.0,
+    "hfovDegrees": 65
+   },
+   "caption": "金杨花园 · 人行道内侧绿栏杆。2019 年街面定向实拍；机位及立杆位置依据道路和画面估计。"
+  }
+ ]
+}

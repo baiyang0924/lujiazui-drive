@@ -4,7 +4,9 @@ import {GeometryBatch, polygon, beam} from './geometry.js';
 import {SignAtlas} from './streets.js';
 import {insideRing} from '../player/collision.js';
 import {addFixtures} from './fixtures.js';
+import {addJiufangRoadfix,hasRoadfixCrossing,hasRoadfixJunction,onPhotographedKfcStreet,hasShopTree} from './jiufang-roadfix.js';
 import {facadeImage} from './facade-library.js';
+import {prepareCornerBlock,addCornerBlock} from './jiufang-corner-block.js';
 
 const folder=new URL('../../data/',import.meta.url);
 const textureCache=new Map();
@@ -141,7 +143,7 @@ function structures(group,world){
         }d=end;
       }
     }
-    if(!r.turnLanes&&r.oneway&&!besideSurvey(s.q,world.jiufangSurvey?.ring)&&s.len>31&&r.width>=8&&nearby.some(j=>Math.hypot(s.q[0]-j.p[0],s.q[1]-j.p[1])<3)){
+    if(!r.turnLanes&&r.oneway&&!hasRoadfixJunction(s.q)&&!besideSurvey(s.q,world.jiufangSurvey?.ring)&&s.len>31&&r.width>=8&&nearby.some(j=>Math.hypot(s.q[0]-j.p[0],s.q[1]-j.p[1])<3)){
       const d=s.len-18;
       if(!trim(d))for(let lane=0;lane<lanes;lane++){
         const side=(lane+.5-lanes*.5)*(r.width-.5)/lanes;
@@ -162,17 +164,20 @@ function structures(group,world){
         }
       }
     }
-    if(!r.name||s.len<10||r.width<8||besideSurvey(s.p,world.jiufangSurvey?.ring)||!nearby.some(j=>Math.hypot(s.p[0]-j.p[0],s.p[1]-j.p[1])<1))continue;
+    if(!r.name||s.len<10||r.width<8||hasRoadfixJunction(s.p)||besideSurvey(s.p,world.jiufangSurvey?.ring)||!nearby.some(j=>Math.hypot(s.p[0]-j.p[0],s.p[1]-j.p[1])<1))continue;
     const label=onSegment(s,7,s.w+.85,0);
+    if(onPhotographedKfcStreet(r.name,label[0],label[2]))continue;
     if(labelSpots.some(p=>p.name===r.name&&Math.hypot(p.x-label[0],p.z-label[2])<145))continue;
     labelSpots.push({x:label[0],z:label[2],name:r.name});
     beam(solid,label,[label[0],3.78,label[2]],.068,'#879393',6);
     signs.add(r.name,'road',label[0],3.02,label[2],s.dx,s.dz,3.2,.62);
     signs.add(r.name,'road',label[0]+s.dz*.03,3.02,label[2]-s.dx*.03,-s.dx,-s.dz,3.2,.62);
   }
-  addFixtures({fixtures:geom.fixtures},stripe,solid,signs,segments);
+  const fixtures=geom.fixtures.filter(f=>f.kind!=='crossing'||!hasRoadfixCrossing(f.p));
+  addFixtures({fixtures},stripe,solid,signs,segments);
   stripe.finish(group,material(),'金杨车道线、人行横道与转向箭头');solid.finish(group,material(),'金杨信号灯与路牌杆');
   boards.finish(group,material({map:signs.texture()}),'金杨路名牌');
+  addJiufangRoadfix(group);
 }
 function bridgeGeometry(group,decks,roads){
   const groundLanes=[];
@@ -315,6 +320,7 @@ function land(group,world){
 function canopy(group,points){
   const crowns=new GeometryBatch(),trunks=new GeometryBatch();
   for(const [x,z,h,w] of points){
+    if(hasShopTree(x,z))continue;
     const seed=hash(x+'/'+z),angle=seed*.0001283;
     const base=h*.24,crown=h-base,width=Math.max(3,w);
     beam(trunks,[x,.06,z],[x,base+crown*.34,z],Math.min(.36,.07+h*.011),'#766853',5,.055);
@@ -338,6 +344,11 @@ export async function loadJinyangWorld(){
 export function buildJinyangGeometry(scene,world,options={}){
   const group=new THREE.Group();group.name='金桥路站—金杨第一商城实地图街区';scene.add(group);
   const excluded=new Set(['w851967887',terminalAnnexId,...(options.excludeBuildingIds||[])]);
+  const corner=prepareCornerBlock(world);
+  if(corner){
+    excluded.add(corner.block.id);excluded.add(corner.podium.id);
+    addCornerBlock(group,corner);
+  }
   land(group,world);buildings(group,world,excluded);structures(group,world);
   bridgeGeometry(group,world.districtGeometry.decks,world.roads);canopy(group,world.districtGeometry.canopy||[]);
   for(const mesh of group.children){

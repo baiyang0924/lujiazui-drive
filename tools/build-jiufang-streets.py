@@ -172,9 +172,11 @@ def ground(world,estate):
         d=(b-a)/np.linalg.norm(b-a)
         stops.append(dict(osm=f['osm'],name=f['name'],p=f['p'],axis=rounded(d),road=r['id'],source=f['source'],
                           routes=f['routes'],note='站名牌在既有金杨图层。图面与等候范围据站点和道路推算；未取得本站站亭外形照片。'))
-    street=next(r for r in world['roads'] if r['id']=='w1213091944')
-    start=np.array(street['points'][-1]);dir=np.array(street['points'][-2])-start;dir/=np.linalg.norm(dir)
-    bollards=[rounded(start+dir*d+6.48*np.array([dir[1],-dir[0]])) for d in (9.2,11.25,13.3,15.35,17.4,19.45,21.5,23.55)]
+    # 两条机动车道与独立自行车道共用一个路口；原估算漏计了自行车道的宽度。
+    origin=np.array([7474.33,-1312.80]);bearing=math.radians(129.2)
+    along=np.array([math.sin(bearing),-math.cos(bearing)])
+    right=np.array([-along[1],along[0]])
+    bollards=[rounded(origin+along*(17.6+i*2.1)-right*13.90) for i in range(8)]
     terminal=data('public/data/jinyang-places/furniture.json')['terminal'];b,c=np.array(terminal['roof'][1:3]);across=c-b;across/=np.linalg.norm(across)
     inward=np.array([across[1],-across[0]])
     start=c+1.38*across-.22*inward

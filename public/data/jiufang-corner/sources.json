@@ -1,0 +1,398 @@
+{
+ "building": "jy-18f1fa79-20b6-4683-9974-537c2e06cdf3",
+ "location": "金杨路与枣庄路交叉口，金杨第一商城对角的浅色住宅与弧形底商",
+ "license": "CC BY-SA 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "frames": {
+  "1227309105": {
+   "source": "https://kartaview.org/details/3389277/81",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI0L3Byb2MvMzM4OTI3N19mMTM4Ml82MDBkZWUzYThjMTY1LmpwZw",
+   "date": "2019-07-18",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "gps": [
+    121.57652,
+    31.252374
+   ]
+  },
+  "1227309145": {
+   "source": "https://kartaview.org/details/3389277/83",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI0L3Byb2MvMzM4OTI3N183ODkwMl82MDBkZWUzZTc0YTZjLmpwZw",
+   "date": "2019-07-18",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "gps": [
+    121.576458,
+    31.252359
+   ]
+  },
+  "1227614037": {
+   "source": "https://kartaview.org/details/3389917/120",
+   "original": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlMTMub3BlbnN0cmVldGNhbS5vcmcvZmlsZXMvcGhvdG8vMjAyMS8xLzI1L3Byb2MvMzM4OTkxN18xMTY2Y182MDBlM2U4YzFhMGQ1LmpwZw",
+   "date": "2019-08-01",
+   "author": "© Grab and KartaView Contributors · 供稿账户 45537",
+   "gps": [
+    121.576628,
+    31.252353
+   ]
+  }
+ },
+ "assets": {
+  "stucco": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     146,
+     261
+    ],
+    [
+     184,
+     249
+    ],
+    [
+     184,
+     294
+    ],
+    [
+     146,
+     304
+    ]
+   ]
+  },
+  "cream-joint": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     317.5,
+     266
+    ],
+    [
+     342,
+     257.6
+    ],
+    [
+     342,
+     304
+    ],
+    [
+     317.5,
+     305
+    ]
+   ]
+  },
+  "blue-enclosure": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     266.8,
+     266.7
+    ],
+    [
+     304.9,
+     275.5
+    ],
+    [
+     304.7,
+     310.2
+    ],
+    [
+     266.8,
+     302.6
+    ]
+   ]
+  },
+  "blue-enclosure-lower": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     266.8,
+     312.3
+    ],
+    [
+     304.6,
+     318.0
+    ],
+    [
+     304.8,
+     353.6
+    ],
+    [
+     267.0,
+     348.3
+    ]
+   ]
+  },
+  "room-window": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     212.4,
+     263.4
+    ],
+    [
+     243.1,
+     270.3
+    ],
+    [
+     242.9,
+     292.5
+    ],
+    [
+     212.2,
+     285.6
+    ]
+   ]
+  },
+  "room-window-july": {
+   "frame": "1227309105",
+   "sourceQuad1250": [
+    [
+     570.4,
+     244.4
+    ],
+    [
+     591.9,
+     250.4
+    ],
+    [
+     592.2,
+     270.5
+    ],
+    [
+     570.2,
+     265.0
+    ]
+   ]
+  },
+  "condenser": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     245.6,
+     280.6
+    ],
+    [
+     255.7,
+     283.0
+    ],
+    [
+     255.3,
+     294.9
+    ],
+    [
+     245.6,
+     292.2
+    ]
+   ]
+  },
+  "pink-coping": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     267.7,
+     250.4
+    ],
+    [
+     300.8,
+     259.3
+    ],
+    [
+     300.5,
+     267.7
+    ],
+    [
+     267.5,
+     259.5
+    ]
+   ]
+  },
+  "shop-slats": {
+   "frame": "1227309105",
+   "sourceQuad1250": [
+    [
+     739.5,
+     419
+    ],
+    [
+     755.1,
+     418.8
+    ],
+    [
+     755.1,
+     444.3
+    ],
+    [
+     739.5,
+     443.8
+    ]
+   ]
+  },
+  "shop-blue-tile": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     212.8,
+     493.2
+    ],
+    [
+     240.5,
+     493.2
+    ],
+    [
+     240.5,
+     517.4
+    ],
+    [
+     212.8,
+     517.4
+    ]
+   ]
+  },
+  "shop-window": {
+   "frame": "1227309105",
+   "sourceQuad1250": [
+    [
+     667.0,
+     451.8
+    ],
+    [
+     706.9,
+     451.8
+    ],
+    [
+     706.9,
+     472.5
+    ],
+    [
+     667.0,
+     472.5
+    ]
+   ]
+  },
+  "shop-window-august": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     254.2,
+     492.6
+    ],
+    [
+     287.5,
+     492.6
+    ],
+    [
+     287.5,
+     518.5
+    ],
+    [
+     254.2,
+     518.5
+    ]
+   ]
+  },
+  "shop-hla": {
+   "frame": "1227309145",
+   "sourceQuad1250": [
+    [
+     1131.6,
+     414.5
+    ],
+    [
+     1179.6,
+     414.5
+    ],
+    [
+     1179.6,
+     435.8
+    ],
+    [
+     1131.6,
+     435.8
+    ]
+   ]
+  },
+  "shop-hailan": {
+   "frame": "1227309105",
+   "sourceQuad1250": [
+    [
+     657,
+     415.3
+    ],
+    [
+     729.5,
+     415.3
+    ],
+    [
+     729.5,
+     439.4
+    ],
+    [
+     657,
+     439.4
+    ]
+   ]
+  },
+  "shop-red": {
+   "frame": "1227309105",
+   "sourceQuad1250": [
+    [
+     854.9,
+     417.5
+    ],
+    [
+     894.5,
+     417.5
+    ],
+    [
+     894.5,
+     442
+    ],
+    [
+     854.9,
+     442
+    ]
+   ]
+  },
+  "shop-red-side": {
+   "frame": "1227309105",
+   "sourceQuad1250": [
+    [
+     870.6,
+     438.0
+    ],
+    [
+     886.6,
+     438.0
+    ],
+    [
+     886.6,
+     447.5
+    ],
+    [
+     870.6,
+     447.5
+    ]
+   ]
+  },
+  "corner-foliage": {
+   "frame": "1227614037",
+   "sourceQuad1250": [
+    [
+     510,
+     298
+    ],
+    [
+     654,
+     298
+    ],
+    [
+     654,
+     430
+    ],
+    [
+     510,
+     430
+    ]
+   ]
+  }
+ },
+ "surveyed": "两次街拍及屋顶平面用于区分该楼与第一商城，沿街凸窗、粉色压顶、楼顶四柱构架、深蓝色开间与弧形百叶底商均可见。店铺品牌呈现拍摄年代。背街墙体和遮挡区为轮廓近似。"
+}
