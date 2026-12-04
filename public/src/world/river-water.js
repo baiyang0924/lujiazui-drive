@@ -82,7 +82,11 @@ void main(){
   float viewDistance=length(eye-worldPosition.xyz);
   vec2 horizontal=normalize(viewDirection.xz+vec2(.0001));
   vec2 screenRight=vec2(horizontal.y,-horizontal.x);
-  vec2 drift=p-flow*time*.29;
+  float current=mix(.24,.91,smoothstep(1.,70.,bank));
+  vec2 drift=p-flow*time*current;
+  // Long streaks advect along the charted channel, with slower water at the quay.
+  vec2 streamline=vec2(dot(p,flow)-time*current,dot(p,side));
+  float streak=fieldNoise(streamline*vec2(.042,.34)+vec2(0.,fieldNoise(drift*.025)*1.9));
   float gust=fieldNoise(drift*.027+vec2(time*.024,0.));
   float plume=fieldNoise(drift*.009+vec2(.52,3.1));
   float wind= .68+.63*gust;
@@ -102,7 +106,7 @@ void main(){
   float rebound=nearBank*sin(bank*2.9-time*2.35+gust*4.)*.045;
   vec2 wake=wakeAt(p);
   vec2 slope=vec2(.59,.81)*(a*.94+b*.41+roll*.032*lod)*wind
-    +vec2(-.38,.92)*(b*.58+crossWave*.028)+side*(rebound+wake.y);
+    +vec2(-.38,.92)*(b*.58+crossWave*.028)+side*(rebound+wake.y+(streak-.5)*.115);
   vec3 n=normalize(vec3(slope.x,1.,slope.y));
   vec2 reflected=mirrorCoord.xy/mirrorCoord.w;
   vec2 disturb=vec2(dot(slope,screenRight)*.053,dot(slope,horizontal)*.096);
@@ -119,7 +123,7 @@ void main(){
   vec3 sediment=mix(vec3(.157,.140,.110),vec3(.118,.125,.117),deep);
   sediment=mix(sediment,vec3(.154,.145,.123),.32*plume);
   float facets=(a*.95+b*.68)*wind;
-  vec3 body=sediment*(.98+facets*.89+gust*.10);
+  vec3 body=sediment*(.95+facets*.89+gust*.10+streak*.11);
   float skyFacets=dot(slope,horizontal);
   vec3 color=mix(body,reflectedColor,.08+fresnel*.34);
   color=mix(color,vec3(.220,.240,.237),.055+deep*.095);

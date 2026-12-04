@@ -31,9 +31,24 @@ function makeMaterials(detail){
   }
   return materials;
 }
+// Cut only the terrain and generic water. Decks, buildings and quays can span the channel.
+function cutRiver(material,shore){
+  if(!shore)return;
+  const previous=material.onBeforeCompile.bind(material);
+  material.onBeforeCompile=(shader,renderer)=>{
+    previous(shader,renderer);
+    shader.uniforms.shoreMap={value:shore.texture};
+    shader.uniforms.shoreBox={value:new T.Vector4(shore.x0,shore.z0,shore.x1-shore.x0,shore.z1-shore.z0)};
+    shader.vertexShader='varying vec2 shoreWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nshoreWorld=(modelMatrix*vec4(position,1.)).xz;');
+    shader.fragmentShader='varying vec2 shoreWorld; uniform sampler2D shoreMap; uniform vec4 shoreBox;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\nvec2 shoreUV=(shoreWorld-shoreBox.xy)/shoreBox.zw; if(texture2D(shoreMap,vec2(shoreUV.x,1.-shoreUV.y)).g<.5)discard;');
+  };
+  material.customProgramCacheKey=()=>'stream-river-'+material.uuid;
+}
 function renderTile(w,mat){
   const group=new T.Group(),batch=mat.map(()=>new GeometryBatch()),surface=batch[3];
-  for(const a of w.water)polygon(surface,a.polygons[0],a.holes,.02,'#789b9c');
+  for(const a of w.water)polygon(batch[4],a.polygons[0],a.holes,.02,'#789b9c');
   for(const p of w.parks)polygon(surface,p.footprint,p.holes,-.025,'#91a47c');
   for(const b of w.buildings){
     const wall=batch[/industrial|warehouse|service/.test(b.type)?2:/commercial|office/.test(b.type)||b.height>54?1:0];
@@ -61,6 +76,11 @@ export function createCityStream(scene,districts,onError){
   const worker=new Worker(new URL('./city-tiles-worker.js',import.meta.url),{type:'module'});
   const tiles=new Map(),requests=new Map();let sequence=0,focus=[0,0],lastFetch=[Infinity,Infinity];
   const groundMaterial=new T.MeshLambertMaterial({color:'#afb39c'});
+  const waterMaterial=material[3].clone();
+  waterMaterial.onBeforeCompile=material[3].onBeforeCompile;
+  const shore=districts.find(w=>w.riverShore)?.riverShore;
+  cutRiver(waterMaterial,shore);cutRiver(groundMaterial,shore);
+  material.push(waterMaterial);
   function prune(){
     const [x,y]=focus;
     for(const [key,t] of tiles){

@@ -5,7 +5,7 @@ const clamp = T.MathUtils.clamp;
 const limits = {9:Infinity,13:26000,16:12500,18:3300};
 
 // 江面比街道低约两米。对江面开孔，保留三维水面的波光、岸线和渡船。
-function shoreMask(river) {
+export function shoreMask(river) {
   const points=river.flatMap(rings=>rings[0]);
   const xs=points.map(p=>p[0]), zs=points.map(p=>p[1]);
   const x0=Math.min(...xs)-36,z0=Math.min(...zs)-36,x1=Math.max(...xs)+36,z1=Math.max(...zs)+36;
@@ -31,7 +31,7 @@ export async function createAerialGround(scene, river, maxAnisotropy) {
   const response = await fetch(new URL('index.json', folder));
   if (!response.ok) throw Error('本地正射影像索引读取失败');
   const data = await response.json();
-  const shore=shoreMask(river.rings);
+  const shore=river.shore ?? shoreMask(river.rings);
   const group = new T.Group();
   group.name = '上海 '+data.year+' 正射影像';
   scene.add(group);

@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.js';
+import {shoreMask} from './aerial-ground.js';
 import {createRiverWater} from './river-water.js';
 import {createFerry} from './river-ferry.js';
 import {GeometryBatch,box,beam,polygon,inside} from './geometry.js';
@@ -136,5 +137,6 @@ export async function buildRiver(scene,world){
   const boats=data.ferries.slice(0,2).map((p,i)=>ferry(scene,p.points,i,knots));
   boats.forEach(step=>step(0));
   const photoBank=makePhotoBank(scene);
-  return {rings:data.river,visible:()=>water.parent?.visible,update(dt,camera){water.material.uniforms.time.value+=dt;for(const step of boats)step(dt);if(camera)photoBank(camera);}};
+  const shore=shoreMask(data.river);world.riverShore=shore;
+  return {shore,rings:data.river,visible:()=>water.parent?.visible,update(dt,camera){water.material.uniforms.time.value+=dt;for(const step of boats)step(dt);if(camera)photoBank(camera);}};
 }
