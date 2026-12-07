@@ -7,13 +7,17 @@
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/postprocessing/Pass.js":"/vendor/spark-2.4.0/Pass.js"}}</script>
 </head>
 <body>
-<header><div><span class="city">浦东漫游</span><h1>金杨街区</h1></div><a id="walk" href="/?view=jiufang">回到步行街面 ↗</a></header>
-<main><div id="stage"><canvas id="model" aria-label="可拖动的三维高斯模型" tabindex="0"></canvas></div>
+<header><div><span class="city">浦东漫游</span><h1>金杨街区</h1></div><a id="walk" href="/?view=jiufang">返回城市漫游 ↗</a></header>
+<main><div id="stage"><canvas id="model" aria-label="金杨街区游戏画面" tabindex="0"></canvas></div>
 <div id="loading" role="status">正在载入高斯模型…</div>
 <nav aria-label="选择地点"><button data-site="estate">金杨九街坊</button><button data-site="lifehub">金桥国际</button><button data-site="jiujin">久金广场</button></nav>
+<button id="walkMapButton" class="walking" aria-label="展开或收起北向地图"><canvas id="walkMap"></canvas></button>
+<div class="walking walk-hud"><strong id="walkPlace"></strong><span id="walkState"></span><div id="walkGoal"></div><div id="walkNotice" role="status"></div></div>
+<div class="walking walk-actions"><button id="splatEye">切换视角 C</button><button id="splatCar">召车 G</button></div>
+<div class="walking pad" aria-label="移动人物"><button data-move="KeyW" aria-label="向前">▲</button><button data-move="KeyA" aria-label="向左">◀</button><button data-move="KeyS" aria-label="向后">▼</button><button data-move="KeyD" aria-label="向右">▶</button></div>
 <div class="caption"><h2 id="subject"></h2><span id="description"></span></div>
 </main>
-<footer><div class="controls"><div class="seg" aria-label="观察方式"><button data-kind="district">街区俯瞰</button><button data-kind="street">实拍近景</button></div><button id="reset">复位</button></div>
+<footer><div class="controls"><div class="seg" aria-label="观察方式"><button data-kind="walk">人物漫游</button><button data-kind="district">街区俯瞰</button><button data-kind="street">实拍近景</button></div><button id="reset">复位</button></div>
 <div class="notes"><span id="hint"></span><a id="source" href="/data/aerial-ground/credits.html" target="_blank" rel="noreferrer">影像来源 ↗</a></div></footer>
 <script type="module" src="./viewer.js"></script>
 </body></html>

@@ -197,7 +197,7 @@ function fenceFabric(){
 }
 function addDividers(scene,world,walls){
   if(!walls?.length)return;
-  const solid=new GeometryBatch(),net=new GeometryBatch();
+  const solid=new GeometryBatch(),net=new GeometryBatch(),shrubs=new GeometryBatch();
   for(const wall of walls){
     const [a,b]=[wall.p[0],wall.p.at(-1)],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
     if(len<.1)continue;
@@ -207,7 +207,8 @@ function addDividers(scene,world,walls){
     if(wall.kind==='west-courtyard'){
       addWestCourtyardFence(solid,len,h);
     }else if(wall.kind==='wave757'){
-      addWave757(solid,len,h);
+      shrubs.origin(a[0],a[1],angle);
+      addWave757(solid,shrubs,len,h);
     }else if(wall.kind==='lattice785'){
       addLattice785(solid,len,h);
     }else{
@@ -236,6 +237,12 @@ function addDividers(scene,world,walls){
   }
   const mesh=solid.finish(scene,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.91}),'九街坊校界及居住区边路的基座、栏杆与柱');
   if(mesh){mesh.castShadow=true;mesh.receiveShadow=true;}
+  if(shrubs.xyz.length){
+    const leaves=new THREE.TextureLoader().load(new URL('../../data/jiufang-retail/hedge-leaf.webp',import.meta.url).href);
+    leaves.colorSpace=THREE.SRGBColorSpace;leaves.wrapS=leaves.wrapT=THREE.RepeatWrapping;leaves.anisotropy=8;
+    const hedge=shrubs.finish(scene,new THREE.MeshLambertMaterial({map:leaves,vertexColors:true,side:THREE.DoubleSide}),'757弄 · 石缘种植槽和修剪绿篱');
+    hedge.castShadow=hedge.receiveShadow=true;
+  }
   net.finish(scene,fenceFabric(),'学校运动场边绿色围网');
 }
 export function addJiufangBoundary(scene,world,survey){

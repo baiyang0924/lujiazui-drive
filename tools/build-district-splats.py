@@ -35,7 +35,53 @@ def save_cloud(name, positions, scales, colors, rotations, alpha):
     return n
 
 
-def detailed_surfaces(surfaces, append):
+def build_walk_cloud(source):
+    # 步行视线贴近地面。路面另用连续网格渲染，建筑与树冠从同一云采样。
+    rows = np.frombuffer(gzip.decompress((OUT/'district.splat.gz').read_bytes()), np.uint8).reshape(-1, 32)
+    xyz = rows.view('<f4')[:, :3]
+    rng = np.random.default_rng(757)
+    # 这些外墙在游戏内直接使用同一套带纹理的三维构件，避免云点盖住窗框及招牌。
+    xmin, zmin, xmax, zmax = BOUNDS
+    mask = np.zeros((zmax-zmin+1, xmax-xmin+1), np.uint8)
+    ids = set(source['roofs']) | {b['id'] for b in read('jiufang-facades/facades.json')['buildings']}
+    def pixels(points):
+        return np.rint(points - [xmin, zmin]).astype(np.int32)
+    for b in source['buildings']:
+        if b['id'] in ids:
+            cv2.fillPoly(mask, [pixels(np.array(b['footprint']))], 1)
+    for surface in source['surfaces']:
+        faces = np.frombuffer(base64.b64decode(surface['position']), dtype='<f4').reshape(-1, 3, 3)
+        for face in pixels(faces[:, :, [0, 2]]):
+            cv2.fillConvexPoly(mask, face, 1)
+    mask = cv2.dilate(mask, np.ones((5, 5), np.uint8))
+    px = np.clip(np.rint(xyz[:, 0]+ORIGIN[0]-xmin).astype(int), 0, xmax-xmin)
+    pz = np.clip(np.rint(xyz[:, 2]+ORIGIN[1]-zmin).astype(int), 0, zmax-zmin)
+    selected = rows[(xyz[:, 1] > .5) & (mask[pz, px] == 0) & (rng.random(len(rows)) < .60)].copy()
+    sizes = selected.view('<f4')[:, 3:6]
+    # 保留航片投影的色差，同时让后方精确的边线和透明叶缘可见。
+    sizes *= .79
+    selected[:, 27] = 88
+    parts = [selected]
+    def add_detail(x, y, z, color, scale, quat):
+        pos = np.stack([x-ORIGIN[0],y,z-ORIGIN[1]],axis=1)
+        n = len(x)
+        data = np.zeros((n,32),np.uint8)
+        data[:,:12] = np.ascontiguousarray(pos,'<f4').view('u1').reshape(n,12)
+        data[:,12:24] = np.ascontiguousarray(scale,'<f4').view('u1').reshape(n,12)
+        data[:,24:27] = np.clip(color,0,255).astype('u1')
+        data[:,27] = 52
+        data[:,28:] = np.clip(np.rint(quat*128+128),0,255).astype('u1')
+        parts.append(data)
+    photographs = [s for s in source['surfaces'] if s.get('map') and (
+        s['key'].endswith('sign') or s['key'].startswith('clock-') or
+        s['key'].startswith('court-') and s['key'] not in ['court-granite','court-floor-photo','court-bricks'])]
+    detailed_surfaces(photographs,add_detail,high_detail=True)
+    result = np.concatenate(parts)
+    (OUT/'walk.splat.gz').write_bytes(gzip.compress(result.tobytes(), compresslevel=5, mtime=0))
+    return len(result)
+
+
+def detailed_surfaces(surfaces, append, high_detail=False):
     rng = np.random.default_rng(207)
     for surface in surfaces:
         def triangles(key, dim):
@@ -46,7 +92,10 @@ def detailed_surfaces(surfaces, append):
         normals = cross/np.maximum(1e-10,2*areas[:,None])
         # 航片已有完整顶面和地面，只将立面、店招和小型凸出构件加入高斯模型。
         keep = (areas>.0005) & (faces[:,:,1].max(axis=1)>.28) & ((abs(normals[:,1])<.8)|(areas<25))
-        repeats = np.where(keep,np.ceil(areas*7.5),0).astype(int)
+        # 门楣字、表盘和海报按约 3–5 厘米采样，普通俯瞰表面沿用米级密度。
+        precision = 960 if surface['key'].endswith('sign') or surface['key']=='clock-face' else 440
+        density = precision if high_detail else 7.5
+        repeats = np.where(keep,np.ceil(areas*density),0).astype(int)
         ids = np.repeat(np.arange(len(faces)),repeats)
         if not ids.size:
             continue
@@ -77,7 +126,7 @@ def detailed_surfaces(surfaces, append):
         quad = np.column_stack([1+n[:,2],-n[:,1],n[:,0],np.zeros(len(n))])
         quad[np.linalg.norm(quad,axis=1)<1e-5] = [0,1,0,0]
         quad /= np.linalg.norm(quad,axis=1,keepdims=True)
-        radius = np.clip(np.sqrt(areas[ids]/repeats[ids])*.97,.055,.43)
+        radius = np.clip(np.sqrt(areas[ids]/repeats[ids])*(.68 if high_detail else .97),.009 if high_detail else .055,.43)
         scale = np.column_stack([radius,radius,np.minimum(radius*.3,.09)])
         append(*positions.T,color,scale,quad)
 
@@ -285,6 +334,7 @@ def build():
     append(xs,height,zs,rgb,[.64,.36,.64])
     p,s,c,q = [np.concatenate(col) for col in zip(*batches)]
     count = save_cloud('district',p,s,c,q,250)
+    build_walk_cloud(source)
     ids = {b['id'] for b,_,_,_ in houses}
     audited = {b['id'] for b in read('jiufang-survey/survey.json')['buildings']}
     print(len(houses),'栋建筑；',len(audited & ids),'个街坊核对占地；',count,'个高斯')

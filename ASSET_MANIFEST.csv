@@ -72,3 +72,5 @@ public/data/jinyang-splats/crossing.splat.gz,路口近景,供稿账户45537及Gr
 public/data/jinyang-splats/crown.splat.gz,楼冠近景,VincentWaylens及Grab与KartaView贡献者,public/data/jinyang-splats/credits.html,CC BY-SA 4.0,按行车原片深度和相邻帧视差生成
 public/vendor/spark-2.4.0/spark.module.min.js,高斯渲染程序,World Labs,https://github.com/sparkjsdev/spark,MIT,离线使用2.4.0发行包
 public/vendor/spark-2.4.0/OrbitControls.js 与 Pass.js,相机控制和后处理,Three.js Authors,https://github.com/mrdoob/three.js,MIT,与项目已有的three 0.187.0配套
+public/data/jinyang-splats/walk.splat.gz,步行街区高斯模型,本项目依街区实拍与测绘资料制作,public/data/jinyang-splats/credits.html,各底层素材依原署名与许可,街区高斯与从已署名商业门面照片细采样的高斯
+public/data/jinyang/roadside-beds.json,金杨路旁种植带,本项目依航片园地与街区地类生成,public/data/jinyang-splats/credits.html,基础地图与纹理见原署名,用于抬高石缘地被和灌木及步行碰撞

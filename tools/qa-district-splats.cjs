@@ -9,7 +9,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text().slice(0,550));}});
  await page.route(/^https?:/,r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  const origin=process.argv[2]||'http://127.0.0.1:4173',out=process.argv[3];
- await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'看金杨街区高斯重建'}).click();
+ await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'人物漫游 · 金杨高斯街区'}).click();
  for(const [site,kind] of [['estate','district'],['lifehub','district'],['jiujin','district'],['lifehub','street'],['jiujin','street'],['estate','street']]){
   await page.locator('button[data-site="'+site+'"]').click();await page.locator('button[data-kind="'+kind+'"]').click();
   await page.waitForFunction(()=>document.querySelector('#loading').hidden,{},{timeout:80000});

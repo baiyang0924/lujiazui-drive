@@ -27,11 +27,11 @@ export function shoreMask(river) {
   return {texture,x0,z0,x1,z1};
 }
 
-export async function createAerialGround(scene, river, maxAnisotropy) {
+export async function createAerialGround(scene, river, maxAnisotropy, {groundHeight=.38,opacityScale=1}={}) {
   const response = await fetch(new URL('index.json', folder));
   if (!response.ok) throw Error('本地正射影像索引读取失败');
   const data = await response.json();
-  const shore=river.shore ?? shoreMask(river.rings);
+  const shore=river ? river.shore ?? shoreMask(river.rings) : null;
   const group = new T.Group();
   group.name = '上海 '+data.year+' 正射影像';
   scene.add(group);
@@ -53,7 +53,7 @@ export async function createAerialGround(scene, river, maxAnisotropy) {
       map.repeat.set(1-2*uvEdge,1-2*uvEdge);
       const [x,z,e,s]=tile.bounds;
       const geometry=new T.PlaneGeometry(e-x,s-z);
-      tile.meetsRiver=x<shore.x1&&e>shore.x0&&z<shore.z1&&s>shore.z0;
+      tile.meetsRiver=!!shore&&x<shore.x1&&e>shore.x0&&z<shore.z1&&s>shore.z0;
       if(tile.meetsRiver){
         const uv=geometry.getAttribute('uv'),riverUv=uv.clone();
         for(let i=0;i<uv.count;i++){
@@ -66,7 +66,7 @@ export async function createAerialGround(scene, river, maxAnisotropy) {
       const mesh=new T.Mesh(geometry,mat);
       mesh.name='正射地面 '+tile.file;
       mesh.rotation.x=-Math.PI/2;
-      mesh.position.set((x+e)/2,.38,(s+z)/2);
+      mesh.position.set((x+e)/2,groundHeight,(s+z)/2);
       mesh.renderOrder=-100+tile.level;
       mesh.visible=false;
       group.add(mesh);
@@ -103,7 +103,7 @@ export async function createAerialGround(scene, river, maxAnisotropy) {
           tile.mesh.visible=visible;
           const mask=tile.meetsRiver&&river.visible()?shore.texture:null;
           if(tile.mesh.material.alphaMap!==mask){tile.mesh.material.alphaMap=mask;tile.mesh.material.needsUpdate=true;}
-          tile.mesh.material.opacity=opacity;
+          tile.mesh.material.opacity=opacity*opacityScale;
           if (visible) {drawn++;if(tile.level<=13)city=true;else regional=true;}
         }
       }

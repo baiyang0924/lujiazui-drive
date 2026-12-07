@@ -9,6 +9,7 @@ import {addJiufangStreets} from './jiufang-streets.js';
 import {addJiufangCourt,obsoleteCourtBuilding} from './jiufang-court.js';
 import {prepareJiufangRetail,addJiufangRetail} from './jiufang-retail.js';
 import {prepareJinqiaoMalls,addJinqiaoMalls} from './jinqiao-malls.js';
+import {addJinyangPlanting} from './jinyang-planting.js';
 import {addJiufangGround} from './jiufang-ground.js';
 import {addGate757} from './jiufang-gate.js';
 
@@ -18,12 +19,10 @@ async function localData(name){
   return response.json();
 }
 
-export async function connectDistricts(scene,core,onError){
-  const coreGroup=new Group();
-  for(const node of [...scene.children])if(!node.isLight){coreGroup.add(node);}
-  coreGroup.name='陆家嘴街面';scene.add(coreGroup);
-  const [jinyang,furniture,survey,facades]=await Promise.all([loadJinyangWorld(),
-    localData('jinyang-places/furniture.json'),localData('jiufang-survey/survey.json'),localData('jiufang-facades/facades.json')]);
+export async function loadJinyangDistrict(scene,bounds){
+  const [jinyang,furniture,survey,facades,beds]=await Promise.all([loadJinyangWorld(),
+    localData('jinyang-places/furniture.json'),localData('jiufang-survey/survey.json'),localData('jiufang-facades/facades.json'),localData('jinyang/roadside-beds.json')]);
+  if(bounds)jinyang.districtGeometry.canopy=jinyang.districtGeometry.canopy.filter(([x,z])=>inBounds({x,z},bounds,50));
   applyJiufangSurvey(jinyang,survey);
   jinyang.buildings=jinyang.buildings.filter(b=>b.id!==obsoleteCourtBuilding);
   jinyang.jiufangSurvey=survey;
@@ -39,11 +38,20 @@ export async function connectDistricts(scene,core,onError){
   addJiufangRetail(group,jinyang);
   await addJinqiaoMalls(group,jinyang);
   await addJiufangGround(group);
+  addJinyangPlanting(group,jinyang,beds);
   addJiufangCourt(group);
   await addJiufangBoundary(group,jinyang,survey);
   await addGate757(group,jinyang,survey.gates.find(g=>g.id==='757'));
   await addJiufangFacades(group,jinyang,facades);
   await addJiufangStreets(group,jinyang);
+  return {world:jinyang,group,furniture};
+}
+
+export async function connectDistricts(scene,core,onError){
+  const coreGroup=new Group();
+  for(const node of [...scene.children])if(!node.isLight){coreGroup.add(node);}
+  coreGroup.name='陆家嘴街面';scene.add(coreGroup);
+  const {world:jinyang,group,furniture}=await loadJinyangDistrict(scene);
   const districts=[{world:core,group:coreGroup,name:'陆家嘴'},{world:jinyang,group,name:'金杨 · 金桥路站'}];
   for(const d of districts){
     d.collision=createCollisionMap(d.world,{openEdges:true});

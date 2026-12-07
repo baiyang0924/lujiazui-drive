@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {applyJiufangSurvey} from '../public/src/world/jiufang-boundary.js';
+import {prepareJiufangRetail} from '../public/src/world/jiufang-retail.js';
 import {prepareJinqiaoMalls} from '../public/src/world/jinqiao-mall-sites.js';
 import {obsoleteCourtBuilding} from '../public/src/world/jiufang-court.js';
 import {addJiufangFacades} from '../public/src/world/jiufang-facades.js';
@@ -12,6 +13,11 @@ const world = read('jinyang/world.json');
 const survey = read('jiufang-survey/survey.json');
 applyJiufangSurvey(world, survey);
 prepareJinqiaoMalls(world);
+if(process.argv.includes('--planting')){
+  prepareJiufangRetail(world);
+  console.log(JSON.stringify(world.buildings.filter(b=>b.id!==obsoleteCourtBuilding).map(b=>b.footprint)));
+  process.exit(0);
+}
 const buildings = world.buildings.filter(b => b.id !== obsoleteCourtBuilding);
 // 离线转换只读取材质名，像素由 Python 读取本地 WebP，无需浏览器或网络。
 TextureLoader.prototype.load = function(url,onLoad) {

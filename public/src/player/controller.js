@@ -9,7 +9,7 @@ const floorY = 0.14
 const deltaAngle = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 const normalAngle = angle => (angle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)
 
-export function createController({ scene, camera, world, canvas, onMessage = () => {} }) {
+export function createController({ scene, camera, world, canvas, spawn, onMessage = () => {} }) {
   const collision = world.travelCollision ?? createCollisionMap(world)
   const surfaces=walkSegments(world.walkways)
   let deckHeight=0, carFloor=0, carPitch=0, eyeView=false, eyeFov=69
@@ -371,6 +371,7 @@ export function createController({ scene, camera, world, canvas, onMessage = () 
     walker.dispose()
     vehicle.dispose()
   }
-  teleport(baseX, baseZ + 60, Math.atan2(skyX - baseX, -(skyZ - baseZ - 60)))
+  if (spawn) teleport(spawn.x, spawn.z, spawn.heading)
+  else teleport(baseX, baseZ + 60, Math.atan2(skyX - baseX, -(skyZ - baseZ - 60)))
   return { update, reset, interact, summonCar, setActive, getState, teleport, locate, startRoadDrive, toggleEye, look, setKey, dispose }
 }

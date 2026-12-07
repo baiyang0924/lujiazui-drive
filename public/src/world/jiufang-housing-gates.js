@@ -57,26 +57,12 @@ function lettering(model,text,x,y,z,w,h,background='#295e51',vertical=false){
   mesh.position.set(x,y,z);model.add(mesh);
 }
 
-function bush(batch,cx,cz,w,d,lift=0){
+function bush(batch,cx,cz,w,d){
   let state=27;
   const rnd=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
-  if(lift){
-    // Shrubs are clipped into individual domes above the iron rail.
-    const w2=w*.55,d2=d*.65,n=18,steps=5;
-    const pt=(i,k)=>{
-      const t=i*2*Math.PI/n,a=Math.PI*k/(2*steps);
-      return [cx+w2*Math.cos(t)*Math.cos(a),.41+lift*Math.sin(a),cz+d2*Math.sin(t)*Math.cos(a)];
-    };
-    const shades=['#4d623b','#53683d','#506641','#5b703e','#506439','#607343'];
-    for(let k=0;k<steps;k++)for(let i=0;i<n;i++)batch.quad(pt(i,k),pt(i+1,k),pt(i+1,k+1),pt(i,k+1),shades[(k*11+i*(k+1))%6]);
-  }
   for(let i=0;i<210;i++){
     const x=cx+(rnd()-.5)*w,z=cz+(rnd()-.5)*d,h=.34+.38*rnd(),r=.06+.09*rnd();
-    let l=h;
-    if(lift){
-      const rr=(x-cx)**2/(w*w*.303)+(z-cz)**2/(d*d*.422);
-      l=.39+lift*Math.sqrt(Math.max(.02,1-rr))+.08*rnd();
-    }
+    const l=h;
     const green=['#4f6443','#688055','#75894d','#616e42','#526443','#879664'][i%6];
     batch.triangle([x-r,l-.09,z],[x+r,l-.10,z],[x,l+.11,z+.03],green);
     batch.triangle([x,l-.12,z-r],[x+.025,l+.10,z],[x,l-.11,z+r],green);
@@ -195,7 +181,7 @@ export function addLattice785(b,length,h){
     }
   }
 }
-export function addWave757(b,length,h){
+export function addWave757(b,shrubs,length,h){
   const bays=Math.ceil(length/1.89),pitch=length/bays,metal='#365747';
   // 门外右手的浅色路缘上是波浪顶铁栏，后方为修剪过的绿篱。
   box(b,length/2,.05,0,length,.16,.30,'#ada898');
@@ -209,7 +195,17 @@ export function addWave757(b,length,h){
     }
     box(b,x,.18,0,.055,h-.19,.055,metal);
     // 模型局部Z轴右手法向指向人行通道，绿化必须放到栏内侧。
-    bush(b,x+pitch*.5,-.87,pitch*1.03,1.25,1.21+.08*Math.cos(i*4));
+    box(b,x+pitch/2,.06,-.87,pitch,.22,1.48,'#ada690');
+    const crown=(j,k)=>{
+      const angle=j*Math.PI/12,lat=k*Math.PI/16,irregular=1+.038*Math.sin(angle*5+i*3+k);
+      return [x+pitch*.5+pitch*.61*Math.cos(angle)*Math.cos(lat)*irregular,
+        .28+(.97+.07*Math.cos(i*4))*Math.sin(lat),-.87+.68*Math.sin(angle)*Math.cos(lat)*irregular];
+    };
+    for(let k=0;k<8;k++)for(let j=0;j<24;j++){
+      const p=[crown(j,k),crown(j+1,k),crown(j+1,k+1),crown(j,k+1)];
+      const uv=n=>[p[n][0]/.82+p[n][2]*.27,(p[n][1]+p[n][2]*.53)/.82];
+      for(const n of [0,2,1,0,3,2])shrubs.vertex(p[n],k<2?'#a9ac8b':'#c8cbb0',...uv(n));
+    }
   }
 }
 
