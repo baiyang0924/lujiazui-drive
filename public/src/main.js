@@ -202,6 +202,12 @@ async function realStreets(initialId,startComparing=false){
 }
 $('realBtn').onclick=()=>realStreets('kv-1188115489');$('realNearbyBtn').onclick=nearbyStreets;$('viewpointsBtn').onclick=viewpointsMenu;
 $('jinyangBtn').onclick=()=>visitSpot(viewpoints[0]);
+$('splatModeBtn').onclick=()=>{
+  const {x,z}=controller.getState();
+  const nearest=[['estate',7565,-1665],['jiujin',7535,-1892],['lifehub',7282,-1977]]
+    .sort((a,b)=>Math.hypot(x-a[1],z-a[2])-Math.hypot(x-b[1],z-b[2]))[0];
+  location.href='/splats/index.html?site='+nearest[0];
+};
 $('mallStartBtn').onclick=()=>{open('选择商场机位','mall');for(const spot of jinqiaoMallViewpoints){const b=button('',()=>visitSpot(spot),'choice');const label=el('span');label.append(el('strong','',spot.name),el('small','',spot.hint));b.append(label,el('b','action-text','到这里'));body.append(b);}};
 $('airStartBtn').onclick=()=>visitSpot(viewpoints.find(p=>p.id==='jinqiao-air'));
 $('kfcBtn').onclick=()=>visitSpot(retailViewpoints.find(p=>p.id==='jiufang-kfc'));
@@ -436,6 +442,7 @@ function filterNext(){
 function filterLabel(){return filter==='all'?'全部':filter==='none'?'关闭':categories[filter];}
 function hud(){
   const s=controller.getState(),here=mapAt(s),p=[s.x,s.z],road=nearestRoad(p,here===world?namedRoads:here.roads.filter(r=>r.name));
+  $('splatModeBtn').hidden=!(s.x>=6975&&s.x<=7900&&s.z>=-2200&&s.z<=-1280);
   const underground=s.elevation<-.28?world.gradeRoads.candidates(s.x,s.z).filter(c=>c.segment.way.mode===s.mode&&Math.abs(c.y-s.elevation)<.65).sort((a,b)=>a.lateral-b.lateral)[0]?.segment.way:null;
   $('roadName').textContent=underground?.name||(road&&road.distance<270?(road.distance>road.road.width*.6+5?road.road.name+'附近':road.road.name):travelWorld.detailAt(s.x,s.z)?.name||'上海市域');
   const level=underground?' · 地下层':s.elevation>6&&s.mode==='walk'?' · 天桥上层':'';

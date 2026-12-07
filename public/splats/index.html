@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#163733"><title>金杨街区 · 高斯漫游</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./viewer.css">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/postprocessing/Pass.js":"/vendor/spark-2.4.0/Pass.js"}}</script>
+</head>
+<body>
+<header><div><span class="city">浦东漫游</span><h1>金杨街区</h1></div><a id="walk" href="/?view=jiufang">回到步行街面 ↗</a></header>
+<main><div id="stage"><canvas id="model" aria-label="可拖动的三维高斯模型" tabindex="0"></canvas></div>
+<div id="loading" role="status">正在载入高斯模型…</div>
+<nav aria-label="选择地点"><button data-site="estate">金杨九街坊</button><button data-site="lifehub">金桥国际</button><button data-site="jiujin">久金广场</button></nav>
+<div class="caption"><h2 id="subject"></h2><span id="description"></span></div>
+</main>
+<footer><div class="controls"><div class="seg" aria-label="观察方式"><button data-kind="district">街区俯瞰</button><button data-kind="street">实拍近景</button></div><button id="reset">复位</button></div>
+<div class="notes"><span id="hint"></span><a id="source" href="/data/aerial-ground/credits.html" target="_blank" rel="noreferrer">影像来源 ↗</a></div></footer>
+<script type="module" src="./viewer.js"></script>
+</body></html>

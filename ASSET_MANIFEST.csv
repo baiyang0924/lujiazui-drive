@@ -65,3 +65,10 @@ public/data/jinyang,金杨楼栋道路与树冠,OpenStreetMap / Overture / Shi �
 public/data/jinyang-places,金桥路站口与金杨商城及院门和公交,摄影者逐图署名,public/data/jinyang-places/credits.html,逐图许可见来源,站名带门头与侧墙摄影及街面构件
 public/data/jinyang-pavement,金桥路站人行道和枣庄路沥青,Kmchang28 / Grab 与 KartaView Contributors,public/data/jinyang-pavement/credits.html,CC BY-SA 4.0,现场地面图像透视校正及拼接
 public/vendor/map-vector.js,离线矢量瓦片解析,Mapbox 及各包作者,https://github.com/mapbox/vector-tile-js,BSD-3-Clause 与包内许可,vector-tile 2.0.4 与 pbf 4.0.1 及 point-geometry 合并为浏览器模块
+
+public/data/jinyang-splats/district.splat.gz,街区高斯模型,本项目依街区实拍与测绘资料制作,public/data/jinyang-splats/credits.html,各底层素材依原署名与许可,按米制轮廓屋面和冠层采样定向椭球
+public/data/jinyang-splats/clock.splat.gz,钟楼近景,日期20220626,public/data/jinqiao-malls/views.json,CC0 1.0,从现场照片估深和重建高斯表面
+public/data/jinyang-splats/crossing.splat.gz,路口近景,供稿账户45537及Grab与KartaView贡献者,public/data/jinyang-splats/credits.html,CC BY-SA 4.0,按原片深度和相邻帧视差生成
+public/data/jinyang-splats/crown.splat.gz,楼冠近景,VincentWaylens及Grab与KartaView贡献者,public/data/jinyang-splats/credits.html,CC BY-SA 4.0,按行车原片深度和相邻帧视差生成
+public/vendor/spark-2.4.0/spark.module.min.js,高斯渲染程序,World Labs,https://github.com/sparkjsdev/spark,MIT,离线使用2.4.0发行包
+public/vendor/spark-2.4.0/OrbitControls.js 与 Pass.js,相机控制和后处理,Three.js Authors,https://github.com/mrdoob/three.js,MIT,与项目已有的three 0.187.0配套

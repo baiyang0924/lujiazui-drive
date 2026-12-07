@@ -27,3 +27,9 @@
 已在百度网页实地打开金杨路、枣庄路及院内巷道的拍摄点，游戏按官网机位实际坐标选景，显示距离并带入三维镜头的方向。并排模式中的三维小窗从同一机位渲染。官网时光机可切换当地历年画面。不同来源的拍摄高度、拍摄日期与今天的现场有差别。[使用说明](REALITY_MODE.md) · [百度地图用户服务条款](https://map.baidu.com/zt/client/service/index.html)
 
 可再分发的开放照片随包用于相应楼面。百度全景在线由百度提供，商业相册由作者站点提供。逐栋的在线画面与离线墙面用料分别记录。缺少能定位、能看清且可用作贴图的照片时，模型只能反映已经确认的外形和近似材质。现有引擎为 Three.js，757 弄门房另用 Blender 建模并导出为离线模型。
+
+## 高斯模型的离线重建
+
+游戏运行只需解压后的文件。浏览器从本机按需读取标准的 32 字节高斯记录（gzip 压缩的 .splat）。原点采用游戏坐标 [7460, 0, -1760]，街区高斯坐标以东、上、南为正，单位为米。每个街面近景使用独立、相对尺度的相机坐标。
+
+在项目目录用 Node.js 和含 NumPy、Pillow、OpenCV 的 Python 执行 `python tools/build-district-splats.py`，可从本地航片、屋顶与街区资产重建俯瞰。街面构建另需 PyTorch、Transformers、SciPy 与 Depth-Anything-V2-Small-hf。执行 `python tools/build-street-splats.py depth-anything/Depth-Anything-V2-Small-hf`，首次构建会下载模型与两张 KartaView 相邻帧。可以用本地权重目录替代模型名，使用 `--neighbors` 指向包含 1227614009.jpg 和 327805593.jpg 的原片缓存。三处近景共 2,632,700 个高斯，街区模型有 3,889,110 个。浏览器渲染使用 Spark 2.4.0 与 Three.js 0.187.0。

@@ -12,13 +12,13 @@ PROJECT = Path(__file__).resolve().parents[1]
 TREES = ('public', 'docs', 'tools', 'tests', 'artifacts/screenshots', 'artifacts/video')
 ROOT_FILES = ('README.md', 'KNOWN_ISSUES.md', 'CHANGELOG.md', 'ASSET_MANIFEST.csv',
               'PROGRESS.md', 'package.json', 'start.bat', 'update-places.bat', '.env.example')
-STORED = {'.webp', '.jpeg', '.jpg', '.png', '.zip', '.mp4'}
+STORED = {'.webp', '.jpeg', '.jpg', '.png', '.zip', '.mp4', '.gz'}
 EXCLUDE = {'.git', 'raw', 'node_modules', '__pycache__', 'user-photos'}
 FIRST_READ = """上海城市漫游 {version} · Windows 离线版
 
 1. 将整个压缩包解压到一个普通文件夹。
 2. 双击 start.bat，保留启动窗口。如果没有自动打开网页，请在 Chrome 或 Edge 输入启动窗口显示的本机网址。
-3. 首页点「航拍金桥商场与九街坊」可从空中辨认真实街区，点「逛金桥国际与久金广场」可步行到两家商场。点击「从肯德基金杨店出发」到金杨路 524 号，或点「走进金杨九街坊」从支巷里的 757 弄进小区。W / A / S / D 移动，拖动画面转身。按 V 打开附近实拍，按 M 打开城区地图。
+3. 首页点「看金杨街区高斯重建」，可环绕住宅和两座商场，在「实拍近景」中拖动观察钟楼与楼冠。点「航拍金桥商场与九街坊」可从空中辨认真实街区，点「逛金桥国际与久金广场」可步行到两家商场。点击「从肯德基金杨店出发」到金杨路 524 号，或点「走进金杨九街坊」从支巷里的 757 弄进小区。W / A / S / D 移动，拖动画面转身。按 V 打开附近实拍，按 M 打开城区地图。
 
 地图里的「地图选点」可以点选目的地，再选「传送到街面」或「无人机俯瞰」。打开全市地图，可以在上海其他街区使用同一标记。
 Windows 自带的 Windows PowerShell 可以启动游戏。若已安装 Node.js 或 Python，启动器会优先使用它们。
